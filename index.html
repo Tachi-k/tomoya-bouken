@@ -3577,7 +3577,7 @@ function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
   const X=context,f=facing>=0?1:-1,H=HERO_DRAW_H;
   const side=pose==='walk'||pose==='sideJump'||pose==='sideStand'||pose==='dig'||pose==='trip';
   const sideIm=f>0?HERO_R:HERO_L;
-  if(!heroImgOk(HERO_IMG)&&!heroImgOk(sideIm))return drawPlayerAtVector(px,py,facing,pose,stride,context);   // 絵が まだ 読みこめていない ときだけ 元の 絵
+  if(!heroImgOk(HERO_IMG)&&!heroImgOk(sideIm))return;   // 絵が まだ 読みこめていない ときは 何も 描かない（元の よしたくんの 絵が チラッと 出ないように）
   const sw=pose==='walk'?Math.sin(stride*.19):0;
   if(side&&heroImgOk(sideIm)){const im=sideIm,iw=im.naturalWidth,ih=im.naturalHeight,k=H/ih,w2=iw*k;
     X.save();X.translate(px+17,py+42);
