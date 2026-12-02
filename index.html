@@ -4336,11 +4336,15 @@ function drawOnsenInterior(t){
     if(player.bathing&&princessRound){x.fillStyle='#e48aa8';x.beginPath();if(x.roundRect)x.roundRect(kx-28,ky-46,56,20,6);else x.rect(kx-28,ky-46,56,20);x.fill();x.fillStyle='#d03462';x.fillRect(kx-28,ky-31,56,4);x.fillStyle='#e8b23a';x.fillRect(kx-28,ky-34,56,2);for(let k=0;k<4;k++){x.beginPath();x.arc(kx-21+k*14,ky-39,2,0,7);x.fill();}   // たたんだ ドレス（ピンクに 金の かざり、すそは こいピンク）
       x.fillStyle='#d8366e';x.beginPath();x.ellipse(kx-7,ky-44,6,4,-.4,0,7);x.ellipse(kx+7,ky-44,6,4,.4,0,7);x.fill();x.beginPath();x.arc(kx,ky-44,3,0,7);x.fill();   // リボン
       x.fillStyle='#ffd24a';x.beginPath();x.moveTo(kx-10,ky-48);x.lineTo(kx-9,ky-58);x.lineTo(kx-4,ky-52);x.lineTo(kx,ky-60);x.lineTo(kx+4,ky-52);x.lineTo(kx+9,ky-58);x.lineTo(kx+10,ky-48);x.closePath();x.fill();}   // ティアラ
-    else if(player.bathing&&heroWhite()){x.fillStyle='#f4f6fa';x.beginPath();if(x.roundRect)x.roundRect(kx-28,ky-46,56,20,4);else x.rect(kx-28,ky-46,56,20);x.fill();x.fillStyle='#2a86d6';x.fillRect(kx-28,ky-31,56,4);x.fillStyle='#d8302e';x.beginPath();x.arc(kx,ky-38,7,0,7);x.fill();x.fillStyle='#111';x.font='900 5px system-ui';x.textAlign='center';x.fillText('おぢや',kx,ky-36.5);x.textAlign='left';   // たたんだ 白い法被
-      x.fillStyle='#f4f6fa';x.beginPath();if(x.roundRect)x.roundRect(kx-24,ky-56,44,11,3);else x.rect(kx-24,ky-56,44,11);x.fill();}
-    else if(player.bathing){const coat=secondRound?'#27304f':'#2a2f9a';x.fillStyle=coat;x.beginPath();if(x.roundRect)x.roundRect(kx-28,ky-46,56,20,4);else x.rect(kx-28,ky-46,56,20);x.fill();
-      x.fillStyle='#c8243a';x.fillRect(kx-28,ky-31,56,3);x.fillStyle='#fff';x.font='900 9px system-ui';x.textAlign='center';x.fillText('角突',kx,ky-34);x.textAlign='left';
-      x.fillStyle='#f4f6fa';x.beginPath();if(x.roundRect)x.roundRect(kx-24,ky-56,44,11,3);else x.rect(kx-24,ky-56,44,11);x.fill();}}   // ズボンも たたんで
+    else if(player.bathing){const rr=(rx,ry,rw,rh,r,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(rx,ry,rw,rh,r);else x.rect(rx,ry,rw,rh);x.fill();};   // tomoyaの 服（ベージュの ズボン・紺の ジャケット・水色の スカーフ）と リュック
+      rr(kx-28,ky-41,56,13,4,'#c9a676');x.fillStyle='#a8875a';x.fillRect(kx-28,ky-35,56,1.5);rr(kx+6,ky-39,13,8,2,'#b8955f');   // たたんだ カーゴパンツ（ポケット）
+      x.fillStyle='#5a3a22';x.fillRect(kx-28,ky-43,56,3);x.fillStyle='#d8b04a';x.fillRect(kx-4,ky-44,8,5);   // ベルトと 金の バックル
+      rr(kx-26,ky-56,52,14,4,'#25336c');x.fillStyle='#3a4c96';x.fillRect(kx-22,ky-53,44,2);rr(kx-26,ky-47,12,5,2,'#7fa6dc');rr(kx+14,ky-47,12,5,2,'#7fa6dc');   // たたんだ 紺の ジャケット（水色の そで口）
+      x.fillStyle='#9ccaee';x.beginPath();x.moveTo(kx-18,ky-58);x.quadraticCurveTo(kx,ky-63,kx+18,ky-58);x.lineTo(kx+20,ky-54);x.quadraticCurveTo(kx,ky-58,kx-16,ky-54);x.closePath();x.fill();
+      x.beginPath();x.moveTo(kx+12,ky-56);x.quadraticCurveTo(kx+24,ky-50,kx+25,ky-36);x.lineTo(kx+20,ky-35);x.quadraticCurveTo(kx+19,ky-48,kx+9,ky-54);x.closePath();x.fill();   // スカーフ（かごの ふちに たらす）
+      const bx=kx-26;rr(bx-15,ky-44,30,44,9,'#a8743c');rr(bx-15,ky-44,30,16,8,'#8a5a2c');   // リュック（かごの 前に 立てかける）
+      rr(bx-11,ky-22,10,13,3,'#c08a4a');rr(bx+1,ky-22,10,13,3,'#c08a4a');x.fillStyle='#d8b04a';x.fillRect(bx-7,ky-21,2,4);x.fillRect(bx+5,ky-21,2,4);x.fillRect(bx-1,ky-31,2,5);   // ポケットと 金具
+      x.strokeStyle='#5a3a1c';x.lineWidth=2.5;x.beginPath();x.moveTo(bx-8,ky-44);x.quadraticCurveTo(bx,ky-54,bx+8,ky-44);x.stroke();}}   // 持ち手
   // のれん（ゆ）
   {const sw=Math.sin(t*.002)*3;for(let k=0;k<2;k++){x.fillStyle='#24346a';x.beginPath();x.moveTo(ONSEN_GATE_X-46+k*46,72);x.lineTo(ONSEN_GATE_X-2+k*46,72);x.lineTo(ONSEN_GATE_X-2+k*46+sw,250);x.lineTo(ONSEN_GATE_X-46+k*46+sw,250);x.closePath();x.fill();}
     x.fillStyle='#5a3418';x.fillRect(ONSEN_GATE_X-56,64,112,10);x.fillStyle='#fff';x.font='900 44px system-ui';x.textAlign='center';x.fillText('ゆ',ONSEN_GATE_X+sw/2,180);x.textAlign='left';}
