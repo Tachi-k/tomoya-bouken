@@ -283,7 +283,7 @@ body.practice .topbtns #pracExit{display:flex;align-items:center;gap:6px;width:a
 <div id="songInfo" hidden><div class="si-note">♪ NOW PLAYING　「雪原の気球」</div><div class="si-text">この曲は <b>Spotify</b>・<b>Apple Music</b>・<b>Amazon Music</b> で配信中！</div><a id="songLink" href="https://open.spotify.com/album/7H9VZET3hQNey5RYqa4HFk" target="_blank" rel="noopener">Spotifyで聴く ▶</a><button id="videoBtn" type="button">🎬 動画を見る</button></div>
 <div id="rankBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="rankX" aria-label="とじる">✕</button><h2>🏆 みんなのランキング TOP10</h2><ol id="rankList"></ol><div class="rk-msg" id="rankMsg"></div><div class="rk-btns rk-sticky"><button type="button" class="rk-ok" id="rankClose">とじる</button></div></div></div>
 <div id="nameBox" hidden><div class="rk-panel"><h2 id="nameTitle">ランキング入り！</h2><div class="rk-msg" id="nameMsg"></div><div class="rk-row"><input id="nameInput" type="text" maxlength="8" placeholder="なまえ（8文字まで）" autocomplete="nickname" enterkeyhint="done"><button type="button" id="nameDice" aria-label="ほかの名前にする" title="ほかの名前にする">🎲</button></div><div class="rk-tip">そのまま登録しても、自由に書きかえてもOK！</div><div class="rk-btns"><button type="button" class="rk-no2" id="nameSkip">登録しない</button><button type="button" class="rk-ok" id="nameOk">登録する</button></div></div></div>
-<div id="howBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="howX" aria-label="とじる">✕</button><h2>📖 あそびかた</h2><section class="how-page" data-p="0"><h3>🏃 うごかしかた</h3><ul><li>◀ ▶ で 歩く</li><li>⬆ジャンプ で ジャンプ</li><li>⬇しゃがむ を 押している間 しゃがむ（大砲の弾を よける）</li><li>ジャンプ中に もう一度 おすと 二段ジャンプ（空中なら いつでも OK）</li><li>⛏掘る で 向いている方に 穴を掘る。1回 タップするだけで すぐに 穴が 完成</li></ul></section><section class="how-page" data-p="1" hidden><h3>👾 敵の たおしかた</h3><ul><li>上から ふむ</li><li>穴に 落として、もう一度 ⛏掘る で 埋める</li><li>まとめて 埋めると 得点アップ！</li><li>1つの 穴に 入るのは 4匹まで。いっぱいに なったら 埋めよう</li><li>自分が 穴の中に いるときに 敵が 落ちてくると ミス</li></ul></section><section class="how-page" data-p="2" hidden><h3>💎 お宝と ハート</h3><ul><li>キラキラ光る 地面を 掘ると お宝</li><li>コインは お店で 使える。100枚ごとに ボーナス点</li><li>ハートで ライフ+1（5つまで。喫茶店の のみものは 7つまで）</li><li>大砲は 予告の 高さを 見て よけよう</li></ul></section><section class="how-page" data-p="3" hidden><h3>👑 モグラ大王の たおしかた</h3><ul><li>大王の 通り道で ⛏掘る を 1回 → 穴が できる</li><li>大王が 落ちて 目を回したら ⬆ジャンプで 頭を ふむ！</li><li>何回か ふむと 勝ち</li><li>岩と 体当たりに 気をつけて</li></ul><button type="button" class="how-boss" id="howBoss">🎨 絵で 見る</button><button type="button" class="how-boss how-prac" id="howPrac">🎮 よわよわ大王で れんしゅう</button></section><section class="how-page" data-p="4" hidden><h3>🎁 ボーナスと ひみつ</h3><ul><li>1面：大きな 崖を いったん こえてから、もどって 崖に 飛びこむと ボーナス画面（コインの雨）</li><li>2面：スタートから 左へ 進むと 空から ロープが おりてくる。ジャンプして つかまると 雲の上の ボーナスステージ</li><li>地下の 隠し部屋も あるよ。いろんな ところを 掘ってみよう！</li></ul></section><section class="how-page" data-p="5" hidden><h3>🔁 クリアしたあと</h3><ul><li>1周目：tomoyaが ソラ姫を 助けに行く</li><li>2周目：ソラ姫が tomoyaを 助けに行く（大王は よわめ）</li><li>3周目から ふたりが 交代で ぼうけん</li><li>スコアと ハートは 次の周へ そのまま 持ちこせる</li></ul></section><div class="how-nav"><button type="button" id="howPrev" aria-label="まえのページ">◀ まえ</button><span id="howNo">1 / 6</span><button type="button" id="howNext" aria-label="つぎのページ">つぎ ▶</button></div></div></div>
+<div id="howBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="howX" aria-label="とじる">✕</button><h2>📖 あそびかた</h2><section class="how-page" data-p="0"><h3>🏃 うごかしかた</h3><ul><li>◀ ▶ で 歩く</li><li>⬆ジャンプ で ジャンプ</li><li>⬇しゃがむ を 押している間 しゃがむ（大砲の弾を よける）</li><li>ジャンプ中に もう一度 おすと 二段ジャンプ（空中なら いつでも OK）</li><li>⛏掘る で 向いている方に 穴を掘る。1回 タップするだけで すぐに 穴が 完成</li></ul></section><section class="how-page" data-p="1" hidden><h3>👾 敵の たおしかた</h3><ul><li>上から ふむ</li><li>穴に 落として、もう一度 ⛏掘る で 埋める</li><li>まとめて 埋めると 得点アップ！</li><li>1つの 穴に 入るのは 4匹まで。いっぱいに なったら 埋めよう</li><li>自分が 穴の中に いるときに 敵が 落ちてくると ミス</li></ul></section><section class="how-page" data-p="2" hidden><h3>💎 お宝と ハート</h3><ul><li>キラキラ光る 地面を 掘ると お宝</li><li>コインは お店で 使える。100枚ごとに ボーナス点</li><li>ハートで ライフ+1（5つまで。喫茶店の のみものは 7つまで）</li><li>大砲は 予告の 高さを 見て よけよう</li></ul></section><section class="how-page" data-p="3" hidden><h3>👑 モグラ大王の たおしかた</h3><ul><li>大王の 通り道で ⛏掘る を 1回 → 穴が できる</li><li>大王が 落ちて 目を回したら ⬆ジャンプで 頭を ふむ！</li><li>1回 ふめば 勝ち！</li><li>岩と 体当たりに 気をつけて</li></ul><button type="button" class="how-boss" id="howBoss">🎨 絵で 見る</button><button type="button" class="how-boss how-prac" id="howPrac">🎮 よわよわ大王で れんしゅう</button></section><section class="how-page" data-p="4" hidden><h3>🎁 ボーナスと ひみつ</h3><ul><li>1面：大きな 崖を いったん こえてから、もどって 崖に 飛びこむと ボーナス画面（コインの雨）</li><li>2面：スタートから 左へ 進むと 空から ロープが おりてくる。ジャンプして つかまると 雲の上の ボーナスステージ</li><li>地下の 隠し部屋も あるよ。いろんな ところを 掘ってみよう！</li></ul></section><section class="how-page" data-p="5" hidden><h3>🔁 クリアしたあと</h3><ul><li>1周目：tomoyaが ソラ姫を 助けに行く</li><li>2周目：ソラ姫が tomoyaを 助けに行く（大王は よわめ）</li><li>3周目から ふたりが 交代で ぼうけん</li><li>スコアと ハートは 次の周へ そのまま 持ちこせる</li></ul></section><div class="how-nav"><button type="button" id="howPrev" aria-label="まえのページ">◀ まえ</button><span id="howNo">1 / 6</span><button type="button" id="howNext" aria-label="つぎのページ">つぎ ▶</button></div></div></div>
 <div id="videoBox" hidden><div class="vb-inner"><button id="videoClose" type="button" aria-label="とじる">✕</button><div class="vb-frame"></div></div></div>
 <div class="topbtns"><div id="bgmSwitch" role="group" aria-label="BGMの種類"><span>♫ BGMをえらぶ</span><button type="button" data-bgm="chip" aria-pressed="true" title="ピコピコ音のレトロなBGM">ファミコン風</button><button type="button" data-bgm="mp3" aria-pressed="false" title="楽器の音で作った豪華なBGM">本格サウンド</button></div><button id="how" aria-label="あそびかた">📖</button><button id="pracExit" aria-label="れんしゅうを やめる">✕</button><button id="rank" aria-label="ランキング" hidden>🏆</button><button id="music" aria-label="サウンド">🎵</button><button id="fs" aria-label="全画面">⛶</button></div>
 </div>
@@ -1239,7 +1239,7 @@ function clampToHole(p,h){p.x=Math.max(h.x+1,Math.min(h.x+h.w-p.w-1,p.x))}
 
 // ===== ボス：モグラ大王 ドリモグ =====
 // short=true は再挑戦時の短い登場（毎回長い演出を見なくてよい）
-const BOSS_HP=4;   // ボスは4回ふむと たおせる
+const BOSS_HP=1;   // ボスは1回ふむと たおせる（tomoya版）
 function newBoss(hp=BOSS_HP,short=false){return {maxHp:hp,x:AX+700,y:short?ground-88:ground+30,w:96,h:88,vx:0,vy:0,hp:hp,st:'intro',t:0,dir:-1,inv:0,flash:0,hole:null,landed:short,short}}
 function bossIntroLong(){return arenaOn&&boss&&boss.st==='intro'&&!boss.short}
 // ボスの強さ：1周目・2周目（4周目以降も）は「ふつう・かしこい・さいきょう」の3段階からランダム。3周目（ソラ姫）はいつも よわい
@@ -1259,11 +1259,11 @@ function bossEscape(){const b=boss;holes=holes.filter(h=>h!==b.hole);b.hole=null
 // 周回ごとのボスの強さ：2周目＝かしこい（穴をよけたり、先回りして岩を投げる）／3周目＝よわい（ゆっくり・体力3）
 // hop：前の穴をジャンプでよける確率／lead：岩でtomoyaの動きを先読みする強さ
 // 激怒：ソラ姫の周（よわい）とデモ以外で、残り2回になると まっかになって湯気を出し、少し速くなる
-function bossRage(b=boss){return !!b&&b.lv!=='weak'&&b.lv!=='demo'&&b.lv!=='practice'&&b.hp>0&&b.hp<=2&&b.st!=='dead'}
+function bossRage(b=boss){return !!b&&b.maxHp>1&&b.lv!=='weak'&&b.lv!=='demo'&&b.lv!=='practice'&&b.hp>0&&b.hp<=2&&b.st!=='dead'}
 function bossK(){const k=bossKBase();if(bossRage()){k.spd*=1.1;k.wait*=.85;}
   if(bossLast()){k.hop=.3;k.lead=1;k.spread=Math.min(k.spread,20);k.stun*=.8;k.wait*=.85;}   // 最後のひと踏み：いちばん かしこくなる
   return k}
-function bossLast(b=boss){return !!b&&b.lv!=='weak'&&b.lv!=='demo'&&b.hp===1}
+function bossLast(b=boss){return !!b&&b.maxHp>1&&b.lv!=='weak'&&b.lv!=='demo'&&b.hp===1}
 function bossKBase(){const lv=boss&&boss.lv;return lv==='practice'?{spd:.5,wait:99,stun:2.5,lead:0,spread:200,hop:0}   // れんしゅう：ゆっくり歩くだけ（こうげき しない）
   :lv==='legend'?{spd:1.4,wait:.55,stun:.5,lead:1,spread:12,hop:.85}   // でんせつ（ときどき出る色違い）
   :lv==='super'?{spd:1.3,wait:.65,stun:.6,lead:1,spread:18,hop:.75}   // さいきょう
@@ -2256,7 +2256,7 @@ function drawMaze(){
       mazeCtx.fillText('！',fx*size+16,fy*size-2-bounce);mazeCtx.textAlign='left';
     }
   });
-  mazeCtx.save();mazeCtx.translate(heroX*size+16,heroY*size+31);mazeCtx.scale(.68,princessRound?.58:secondRound?.49:.61);
+  mazeCtx.save();mazeCtx.translate(heroX*size+16,heroY*size+31);if(princessRound)mazeCtx.scale(.68,.58);else mazeCtx.scale(.5,.5);   // tomoyaは 絵なので たてよこ 同じ 比率で
   const walking=maze.heroNext&&maze.heroNext[0]!==maze.hero[0];
   drawHero(-17,-42,maze.facing,walking?'walk':'front',heroX*size,mazeCtx);mazeCtx.restore();
   if(maze.done){   // 結果を迷路の上に大きく出す
@@ -2679,7 +2679,7 @@ function drawOpening(){const o=opening,t=o.t;
   if(t>o.end-40){x.fillStyle=`rgba(0,0,0,${(t-(o.end-40))/40})`;x.fillRect(0,0,W,H);}   // フェードアウト
   x.font='bold 16px system-ui';x.fillStyle='#ffffffcc';x.textAlign='right';x.fillText('タップで スキップ ▶▶',W-16,H-14);x.textAlign='left';
 }
-function toTitle(){if(mode==='game')heroOutfitWhite=realRandom()<.5;loadRanking();   // タイトルに もどったら 服を 決めなおす（オープニング・デモ・次の ゲームは 同じ服）
+function toTitle(){loadRanking();
   if(mode==='game'){carry=state==='ending'?{score,lives,coinProgress,diamonds,cafeHearts}:null;}
   if(mode==='game'&&state==='ending'&&!practice&&clearCount%2===1){stopEndSong();startOpening(true);return;}   // 1周目クリアの あとは デモに しないで、ソラ姫が 主人公の オープニング → そのまま 2周目
   stopEndSong();const b=document.getElementById('startBtn');if(b)b.style.display='block';startDemo();}
@@ -2718,7 +2718,7 @@ function startGame(){stopEndSong();stopOpeningBgm();stopDemoBgm();
     shoutMerryXmas(()=>{xmasIntro=null;beginGame();});return;}
   beginGame();
 }
-function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%2===1;   // 初代の描画は復活用に保持。tomoyaとソラ姫を交互にプレイ
+function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%2===1;   // tomoyaとソラ姫を交互にプレイ
   Math.random=realRandom;
   const b=document.getElementById('startBtn');if(b)b.style.display='none';
   keys={};digHold=false;padJump=false;digBuf=0;
@@ -3249,7 +3249,7 @@ for(const e of enemies){if(!e.alive)continue;
 }
 
 // ボスエリア突入
-if(stage===2&&!inBasement&&!arenaOn&&p.x>AX+60){arenaOn=true;{const lv=bossLevel();boss=newBoss(lv==='practice'?2:mode==='game'&&bossDefeats>=2?Math.max(1,4-bossDefeats):lv==='demo'||lv==='weak'?3:lv==='legend'?7:lv==='super'?6:BOSS_HP);if(lv==='practice')boss=newBoss(2,true);boss.lv=lv;boss.noProjectiles=mode==='game'&&!practice&&bossDefeats>=4;}bannerT=0;timeLeft=BOSS_TIME*60;enemies.forEach(e=>e.alive=false);holes=holes.filter(h=>h.x>AX);}
+if(stage===2&&!inBasement&&!arenaOn&&p.x>AX+60){arenaOn=true;{const lv=bossLevel();boss=newBoss(BOSS_HP);if(lv==='practice')boss=newBoss(2,true);boss.lv=lv;boss.noProjectiles=mode==='game'&&!practice&&bossDefeats>=4;}bannerT=0;timeLeft=BOSS_TIME*60;enemies.forEach(e=>e.alive=false);holes=holes.filter(h=>h.x>AX);}
 if(arenaOn&&!inBasement&&(enemies.length||balls.length||cannonWarn||cannonShot)){enemies=[];balls=[];cannonWarn=null;cannonShot=null;}   // ボス画面では 敵も 大砲の弾も 出さない（入った時に 残っていても 消す）
 if(arenaOn&&boss)updateBoss(p,oldY);
 if(state==='victoryFlight')return;
@@ -3467,7 +3467,7 @@ function drawDigging(p){
   if(k>=.45&&k<.8){x.fillStyle='#6a4428';x.beginPath();x.ellipse(0,30,5.5,3.5,0,0,7);x.fill();}   // すくった土
   x.restore();
   // 手（柄をにぎる）
-  ell(hx,hy-1,3.2,3,'#8f9aae');
+  ell(hx,hy-1,3.2,3,princessRound?'#ffe4cc':'#3a3236');   // 手（tomoyaは 黒い グローブ）
 }
 function drawHeart(cx,cy,r,col){x.fillStyle=col;x.beginPath();x.arc(cx-r/2,cy,r/2,0,7);x.arc(cx+r/2,cy,r/2,0,7);x.fill();x.beginPath();x.moveTo(cx-r,cy+r*.15);x.lineTo(cx,cy+r*1.1);x.lineTo(cx+r,cy+r*.15);x.closePath();x.fill()}
 // 主人公を描く：3周目からはソラ姫（足もとの位置をそろえる。当たり判定はtomoyaと同じ）
@@ -3478,9 +3478,6 @@ function drawHero(px,py,facing,pose,stride=0,context=x){
   const bob=pose==='walk'?Math.abs(Math.sin(stride*.19))*2.5:pose==='jump'?-2:0;
   drawPartner(px,py-4-(pose==='walk'?0:bob),facing,context,pose,stride);
 }
-// tomoya：おぢやのイメージキャラクターの姿に近づけた絵
-// 大きな丸い顔・白い鼻まわりと笑った口・ねじり鉢巻・白い角・紺の法被（赤い裏地と白い文字）・白いズボン・灰色のひづめ
-// はしごを登るときの うしろ姿（顔は見えず、手足を交互に動かす）
 // tomoya の うしろ姿（はしご・カウンター）と 温泉（頭だけ 出して つかる。IKEMEN版の 入浴と 同じ 描き方）
 const HERO_BACK_HAIR_RATIO=.40;   // うしろ姿の 絵の うち 頭（かみ）の 部分
 function drawTomoyaBack(px,py,t,bare){const im=HERO_POSE.back;if(!heroImgOk(im))return false;
@@ -3529,41 +3526,7 @@ function drawHeroBack(px,py,t,bare){if(princessRound&&!bare&&drawPrincessImg(px,
     o(-3,-42,5,6,'#a0603f');
     X.fillStyle='#ffd24a';X.beginPath();X.moveTo(-6,-49);X.lineTo(-5,-53);X.lineTo(-2.5,-50.5);X.lineTo(0,-55);X.lineTo(2.5,-50.5);X.lineTo(5,-53);X.lineTo(6,-49);X.closePath();X.fill();
     X.restore();return;}
-  const og=secondRound,wh=!og&&heroWhite(),gold=og?'#b45a22':'#f6b94a',goldDark=og?'#7e3a14':'#d48a24',coat=og?'#27304f':wh?'#f4f6fa':'#2a2f9a',coatD=og?'#141c38':wh?'#d6dce6':'#20248a';
-  const hoof=og?'#80858e':'#8f9aae',pants=og?'#d6cbb0':'#f4f6fa';
-  if(bare){   // 温泉：服をぬいで はだか（肩から下は にごり湯で 見えない）
-    const bg=X.createLinearGradient(0,-30,0,-8);bg.addColorStop(0,og?'#cc7434':'#ffd277');bg.addColorStop(1,gold);X.fillStyle=bg;X.beginPath();X.ellipse(0,-14,14,15,0,0,7);X.fill();
-    for(const sx of[-1,1]){X.save();X.translate(sx*12,-20);X.rotate(sx*.35);o(0,0,4.6,8,gold);X.restore();}   // かた
-    X.strokeStyle=goldDark;X.lineWidth=1;X.beginPath();X.moveTo(0,-26);X.lineTo(0,-12);X.stroke();}   // せなかの すじ
-  // 足（交互に上げ下げ）
-  if(!bare)for(const [lx,l] of[[-5.5,Math.max(0,sw)],[5.5,Math.max(0,-sw)]]){X.fillStyle=pants;X.fillRect(lx-4,-13-l*5,8,11);o(lx,-2-l*5,4.6,3,hoof);}
-  // 法被（うしろ）と 背中の白い紋
-  if(!bare){const cg=X.createLinearGradient(0,-28,0,-8);cg.addColorStop(0,coat);cg.addColorStop(1,coatD);X.fillStyle=cg;X.beginPath();X.moveTo(-12,-27);X.lineTo(12,-27);X.lineTo(13,-8);X.lineTo(-13,-8);X.closePath();X.fill();
-  if(wh){X.fillStyle='#2a86d6';X.beginPath();X.moveTo(-13,-12);for(let k=0;k<=6;k++)X.quadraticCurveTo(-13+k*26/6-26/12,-14.5,-13+k*26/6,-12);X.lineTo(13,-8);X.lineTo(-13,-8);X.closePath();X.fill();   // すその 青い波
-    o(0,-15.5,5.8,5.8,'#d8302e');X.fillStyle='#111';X.font='900 4.6px system-ui';X.textAlign='center';X.fillText('おぢや',0,-14);X.textAlign='left';}   // 背中の 赤い丸に「おぢや」
-  else{X.fillStyle='#c8243a';X.fillRect(-13,-10,26,2.4);
-  X.fillStyle='#fff';X.font='900 7.5px system-ui';X.textAlign='center';X.fillText('角突',0,-12.2);X.textAlign='left';}   // 背中に 白い「角突」
-  // 腕（上の横木をつかむ。交互に）
-  for(const [sx,a] of[[-1,sw],[1,-sw]]){const ax=sx*13,ay=-40+a*6;X.strokeStyle=coat;X.lineWidth=6.6;X.lineCap='round';X.beginPath();X.moveTo(sx*9,-25);X.lineTo(ax,ay);X.stroke();o(ax,ay-1.5,3.3,3.1,hoof);}}
-  // 頭のうしろ：角・耳・毛のふさ
-  const hy=-36;
-  for(const sx of[-1,1]){X.fillStyle='#fbf7ee';X.beginPath();X.moveTo(sx*6,hy-11);X.quadraticCurveTo(sx*13,hy-18,sx*10,hy-24);X.quadraticCurveTo(sx*9,hy-17,sx*3,hy-12);X.closePath();X.fill();
-    X.save();X.translate(sx*14,hy-2);X.rotate(sx*.5);o(0,0,5.4,2.8,goldDark);o(0,-.2,4.8,2.2,gold);X.restore();}
-  const hg=X.createRadialGradient(-3,hy-6,2,0,hy,16);hg.addColorStop(0,og?'#cc7434':'#ffd277');hg.addColorStop(.7,gold);hg.addColorStop(1,goldDark);X.fillStyle=hg;X.beginPath();X.arc(0,hy,14,0,7);X.fill();
-  X.strokeStyle=goldDark;X.lineWidth=1.2;X.beginPath();X.moveTo(-3,hy+8);X.quadraticCurveTo(0,hy+12,3,hy+8);X.stroke();   // うなじの毛
-  // ねじり鉢巻と、うしろの結び目
-  const rb=(dash,off,col,w)=>{X.save();X.setLineDash(dash);X.lineDashOffset=off;X.strokeStyle=col;X.lineWidth=w;X.beginPath();X.ellipse(0,hy-8,13.6,3.2,0,0,Math.PI*2);X.stroke();X.restore();};
-  rb([],0,'#202028',4.2);rb([3,3],0,'#d8202e',3.4);rb([3,3],3,'#f8f4ec',3.4);
-  for(const [kx,rot,col] of[[-3,-.6,'#d8202e'],[0,0,'#f8f4ec'],[3,.6,'#202028']]){X.fillStyle=col;X.beginPath();X.ellipse(kx,hy-3,1.8,4.2,rot,0,7);X.fill();}
-  if(bare){X.fillStyle='#ffffff';X.beginPath();if(X.roundRect)X.roundRect(-9,hy-19,18,7,2);else X.rect(-9,hy-19,18,7);X.fill();X.strokeStyle='#c8d8e8';X.lineWidth=.8;X.stroke();X.strokeStyle='#8fb8e8';X.beginPath();X.moveTo(-9,hy-16);X.lineTo(9,hy-16);X.stroke();}   // 頭に タオル
   X.restore();}
-// tomoyaの 服：ゲーム スタートのときに ランダムで どちらか。紺の法被（背中に 角突）か 白い法被（背中に 赤丸の「おぢや」・すそに 青い波・えりに OJIYA NISHIKIGOI）
-let heroOutfitWhite=realRandom()<.5;   // ページを ひらいたとき（オープニング）に 決めて、デモと ゲームでも 同じ服
-function drawMiniKoi(X,cx,cy,s,dir){X.save();X.translate(cx,cy);X.scale(dir*s,s);X.rotate(-.35);   // 法被の 錦鯉（なんとなく わかる くらいの 小さな 絵）
-  X.fillStyle='#fff';X.strokeStyle='#2a2a33';X.lineWidth=.5;X.beginPath();X.ellipse(0,0,4.2,1.9,0,0,7);X.fill();X.stroke();
-  X.beginPath();X.moveTo(-3.8,0);X.lineTo(-6.4,-1.8);X.lineTo(-6,0);X.lineTo(-6.4,1.8);X.closePath();X.fill();X.stroke();
-  X.fillStyle='#d8302e';X.beginPath();X.ellipse(.8,-.5,1.5,1,0,0,7);X.fill();X.beginPath();X.ellipse(-2,.4,1,.7,0,0,7);X.fill();X.fillStyle='#2a2a33';X.beginPath();X.arc(3,-.4,.35,0,7);X.fill();X.restore();}
-function heroWhite(){return heroOutfitWhite&&!secondRound&&!princessRound}
 // ===== 主人公 tomoya（もらった イラスト：正面・左向き・右向き）=====
 const HERO_IMG=new Image();HERO_IMG.src='img/hero/front.png';
 const HERO_L=new Image();HERO_L.src='img/hero/left.png';
@@ -3604,126 +3567,6 @@ function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
   else if(pose==='jump')X.scale(.95,1.05);
   if(im===HERO_IMG&&f<0)X.scale(-1,1);
   X.drawImage(im,-W/2,-H,W,H);X.restore();}
-function drawPlayerAtVector(px,py,facing,pose,stride=0,context=x){
-  const X=context,f=facing>=0?1:-1;
-  const o=(cx,cy,rx,ry,col)=>ell(cx,cy,rx,ry,col,X);
-  const crouching=pose==='crouch',walking=pose==='walk'||crouching,jumping=pose==='jump';
-  const swing=walking&&!crouching?Math.sin(stride*.19):0;
-  const bob=walking?Math.abs(swing)*1.6:0;
-  // 2周目は「初代tomoya」：茶色い毛・灰色の鼻まわり・ぎょろっとした大きな目・ほっぺの黄色い稲妻・大きな角・ベージュの半ズボン
-  const og=secondRound;
-  const gold=og?'#b45a22':'#f6b94a',goldLight=og?'#cc7434':'#ffd277',goldDark=og?'#7e3a14':'#d48a24';
-  const wh=!og&&heroWhite(),wave='#2a86d6';
-  const coat=og?'#27304f':wh?'#eef1f6':'#2a2f9a',coatLight=og?'#3a4670':wh?'#ffffff':'#4a52c8',lining=wh?'#7a1626':'#c8243a';
-  const hoof=og?'#80858e':'#8f9aae',hoofDark=og?'#5a5f68':'#5f697d';
-  const pants=og?'#d6cbb0':'#f4f6fa',pantsShade=og?'#b4a88c':'#cfd5e0';
-  const muzzle=og?'#b4b6ba':'#fffaf0',muzzleLight=og?'#cfd1d4':'#ffffff';
-  const hornScale=og?1.35:1;
-  const ogEye=(ex,ey)=>{o(ex,ey-.5,3.3,3.6,'#3a2a20');o(ex,ey-.5,2.8,3.1,'#ffffff');o(ex,ey,1.6,1.8,'#111');o(ex+.5,ey-.6,.55,.55,'#fff');};   // 初代のぎょろ目
-  const bolt=(bx,by,dir)=>{X.fillStyle='#ffd23a';X.beginPath();X.moveTo(bx,by-3);X.lineTo(bx+dir*2.2,by-.6);X.lineTo(bx+dir*.6,by-.2);X.lineTo(bx+dir*2.4,by+2.8);X.lineTo(bx-dir*.4,by+.4);X.lineTo(bx+dir*1,by);X.closePath();X.fill();};   // ほっぺの黄色い稲妻
-  const line=(col,w,ax,ay,bx,by)=>{X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.stroke();};
-  X.save();X.translate(px+17,py+42);
-  const sideJump=pose==='sideJump';
-  if(walking||sideJump){   // 進行方向を向いた横姿
-    X.scale(f,1);
-    const leg=(lx,ph,shade)=>{const lift=Math.max(0,Math.sin(ph))*3,fx=lx+Math.cos(ph)*4.5;
-      X.fillStyle=shade?pantsShade:pants;X.beginPath();if(X.roundRect)X.roundRect(fx-4.5,-13-lift,9,11,4);else X.rect(fx-4.5,-13-lift,9,11);X.fill();
-      o(fx+1,-2.2-lift,5.2,2.8,hoof);o(fx+1,-1.4-lift,4,1.4,hoofDark);};
-    const ph=crouching?0:sideJump?Math.PI/4:stride*.19;
-    if(crouching){X.save();X.scale(1,.48);}
-    leg(-1,ph+Math.PI,true);   // 奥の足
-    X.translate(0,-bob);
-    // 奥の腕
-    {const ax=-3-Math.sin(ph)*5,ay=-15;X.strokeStyle=secondRound?'#141c38':wh?'#d2d8e2':'#20248a';X.lineWidth=6.5;X.lineCap='round';X.beginPath();X.moveTo(-2,-22);X.lineTo(ax,ay);X.stroke();o(ax,ay+1,3.2,3,hoofDark);}
-    X.translate(0,bob);leg(1,ph,false);X.translate(0,-bob);   // 手前の足
-    // 体：横から見た法被と、前に見える黄色いおなか
-    o(5,-17,4.5,7.5,gold);
-    X.fillStyle=coat;X.beginPath();if(X.roundRect)X.roundRect(-9,-25,15,16,6);else X.rect(-9,-25,15,16);X.fill();
-    X.fillStyle=coatLight;X.fillRect(-6,-23,3,12);
-    if(wh){X.fillStyle=wave;X.beginPath();X.moveTo(-9,-13);for(let k=0;k<=5;k++)X.quadraticCurveTo(-9+k*3-1.5,-15.5,-9+k*3,-13);X.lineTo(6,-9);X.lineTo(-9,-9);X.closePath();X.fill();   // すその 青い波
-      drawMiniKoi(X,-2,-18.5,1,1);line(lining,2.4,5.6,-24,6,-10);X.strokeStyle='#ffffffcc';X.lineWidth=.7;X.beginPath();for(let k=0;k<4;k++){X.moveTo(5.4,-21.5+k*3);X.lineTo(6.2,-21+k*3);}X.stroke();}   // えりの帯
-    else{line(lining,1.4,5.6,-24,6,-10);
-    X.strokeStyle='#ffffffdd';X.lineWidth=.9;X.beginPath();for(let k=0;k<4;k++){X.moveTo(-1,-21+k*3);X.lineTo(0,-20.4+k*3);}X.stroke();}
-    // 頭
-    if(crouching){X.restore();X.translate(0,13);}
-    const hy=-33;
-    for(const [hx,hh] of[[-5,0],[1,1]]){X.save();X.translate(hx,hy-8);X.scale(hornScale,hornScale);X.translate(-hx,-(hy-8));X.fillStyle=hh?'#fbf7ee':'#e6dfcf';X.beginPath();X.moveTo(hx-2,hy-9);X.quadraticCurveTo(hx+1,hy-15,hx+5,hy-17);X.quadraticCurveTo(hx+4,hy-12,hx+3,hy-8);X.closePath();X.fill();X.restore();}   // 角（奥と手前）
-    X.save();X.translate(-11,hy-2);X.rotate(.5);o(0,0,5.4,2.8,goldDark);o(0,-.2,4.8,2.2,gold);o(-.6,0,2.8,1.2,'#ffb0a0');X.restore();   // 後ろの耳
-    const hg=X.createRadialGradient(-2,hy-6,2,1,hy,16);hg.addColorStop(0,goldLight);hg.addColorStop(.7,gold);hg.addColorStop(1,goldDark);
-    X.fillStyle=hg;X.beginPath();X.ellipse(1,hy,12.5,12,0,0,7);X.fill();
-    // 前につき出た白い鼻まわり・鼻の穴・笑った口
-    o(10.5,hy+4.5,7.5,6.2,muzzle);o(10,hy+3.8,6.2,4.8,muzzleLight);
-    o(15.4,hy+2.6,og?1.4:1,og?1.9:1.4,'#3a2a2a');
-    X.fillStyle='#6a1a24';X.beginPath();X.ellipse(11,hy+7.2,3.6,2.4,0,0,Math.PI);X.closePath();X.fill();o(11,hy+8.6,2.2,1.1,'#ff8aa0');
-    // 目とまゆ毛・ほっぺ
-    if(og)ogEye(6,hy-3);else{o(6,hy-2.5,1.9,2.4,'#14141c');o(6.6,hy-3.3,.7,.7,'#fff');}
-    X.strokeStyle='#2a1a10';X.lineWidth=1.3;X.beginPath();X.arc(6,hy-(og?7:5.2),2.4,Math.PI*1.15,Math.PI*1.85);X.stroke();
-    if(og)bolt(1,hy+1,-1);else o(4,hy+2,2.2,1.3,'#ffa08a66');
-    // ねじり鉢巻（横から見たなわの輪）と後ろの結び目
-    const rb=(dash,off,col,w)=>{X.save();X.setLineDash(dash);X.lineDashOffset=off;X.strokeStyle=col;X.lineWidth=w;X.beginPath();X.ellipse(0,hy-11.5,9.5,2.6,-.12,0,7);X.stroke();X.restore();};
-    rb([],0,'#00000055',5.4);rb([],0,'#f8f4ec',4.4);rb([2.4,7.2],0,'#d8202e',4.4);rb([2.4,7.2],-4.8,'#202028',4.4);
-    X.save();X.translate(-8,hy-14);X.rotate(-.9);for(const [kx,col] of[[0,'#d8202e'],[2.6,'#f8f4ec'],[5.2,'#202028']]){X.fillStyle=col;X.beginPath();X.ellipse(kx,-2,1.6,3.4,.3,0,7);X.fill();}X.restore();
-    // 手前の腕（歩くリズムでふる）
-    {const ax=crouching?9:4+Math.sin(ph)*5,ay=crouching?-20:sideJump?-25:-15;X.strokeStyle=coat;X.lineWidth=7;X.lineCap='round';X.beginPath();X.moveTo(1,-22);X.lineTo(ax,ay);X.stroke();line(lining,2,ax-1.5,ay-1,ax+1.5,ay+1);o(ax+.5,ay+1.5,3.4,3.2,hoof);}
-    X.restore();return;
-  }
-  // ---- 足（白いズボン＋灰色のひづめ）----
-  const legL=walking?swing*3:0,legR=walking?-swing*3:0;
-  for(const [lx,lift] of[[-5.5,legL],[5.5,legR]]){
-    X.fillStyle=pants;X.beginPath();if(X.roundRect)X.roundRect(lx-5,-13-Math.max(0,lift),10,11,4);else X.rect(lx-5,-13,10,11);X.fill();
-    X.fillStyle=pantsShade;X.fillRect(lx-5,-5-Math.max(0,lift),10,2);
-    o(lx,-2.2-Math.max(0,lift),5.6,2.8,hoof);o(lx,-1.4-Math.max(0,lift),4.4,1.4,hoofDark);}
-  X.translate(0,-bob);
-  // ---- 腕（法被のそで＋灰色のひづめの手）----
-  const armUp=jumping?1:walking?0:.55;   // 立っているときは手を広げる、ジャンプはばんざい
-  for(const side of[-1,1]){
-    const sw=walking?side*swing*.5:0;
-    const hx=side*(pose==='trip'?17:13+armUp*3),hy=pose==='trip'?-46:-19-armUp*12+sw*4;
-    X.strokeStyle=coat;X.lineWidth=7;X.lineCap='round';X.beginPath();X.moveTo(side*8,-22);X.quadraticCurveTo(side*12,-21-armUp*3,hx,hy+3);X.stroke();
-    line(lining,2,hx-side*1.5,hy+5.5,hx+side*1.5,hy+1);   // 赤いそで口
-    o(hx,hy,3.6,3.4,hoof);
-    for(const k of[-1,0,1])o(hx+k*1.6,hy-2.6,1.1,1.6,hoof);   // ひづめの手（指先）
-  }
-  // ---- 体：黄色いおなか＋紺の法被 ----
-  o(0,-17,8.5,8.5,gold);o(0,-16,4.4,6,goldLight);
-  for(const side of[-1,1]){
-    X.fillStyle=coat;X.beginPath();X.moveTo(side*4.5,-25);X.quadraticCurveTo(side*11,-25,side*11.5,-19);X.lineTo(side*12,-9);X.lineTo(side*5.4,-9);X.quadraticCurveTo(side*5.8,-17,side*4.5,-25);X.closePath();X.fill();
-    X.fillStyle=coatLight;X.beginPath();X.moveTo(side*8,-23);X.lineTo(side*10.5,-19);X.lineTo(side*11,-11);X.lineTo(side*9,-11);X.closePath();X.fill();   // つや
-    if(wh){X.save();X.beginPath();X.moveTo(side*4.5,-25);X.quadraticCurveTo(side*11,-25,side*11.5,-19);X.lineTo(side*12,-9);X.lineTo(side*5.4,-9);X.quadraticCurveTo(side*5.8,-17,side*4.5,-25);X.closePath();X.clip();
-        X.fillStyle=wave;X.beginPath();X.moveTo(side*4,-12.5);for(let k=1;k<=3;k++)X.quadraticCurveTo(side*(4+k*2.8-1.4),-15,side*(4+k*2.8),-12.5);X.lineTo(side*13,-8);X.lineTo(side*4,-8);X.closePath();X.fill();X.restore();   // すその 青い波
-      drawMiniKoi(X,side*9,-17,.65,side);   // 横の 錦鯉
-      line(lining,2.6,side*5,-24.5,side*5.8,-9.5);   // えりの 帯（OJIYA NISHIKIGOI）
-      X.strokeStyle='#ffffffcc';X.lineWidth=.7;X.beginPath();for(let k=0;k<5;k++){X.moveTo(side*5.1,-22.5+k*2.6);X.lineTo(side*5.6,-21.8+k*2.6);}X.stroke();}
-    else{line(lining,1.2,side*4.8,-24,side*5.6,-9.5);   // 赤い裏地
-    X.strokeStyle='#ffffffdd';X.lineWidth=.9;X.beginPath();for(let k=0;k<4;k++){X.moveTo(side*6.2,-21+k*3);X.lineTo(side*7.2,-20.4+k*3);}X.stroke();}   // 白い文字（越後おぢや・牛の角突き）
-  }
-  // ---- 頭 ----
-  const hy=-33,face=walking?f*1.2:0;
-  // 耳（横に出た黄色い耳と、内側のピンク）
-  for(const side of[-1,1]){X.save();X.translate(side*13.5,hy-3);X.rotate(side*-.45);o(0,0,5.2,2.8,goldDark);o(0,-.2,4.6,2.2,gold);o(side*.6,0,2.8,1.2,'#ffb0a0');X.restore();}
-  // 白い角
-  for(const side of[-1,1]){X.save();X.translate(side*8,hy-8);X.scale(hornScale,hornScale);X.translate(-side*8,-(hy-8));X.fillStyle='#fbf7ee';X.beginPath();X.moveTo(side*8,hy-8);X.quadraticCurveTo(side*10.5,hy-14,side*13.5,hy-16.5);X.quadraticCurveTo(side*12.6,hy-11.5,side*11.4,hy-6.5);X.closePath();X.fill();X.strokeStyle='#d8d0c0';X.lineWidth=.8;X.stroke();X.restore();}
-  // 顔（上が少し広い丸い形）
-  const hg=X.createRadialGradient(-4,hy-6,2,0,hy,16);hg.addColorStop(0,goldLight);hg.addColorStop(.7,gold);hg.addColorStop(1,goldDark);
-  X.fillStyle=hg;X.beginPath();X.ellipse(0,hy,13.5,12.5,0,0,7);X.fill();
-  // ねじり鉢巻（赤・白・黒のねじれ）と、てっぺんの結び目
-  // ねじり鉢巻：頭の上にのった太いなわの輪（白地に赤と黒のねじれもよう）
-  const by=hy-11.5,rope=(dash,off,col,w)=>{X.save();X.setLineDash(dash);X.lineDashOffset=off;X.strokeStyle=col;X.lineWidth=w;X.beginPath();X.ellipse(0,by,10.5,3.4,0,0,7);X.stroke();X.restore();};
-  rope([],0,'#00000055',5.6);rope([],0,'#f8f4ec',4.6);rope([2.4,7.2],0,'#d8202e',4.6);rope([2.4,7.2],-4.8,'#202028',4.6);
-  X.strokeStyle='#ffffff80';X.lineWidth=.9;X.beginPath();X.ellipse(0,by-1.2,10,2.8,0,Math.PI*1.1,Math.PI*1.9);X.stroke();
-  // てっぺんの結び目（ねじれた房）
-  X.save();X.translate(-2,by-3.5);X.rotate(-.5);for(const [kx,col] of[[0,'#d8202e'],[2.6,'#f8f4ec'],[5.2,'#202028']]){X.fillStyle=col;X.beginPath();X.ellipse(kx,-2,1.6,3.4,.3,0,7);X.fill();}X.restore();
-  // 白い鼻まわり（大きな口元）と鼻の穴・笑った口
-  o(face,hy+5.5,10.5,6.8,muzzle);o(face,hy+4.5,9,5,muzzleLight);
-  o(face-3.6,hy+3.6,og?2:1.5,og?1.5:1,'#3a2a2a');o(face+3.6,hy+3.6,og?2:1.5,og?1.5:1,'#3a2a2a');
-  X.fillStyle='#6a1a24';X.beginPath();X.ellipse(face,hy+7.6,4.2,2.8,0,0,Math.PI);X.closePath();X.fill();
-  o(face,hy+9.2,2.6,1.3,'#ff8aa0');
-  // 目（黒い目と光）とまゆ毛
-  for(const side of[-1,1]){const ex=face+side*(og?5.6:5.2);if(og)ogEye(ex,hy-3);else{o(ex,hy-2.5,1.9,2.4,'#14141c');o(ex+.6,hy-3.3,.7,.7,'#fff');}
-    X.strokeStyle='#2a1a10';X.lineWidth=1.3;X.lineCap='round';X.beginPath();X.arc(ex,hy-(og?7.2:5.2),2.4,Math.PI*1.15,Math.PI*1.85);X.stroke();}
-  if(og){bolt(face-9.5,hy+.5,-1);bolt(face+9.5,hy+.5,1);}else{o(face-9,hy+1.5,2.2,1.3,'#ffa08a66');o(face+9,hy+1.5,2.2,1.3,'#ffa08a66');}   // ほっぺ
-  X.restore();
-}
 // ===== お宝の絵：コイン・ダイヤ・宝箱（光沢のある立体的な絵。拾える範囲は変えていない） =====
 // コイン：くるくる回る金貨。r は縦の半径
 function drawCoin(cx,cy,r,phase){
@@ -4330,7 +4173,7 @@ function drawOnsenInterior(t){
   const wg=x.createLinearGradient(0,ground-26,0,ground);wg.addColorStop(0,'#eef4ea');wg.addColorStop(1,'#d4e4d6');x.fillStyle=wg;x.fillRect(bL,ground-26,bR-bL,40);
   // 湯気
   for(let k=0;k<7;k++){const ph=((t*.0004+k*.143)%1),sx=bL+30+k*50+Math.sin(t*.001+k)*10;x.strokeStyle=`rgba(255,255,255,${.75*(1-ph)})`;x.lineWidth=5;x.beginPath();x.moveTo(sx,ground-30-ph*170);x.bezierCurveTo(sx+16,ground-50-ph*170,sx-16,ground-70-ph*170,sx,ground-90-ph*170);x.stroke();}
-  // 脱衣かご：入っているあいだは 法被（はんてん）を たたんで 入れておく
+  // 脱衣かご：入っているあいだは tomoyaの 服と リュックを 入れておく
   {const kx=ONSEN_GATE_X+44,ky=ground;x.fillStyle='#c8a060';x.beginPath();x.moveTo(kx-34,ky-30);x.lineTo(kx+34,ky-30);x.lineTo(kx+28,ky);x.lineTo(kx-28,ky);x.closePath();x.fill();
     x.strokeStyle='#8a6a38';x.lineWidth=1.5;for(let k=1;k<4;k++){x.beginPath();x.moveTo(kx-34+k*2,ky-30+k*7.5);x.lineTo(kx+34-k*2,ky-30+k*7.5);x.stroke();}
     if(player.bathing&&princessRound){x.fillStyle='#e48aa8';x.beginPath();if(x.roundRect)x.roundRect(kx-28,ky-46,56,20,6);else x.rect(kx-28,ky-46,56,20);x.fill();x.fillStyle='#d03462';x.fillRect(kx-28,ky-31,56,4);x.fillStyle='#e8b23a';x.fillRect(kx-28,ky-34,56,2);for(let k=0;k<4;k++){x.beginPath();x.arc(kx-21+k*14,ky-39,2,0,7);x.fill();}   // たたんだ ドレス（ピンクに 金の かざり、すそは こいピンク）
