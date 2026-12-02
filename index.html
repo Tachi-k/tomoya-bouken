@@ -270,6 +270,12 @@ body.practice .topbtns #pracExit{display:flex;align-items:center;gap:6px;width:a
 #startBtn::before{display:none}
 @media (orientation:portrait){#startBtn{top:calc(env(safe-area-inset-top) + 56.25vw*.84)}}
 @media (orientation:landscape){body.song-on #startBtn{top:76%}}
+/* 右手の ボタン：ジャンプを 親指の 置き場所（右下）に 大きく、掘るは その 左上に ななめに ならべる（ゲーム機の A・B ボタンの 形） */
+.controls .pad:last-child{display:grid!important;grid-template-columns:50px auto;grid-template-rows:auto auto;gap:0!important;align-items:start}
+.controls .pad:last-child #dig{grid-column:1/3;grid-row:1;justify-self:start;margin-bottom:-10px}
+.controls .pad:last-child #jump{grid-column:2;grid-row:2;justify-self:end}
+@media (orientation:landscape){.controls .pad:last-child{grid-template-columns:30px auto}.controls .pad:last-child #dig{margin-bottom:0}}   /* 横画面：ゲーム画面を せまく しないよう 幅を つめる */
+@media (orientation:portrait){.controls .pad:last-child{padding-right:6px}.controls{align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 118px)}}   /* たて画面：親指が とどきやすいよう 下へ（BGMボタンの 上） */
 </style></head><body>
 <div id="stage">
 <canvas id="game" width="960" height="540"></canvas>
