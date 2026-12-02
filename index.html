@@ -3022,9 +3022,9 @@ if(state==='clear'){clearT++;const bSong=endSong.on&&endSong.where==='balloon',c
   if(clearT>clearLen){if(bSong)stopEndSong();if(mode==='title')startDemo();else loadStage(2);}return}
 if(state==='lose'&&mode==='game'){if(nameOpen)return;if(++loseT>LOSE_TO_TITLE){toTitle();}return;}   // ゲームオーバー後のデモは、ふつうのデモと同じ（1面の曲）。「雪原の気球」はエンディングだけ
 if(state==='dying'){deathTick++;player.vy+=.52;player.y+=player.vy;if(deathTick>105||player.y>H+110){if(!practice)lives--;if(lives>0){respawnHere();}else{state='lose';loseT=0;startKeepAlive();if(!ranking)loadRanking();if(arenaOn&&boss&&mode==='game'&&!practice)bossDefeats++;bossLostLast=bossLostLast||(arenaOn&&!!boss&&mode==='game');goKind=arenaOn&&boss?'boss':stage===2?'s2':'s1';gameOverMusic();}}return;}
-if(state==='goal'){goalTick++;const p=player,bx=goalBX();
-  if(goalTick<=28){const k=goalTick/28;p.x=goalSX+(bx-17-goalSX)*k;p.y=goalSY+(ground-38-28-goalSY)*k-Math.sin(k*Math.PI)*70;}   // ゴンドラに飛び乗る
-  else{if(goalTick>45){balloonVy=Math.min(4.2,balloonVy+.045);balloonLift+=balloonVy;}if(goalTick===32||goalTick%26===0)sound('burner');p.x=bx-17;p.y=ground-38-28-balloonLift;}
+if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_RIDER_FOOT_OFFSET-p.h;
+  if(goalTick<=28){const k=goalTick/28;p.x=goalSX+(bx-p.w/2-goalSX)*k;p.y=goalSY+(riderY-goalSY)*k-Math.sin(k*Math.PI)*70;}   // ゴンドラに飛び乗る
+  else{if(goalTick>45){balloonVy=Math.min(4.2,balloonVy+.045);balloonLift+=balloonVy;}if(goalTick===32||goalTick%26===0)sound('burner');p.x=bx-p.w/2;p.y=riderY-balloonLift;}
   if(goalTick>230){state='clear';clearT=0;addTimeBonus();if(!(endSong.on&&endSong.where==='balloon'))victoryMusic();}return;}
 if(state!=='play')return;
 if(guideKid&&stage===2&&!inBasement&&!arenaOn)updateGuideKid();
@@ -3480,7 +3480,18 @@ function drawHero(px,py,facing,pose,stride=0,context=x){
 // tomoya：おぢやのイメージキャラクターの姿に近づけた絵
 // 大きな丸い顔・白い鼻まわりと笑った口・ねじり鉢巻・白い角・紺の法被（赤い裏地と白い文字）・白いズボン・灰色のひづめ
 // はしごを登るときの うしろ姿（顔は見えず、手足を交互に動かす）
+// tomoya の うしろ姿（はしご・カウンター）と 温泉（頭だけ 出して つかる。IKEMEN版の 入浴と 同じ 描き方）
+const HERO_BACK_HAIR_RATIO=.372;   // うしろ姿の 絵の うち 頭（かみ）の 部分
+function drawTomoyaBack(px,py,t,bare){const im=HERO_POSE.back;if(!heroImgOk(im))return false;
+  const H=HERO_DRAW_H,w=H*im.naturalWidth/im.naturalHeight,cx=px+17,foot=py+42;
+  if(!bare){const bob=t?Math.sin(t*.45)*1.2:0;x.drawImage(im,cx-w/2,foot-H+bob,w,H);return true;}
+  const cut=im.naturalHeight*HERO_BACK_HAIR_RATIO,hh=H*HERO_BACK_HAIR_RATIO,waterY=foot-20,neckY=waterY-18,sh=w*.46;
+  const skin=x.createLinearGradient(cx-sh,neckY,cx+sh,waterY);skin.addColorStop(0,'#d69875');skin.addColorStop(.47,'#f3c7a2');skin.addColorStop(1,'#d6a07c');
+  x.fillStyle=skin;x.beginPath();x.moveTo(cx-sh*.24,neckY-3);x.quadraticCurveTo(cx-sh*.28,neckY+4,cx-sh*.72,neckY+7);x.quadraticCurveTo(cx-sh,neckY+10,cx-sh,waterY+5);
+  x.lineTo(cx+sh,waterY+5);x.quadraticCurveTo(cx+sh,neckY+10,cx+sh*.72,neckY+7);x.quadraticCurveTo(cx+sh*.28,neckY+4,cx+sh*.24,neckY-3);x.closePath();x.fill();
+  x.drawImage(im,0,0,im.naturalWidth,cut,cx-w/2,neckY-hh+4,w,hh);return true;}
 function drawHeroBack(px,py,t,bare){if(princessRound&&!bare&&drawPrincessImg(px,py,1,x,'back',0,t))return;   // 3周目は ソラ姫の うしろ姿
+  if(!princessRound&&drawTomoyaBack(px,py,t,bare))return;   // tomoya
   const X=x,o=(cx,cy,rx,ry,col)=>ell(cx,cy,rx,ry,col,X),ph=t*.45,sw=Math.sin(ph);
   X.save();X.translate(px+17,py+42);
   if(princessRound&&bare){   // ソラ姫の 温泉：かみを まとめて タオル、肩から下は にごり湯
@@ -3539,7 +3550,7 @@ function heroWhite(){return heroOutfitWhite&&!secondRound&&!princessRound}
 const HERO_IMG=new Image();HERO_IMG.src='img/hero/front.png';
 const HERO_L=new Image();HERO_L.src='img/hero/left.png';
 const HERO_R=new Image();HERO_R.src='img/hero/right.png';
-const HERO_POSE={};for(const k of['crouch','jump-front','jump-left','jump-right']){const im=new Image();im.src='img/hero/'+k+'.png';HERO_POSE[k]=im;}
+const HERO_POSE={};for(const k of['crouch','jump-front','jump-left','jump-right','back']){const im=new Image();im.src='img/hero/'+k+'.png';HERO_POSE[k]=im;}
 const HERO_SRC_H=300;   // 元の 絵の 高さ（ポーズごとの 絵も この 大きさで そろえてある）
 const HERO_DRAW_H=70;   // 絵の 高さ（当たり判定は そのまま）
 function heroImgOk(im){return !!(im&&im.complete&&im.naturalWidth)}
@@ -3564,7 +3575,7 @@ function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
       if(pose==='dig')X.rotate(.18*f);   // 掘るときは 前かがみ
       X.drawImage(im,-w2/2,-H,w2,H);}
     X.restore();return;}
-  const pim=pose==='crouch'?HERO_POSE.crouch:pose==='jump'?HERO_POSE['jump-front']:null;
+  const pim=pose==='crouch'?HERO_POSE.crouch:pose==='jump'?HERO_POSE['jump-front']:pose==='back'?HERO_POSE.back:null;
   if(heroImgOk(pim)){const pw=H*pim.naturalWidth/HERO_SRC_H,ph=H*pim.naturalHeight/HERO_SRC_H;X.save();X.translate(px+17,py+42);if(f<0)X.scale(-1,1);X.drawImage(pim,-pw/2,-ph,pw,ph);X.restore();return;}   // しゃがみ・ジャンプの 絵（頭の 大きさは 立ち絵と 同じ）
   const im=heroImgOk(HERO_IMG)?HERO_IMG:sideIm,W=H*im.naturalWidth/im.naturalHeight;
   X.save();X.translate(px+17,py+42);
@@ -3853,53 +3864,29 @@ function koiBalloon(){return false}   // tomoya版は ふつうの 気球だけ�
 function specialBalloon(){return mode==='game'&&(koiBalloon()||yoshitaBalloon())}   // 錦鯉・tomoyaの気球に乗ったら「雪原の気球」を流す
 function drawBalloon(part){const bx=goalBX(),lift=state==='goal'||state==='clear'?balloonLift:0,bottom=ground-lift;
   x.save();x.translate(bx,bottom);x.rotate(Math.sin(Date.now()*.0015)*.012);x.scale(BALLOON_SCALE,BALLOON_SCALE);x.translate(-bx,-bottom);drawBalloonRaw(part);x.restore();}
-function drawBalloonRaw(part){const bx=goalBX(),lift=state==='goal'||state==='clear'?balloonLift:0,top=ground-38-lift,cy=top-150,sway=0;   // ゆれは気球全体をかたむけて表す（球皮・ワイヤー・かごがずれないように）
+// 気球の 大きさ・形は IKEMEN版と 同じ（乗っている tomoya は かごの中に 立ち、上半身が 見える）
+const BALLOON_RIDER_FOOT_OFFSET=38;   // かごの ふちから 上半身が 出る 高さ（IKEMENは 9。tomoyaは 背が低いので 高めに 立たせる）
+const BALLOON_BASKET_HEIGHT=56;
+const BALLOON_BURNER_HEIGHT=BALLOON_BASKET_HEIGHT+52;
+const BALLOON_ENVELOPE_HEIGHT=BALLOON_BURNER_HEIGHT+117;
+function drawBalloonRaw(part){const bx=goalBX(),lift=state==='goal'||state==='clear'?balloonLift:0,bottom=ground-lift,top=bottom-BALLOON_BASKET_HEIGHT,cy=bottom-BALLOON_ENVELOPE_HEIGHT,sway=0;   // ゆれは気球全体をかたむけて表す（球皮・ワイヤー・かごがずれないように）
   const firing=state==='goal'&&goalTick>28,flame=firing?(.8+Math.random()*.5):(Math.floor(Date.now()/900)%3===0?.35:0);
   if(part==='back'){
     // つなぎとめるロープと杭
-    if(!(state==='goal'&&goalTick>45)&&state!=='clear'){x.strokeStyle='#8a6a4a';x.lineWidth=2;x.beginPath();x.moveTo(bx-30,top+30);x.lineTo(bx-70,ground);x.moveTo(bx+30,top+30);x.lineTo(bx+70,ground);x.stroke();x.fillStyle='#5a4030';x.fillRect(bx-74,ground-6,8,8);x.fillRect(bx+66,ground-6,8,8);}
+    if(!(state==='goal'&&goalTick>45)&&state!=='clear'){x.strokeStyle='#8a6a4a';x.lineWidth=2;x.beginPath();x.moveTo(bx-32,bottom-8);x.lineTo(bx-70,ground);x.moveTo(bx+32,bottom-8);x.lineTo(bx+70,ground);x.stroke();x.fillStyle='#5a4030';x.fillRect(bx-74,ground-6,8,8);x.fillRect(bx+66,ground-6,8,8);}
     // 球皮とかごをつなぐロープ
-    const by=top-30;   // バーナーの位置：かごと球皮のあいだ
+    const by=bottom-BALLOON_BURNER_HEIGHT;   // 乗っている人の頭の上
     x.strokeStyle='#4a3a2e';x.lineWidth=1.4;x.beginPath();for(const [ux,fx] of[[-13,-9],[-5,-3],[5,3],[13,9]]){x.moveTo(bx+ux,cy+84);x.lineTo(bx+fx,by-8);}x.stroke();   // 球皮のすその下はしからバーナー枠の上はしへのワイヤー
-    x.strokeStyle='#6b5a4a';x.lineWidth=2.6;x.beginPath();for(const sx of[-1,1]){x.moveTo(bx+sx*13,by+4);x.lineTo(bx+sx*28,top);}x.stroke();   // バーナー枠を支える柱
+    x.strokeStyle='#6b5a4a';x.lineWidth=2.6;x.beginPath();for(const sx of[-1,1]){x.moveTo(bx+sx*13,by+4);x.lineTo(bx+sx*26,by+30);x.lineTo(bx+sx*31,top);}x.stroke();   // バーナー枠を支える柱
     // 球皮：上がまるく下がすぼまった形
     const ex=bx+sway,shape=()=>{x.beginPath();x.moveTo(ex-20,cy+70);x.bezierCurveTo(ex-58,cy+38,ex-78,cy-10,ex-62,cy-46);x.bezierCurveTo(ex-46,cy-82,ex+46,cy-82,ex+62,cy-46);x.bezierCurveTo(ex+78,cy-10,ex+58,cy+38,ex+20,cy+70);x.closePath();};
     x.save();shape();x.clip();
-    if(koiBalloon()){
-      // 青い球皮に、紅白の錦鯉・白い輪（あわ）・「おぢや」の文字、すそは虹色のしまに「OJIYA」
-      x.fillStyle='#2f8ae0';x.fillRect(ex-90,cy-95,180,190);
-      const koi=(kx,ky,rot,s,dark)=>{x.save();x.translate(kx,ky);x.rotate(rot);x.scale(s,s);
-        x.fillStyle='#fbfbf6';x.beginPath();x.moveTo(0,-34);x.quadraticCurveTo(13,-20,10,6);x.quadraticCurveTo(7,22,0,28);x.quadraticCurveTo(-7,22,-10,6);x.quadraticCurveTo(-13,-20,0,-34);x.closePath();x.fill();   // 体
-        x.beginPath();x.moveTo(0,26);x.quadraticCurveTo(12,34,14,44);x.quadraticCurveTo(4,38,0,34);x.quadraticCurveTo(-4,38,-14,44);x.quadraticCurveTo(-12,34,0,26);x.closePath();x.fill();   // 尾びれ
-        for(const sx of[-1,1]){x.beginPath();x.moveTo(sx*9,-14);x.quadraticCurveTo(sx*20,-12,sx*20,-2);x.quadraticCurveTo(sx*13,-6,sx*9,-6);x.closePath();x.fill();}   // 胸びれ
-        x.fillStyle='#e0392e';ell(-2,-22,7,7,'#e0392e');ell(3,-4,7,9,'#e0392e');ell(-3,12,5,6,'#e0392e');
-        if(dark){ell(4,-14,3,4,'#26262c');ell(-5,4,2.6,3.4,'#26262c');ell(4,18,2.4,3,'#26262c');}
-        x.restore();};
-      koi(ex-46,cy-20,.25,1,true);koi(ex+48,cy-4,-.35,1.05,false);
-      x.strokeStyle='#ffffffdd';x.lineWidth=2.2;for(const [rx,ry,rr] of[[ex-70,cy+8,8],[ex+30,cy-62,7],[ex+66,cy+30,6],[ex-18,cy-40,5]]){x.beginPath();x.arc(rx,ry,rr,0,7);x.stroke();}   // 白い輪
-      x.save();x.textAlign='center';x.font='900 19px "Hiragino Mincho ProN","Yu Mincho",serif';x.lineWidth=3;x.strokeStyle='#1a2a4a';
-      for(const [i,ch] of['お','ぢ','や'].entries()){x.strokeText(ch,ex+2,cy-48+i*22);x.fillStyle='#f4f4f4';x.fillText(ch,ex+2,cy-48+i*22);}
-      x.font='700 6.5px system-ui';x.fillStyle='#e8f2ff';[...'錦鯉発祥の地'].forEach((ch,i)=>x.fillText(ch,ex+20,cy-54+i*8));x.restore();
-      // すその虹色のしま
-      const rb=['#e83a4a','#ff8a2a','#ffd23a','#3ab04a','#2a5ad8','#8a3ab8','#e8509a','#ff8a2a','#ffd23a','#3ab04a'];
-      x.save();x.beginPath();x.moveTo(ex-90,cy+28);x.quadraticCurveTo(ex,cy+46,ex+90,cy+28);x.lineTo(ex+90,cy+96);x.lineTo(ex-90,cy+96);x.closePath();x.clip();
-      for(let k=0;k<rb.length;k++){x.fillStyle=rb[k];x.beginPath();const a0=-1+k*2/rb.length,a1=-1+(k+1)*2/rb.length;x.moveTo(ex+a0*30,cy+96);x.lineTo(ex+a0*95,cy+20);x.lineTo(ex+a1*95,cy+20);x.lineTo(ex+a1*30,cy+96);x.closePath();x.fill();}
-      x.fillStyle='#ffffffcc';x.font='900 9px system-ui';x.textAlign='center';x.fillText('O J I Y A',ex,cy+50);x.restore();
-    }else if(yoshitaBalloon()){
-      x.fillStyle='#f6f4ef';x.fillRect(ex-90,cy-95,180,190);   // 白い球皮
-      if(BALLOON3_IMG.complete&&BALLOON3_IMG.naturalWidth){const iw=74,ih=iw*BALLOON3_IMG.naturalHeight/BALLOON3_IMG.naturalWidth;x.drawImage(BALLOON3_IMG,ex-iw/2+2,cy-74,iw,ih);}
-      x.fillStyle='#1a1a1a';x.textAlign='center';x.font='900 11px system-ui';x.fillText('tomoya',ex,cy+14);
-      x.font='700 5.6px system-ui';x.fillText('おぢやイメージキャラクター',ex,cy+22);x.textAlign='left';
-      // すそのしま：水色・赤・黒（下から見上げたように、まん中が下がった曲線）
-      for(const [y0,col] of [[cy+30,'#5aa8de'],[cy+41,'#e3263a'],[cy+54,'#26262e']]){x.fillStyle=col;x.beginPath();x.moveTo(ex-90,y0-10);x.quadraticCurveTo(ex,y0+12,ex+90,y0-10);x.lineTo(ex+90,cy+96);x.lineTo(ex-90,cy+96);x.closePath();x.fill();}
-    }else{
     x.fillStyle='#e8453c';x.fillRect(ex-90,cy-95,180,190);   // 下地をぬって、しまのすき間が透けないように
     const cols=['#e8453c','#ffd23a','#2f9ee8','#fff7ea'];
     for(let k=-4;k<4;k++){   // 縦のしま（球の丸みに合わせて曲げる）
       x.fillStyle=cols[(k+8)%4];x.beginPath();
       const a0=k/4,a1=(k+1)/4,xa=v=>Math.sin(v*Math.PI/2)*78;
       x.moveTo(ex+xa(a0)*.3,cy+78);x.quadraticCurveTo(ex+xa(a0)*1.25,cy-5,ex+xa(a0)*.1,cy-84);x.lineTo(ex+xa(a1)*.1,cy-84);x.quadraticCurveTo(ex+xa(a1)*1.25,cy-5,ex+xa(a1)*.3,cy+78);x.closePath();x.fill();}
-    }
     const shade=x.createRadialGradient(ex-26,cy-38,8,ex,cy,96);shade.addColorStop(0,'#ffffff66');shade.addColorStop(.45,'#ffffff00');shade.addColorStop(1,'#00000066');
     x.fillStyle=shade;x.fillRect(ex-90,cy-90,180,180);   // 光と影で丸く見せる
     x.strokeStyle='#00000022';x.lineWidth=1;for(let k=-3;k<=3;k++){x.beginPath();x.ellipse(ex,cy-5,Math.abs(k)*20+.5,82,0,0,7);x.stroke();}   // 縦の縫い目
@@ -3908,7 +3895,8 @@ function drawBalloonRaw(part){const bx=goalBX(),lift=state==='goal'||state==='cl
     x.restore();
     x.strokeStyle='#00000033';x.lineWidth=1.5;shape();x.stroke();
     // すそ（口金）
-    const sk=x.createLinearGradient(ex-20,0,ex+20,0);if(koiBalloon()){sk.addColorStop(0,'#c8b890');sk.addColorStop(.4,'#f4ead0');sk.addColorStop(1,'#b0a07a');}else if(yoshitaBalloon()){sk.addColorStop(0,'#141418');sk.addColorStop(.4,'#4a4a52');sk.addColorStop(1,'#101014');}else{sk.addColorStop(0,'#8a2a22');sk.addColorStop(.4,'#d94a4a');sk.addColorStop(1,'#7a2018');}
+    const sk=x.createLinearGradient(ex-20,0,ex+20,0);
+    sk.addColorStop(0,'#8a2a22');sk.addColorStop(.4,'#b83a2e');sk.addColorStop(1,'#6a1a14');
     x.fillStyle=sk;x.beginPath();x.moveTo(ex-20,cy+68);x.lineTo(ex+20,cy+68);x.lineTo(ex+13,cy+84);x.lineTo(ex-13,cy+84);x.closePath();x.fill();
     // バーナーの炎
     // バーナーの炎：枠の上から球皮の口へ向かって吹き上がる
@@ -3923,15 +3911,32 @@ function drawBalloonRaw(part){const bx=goalBX(),lift=state==='goal'||state==='cl
     x.fillStyle=mt;x.fillRect(bx-9,by-8,18,10);x.strokeStyle='#8a909c';x.lineWidth=1.2;for(let k=0;k<3;k++){x.beginPath();x.ellipse(bx,by-6+k*3,9,1.6,0,0,7);x.stroke();}
     x.fillStyle='#3a3e48';x.fillRect(bx-15,by+2,30,3);
   }else{
-    // かご：編みこんだ籐のもようと、皮のふち
-    const wk=x.createLinearGradient(0,top,0,top+38);wk.addColorStop(0,'#c99052');wk.addColorStop(1,'#8a5a2c');
-    x.fillStyle=wk;x.beginPath();x.moveTo(bx-30,top);x.lineTo(bx+30,top);x.lineTo(bx+27,top+38);x.lineTo(bx-27,top+38);x.closePath();x.fill();
-    x.save();x.clip();
-    for(let r=0;r<6;r++)for(let c=0;c<10;c++){const wx=bx-30+c*6+(r%2)*3,wy=top+3+r*6.2;x.fillStyle=(r+c)%2?'#a8743a':'#d9a466';x.beginPath();x.ellipse(wx,wy,3.2,2.2,0,0,7);x.fill();}
-    x.fillStyle='#00000022';x.fillRect(bx-30,top+30,60,8);
+    // 深めの籐かご。前面を乗っている人の手前に重ねる。
+    const wk=x.createLinearGradient(0,top,0,bottom);
+    wk.addColorStop(0,'#c99052');wk.addColorStop(1,'#845326');
+    x.fillStyle=wk;
+    x.beginPath();
+    x.moveTo(bx-34,top);
+    x.lineTo(bx+34,top);
+    x.lineTo(bx+30,bottom-5);
+    x.quadraticCurveTo(bx+27,bottom,bx+23,bottom);
+    x.lineTo(bx-23,bottom);
+    x.quadraticCurveTo(bx-27,bottom,bx-30,bottom-5);
+    x.closePath();
+    x.fill();
+    x.save();
+    x.clip();
+    for(let r=0;r<9;r++)for(let c=0;c<12;c++){
+      const wx=bx-34+c*6+(r%2)*3,wy=top+3+r*6.2;
+      ell(wx,wy,3.2,2.2,(r+c)%2?'#a8743a':'#d9a466');
+    }
+    x.fillStyle='#00000026';x.fillRect(bx-34,bottom-8,68,8);
     x.restore();
-    x.fillStyle='#5a3418';x.beginPath();if(x.roundRect)x.roundRect(bx-33,top-4,66,8,4);else x.rect(bx-33,top-4,66,8);x.fill();
-    x.fillStyle='#ffffff22';x.fillRect(bx-31,top-3,62,2);
+    x.fillStyle='#5a3418';
+    x.beginPath();
+    if(x.roundRect)x.roundRect(bx-37,top-4,74,8,4);else x.rect(bx-37,top-4,74,8);
+    x.fill();
+    x.fillStyle='#ffffff22';x.fillRect(bx-35,top-3,70,2);
   }}
 
 // キャラクターの見た目の大きさ（当たり判定は変えず、足もとを中心に絵だけ大きくする）
