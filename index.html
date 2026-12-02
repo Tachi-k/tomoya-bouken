@@ -583,7 +583,7 @@ function reset(){score=0;coinProgress=0;coinEarned=0;diamonds=0;lives=3;keys={};
 const HI_KEY='tomoya-hiscore';let hiScore=0,newRecord=false;try{hiScore=Number(localStorage.getItem(HI_KEY))||0}catch(_){}
 // ===== みんなのランキング（Firebase Realtime Database） =====
 // RANK_URL に Firebase の「データ」タブのURLを入れると、🏆ボタンとランキング登録が使えるようになる
-const RANK_URL='https://yoshita-kun-default-rtdb.asia-southeast1.firebasedatabase.app';
+const RANK_URL='';   // ランキングは あとで 設定する（Firebase の URL を 入れると 使えるようになる）
 const RANK_PATH='tomoya-ranking';   // tomoyaの ランキングと まざらないよう 別の 場所に 記録する
 let ranking=null,rankAsked=-1,nameOpen=false,rankMine=null;
 // 1回の プレイ（ゲームオーバーまで）で 登録するのは 1人ぶんだけ：2回目からは 同じ名前で 前の記録を こうしんする
@@ -2681,7 +2681,7 @@ function drawOpening(){const o=opening,t=o.t;
 }
 function toTitle(){if(mode==='game')heroOutfitWhite=realRandom()<.5;loadRanking();   // タイトルに もどったら 服を 決めなおす（オープニング・デモ・次の ゲームは 同じ服）
   if(mode==='game'){carry=state==='ending'?{score,lives,coinProgress,diamonds,cafeHearts}:null;}
-     // 1周目クリアの あとは デモに しないで、ソラ姫が 主人公の オープニング → そのまま 2周目
+  if(mode==='game'&&state==='ending'&&!practice&&clearCount%2===1){stopEndSong();startOpening(true);return;}   // 1周目クリアの あとは デモに しないで、ソラ姫が 主人公の オープニング → そのまま 2周目
   stopEndSong();const b=document.getElementById('startBtn');if(b)b.style.display='block';startDemo();}
 // clearCount：クリアした回数。2周ごとにくり返す（tomoya → ソラ姫 → tomoya …）
 let clearedAdventure=false,secondRound=false,clearCount=0,princessRound=false;
@@ -2718,7 +2718,7 @@ function startGame(){stopEndSong();stopOpeningBgm();stopDemoBgm();
     shoutMerryXmas(()=>{xmasIntro=null;beginGame();});return;}
   beginGame();
 }
-function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=false;   // 初代の描画は復活用に保持。tomoyaとソラ姫を交互にプレイ
+function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%2===1;   // 初代の描画は復活用に保持。tomoyaとソラ姫を交互にプレイ
   Math.random=realRandom;
   const b=document.getElementById('startBtn');if(b)b.style.display='none';
   keys={};digHold=false;padJump=false;digBuf=0;
@@ -3539,6 +3539,8 @@ function heroWhite(){return heroOutfitWhite&&!secondRound&&!princessRound}
 const HERO_IMG=new Image();HERO_IMG.src='img/hero/front.png';
 const HERO_L=new Image();HERO_L.src='img/hero/left.png';
 const HERO_R=new Image();HERO_R.src='img/hero/right.png';
+const HERO_POSE={};for(const k of['crouch','jump-front','jump-left','jump-right']){const im=new Image();im.src='img/hero/'+k+'.png';HERO_POSE[k]=im;}
+const HERO_SRC_H=300;   // 元の 絵の 高さ（ポーズごとの 絵も この 大きさで そろえてある）
 const HERO_DRAW_H=70;   // 絵の 高さ（当たり判定は そのまま）
 function heroImgOk(im){return !!(im&&im.complete&&im.naturalWidth)}
 function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
@@ -3556,10 +3558,14 @@ function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
       leg(-a,true);leg(a,false);
       X.drawImage(im,0,0,iw,cut,-w2/2,-H,w2,cut*k);   // 上半身（足の つけねを 上から かぶせる）
     }else{
+      const jim=HERO_POSE[f>0?'jump-right':'jump-left'];
+      if(pose==='sideJump'&&heroImgOk(jim)){const jw=H*jim.naturalWidth/HERO_SRC_H,jh=H*jim.naturalHeight/HERO_SRC_H;X.drawImage(jim,-jw/2,-jh,jw,jh);X.restore();return;}   // 横ジャンプの 絵
       if(pose==='sideJump'){X.rotate(-.12*f);X.scale(.96,1.04);}
       if(pose==='dig')X.rotate(.18*f);   // 掘るときは 前かがみ
       X.drawImage(im,-w2/2,-H,w2,H);}
     X.restore();return;}
+  const pim=pose==='crouch'?HERO_POSE.crouch:pose==='jump'?HERO_POSE['jump-front']:null;
+  if(heroImgOk(pim)){const pw=H*pim.naturalWidth/HERO_SRC_H,ph=H*pim.naturalHeight/HERO_SRC_H;X.save();X.translate(px+17,py+42);if(f<0)X.scale(-1,1);X.drawImage(pim,-pw/2,-ph,pw,ph);X.restore();return;}   // しゃがみ・ジャンプの 絵（頭の 大きさは 立ち絵と 同じ）
   const im=heroImgOk(HERO_IMG)?HERO_IMG:sideIm,W=H*im.naturalWidth/im.naturalHeight;
   X.save();X.translate(px+17,py+42);
   if(pose==='crouch')X.scale(1.08,.62);   // しゃがむ：ちぢめる
@@ -3841,9 +3847,9 @@ const BALLOON_SCALE=1.3;
 const BALLOON3_IMG=new Image();BALLOON3_IMG.src='img/balloon-yoshita.png';
 // 1面のゴール（右はし）の気球は、ふつう・錦鯉・tomoyaの3種類から 1面が始まるたびにランダムで決まる
 let balloonKind='normal';
-function pickBalloonKind(){balloonKind=['normal','koi','yoshita'][Math.floor(Math.random()*3)]}
+function pickBalloonKind(){balloonKind='normal'}   // tomoya版は ふつうの 気球だけ
 function yoshitaBalloon(){return stage===1&&!westSide&&balloonKind==='yoshita'}
-function koiBalloon(){return stage===1&&(westSide||balloonKind==='koi')}   // 1面の西（左）の気球はいつも錦鯉の「おぢや」気球
+function koiBalloon(){return false}   // tomoya版は ふつうの 気球だけ（錦鯉の気球も 出さない）   // 1面の西（左）の気球はいつも錦鯉の「おぢや」気球
 function specialBalloon(){return mode==='game'&&(koiBalloon()||yoshitaBalloon())}   // 錦鯉・tomoyaの気球に乗ったら「雪原の気球」を流す
 function drawBalloon(part){const bx=goalBX(),lift=state==='goal'||state==='clear'?balloonLift:0,bottom=ground-lift;
   x.save();x.translate(bx,bottom);x.rotate(Math.sin(Date.now()*.0015)*.012);x.scale(BALLOON_SCALE,BALLOON_SCALE);x.translate(-bx,-bottom);drawBalloonRaw(part);x.restore();}
