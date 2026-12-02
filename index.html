@@ -3473,6 +3473,7 @@ function drawHeart(cx,cy,r,col){x.fillStyle=col;x.beginPath();x.arc(cx-r/2,cy,r/
 // 主人公を描く：3周目からはソラ姫（足もとの位置をそろえる。当たり判定はtomoyaと同じ）
 function drawHero(px,py,facing,pose,stride=0,context=x){
   if(!princessRound)return drawPlayerAt(px,py,facing,pose,stride,context);
+  if(pose==='doubleJump')pose='jump';   // ソラ姫には 二段ジャンプの 絵が ないので ふつうの ジャンプ
   if(pose==='crouch'){drawPartner(px,py-4,facing,context,'crouch',0);return;}
   const bob=pose==='walk'?Math.abs(Math.sin(stride*.19))*2.5:pose==='jump'?-2:0;
   drawPartner(px,py-4-(pose==='walk'?0:bob),facing,context,pose,stride);
@@ -3481,9 +3482,11 @@ function drawHero(px,py,facing,pose,stride=0,context=x){
 // 大きな丸い顔・白い鼻まわりと笑った口・ねじり鉢巻・白い角・紺の法被（赤い裏地と白い文字）・白いズボン・灰色のひづめ
 // はしごを登るときの うしろ姿（顔は見えず、手足を交互に動かす）
 // tomoya の うしろ姿（はしご・カウンター）と 温泉（頭だけ 出して つかる。IKEMEN版の 入浴と 同じ 描き方）
-const HERO_BACK_HAIR_RATIO=.372;   // うしろ姿の 絵の うち 頭（かみ）の 部分
+const HERO_BACK_HAIR_RATIO=.40;   // うしろ姿の 絵の うち 頭（かみ）の 部分
 function drawTomoyaBack(px,py,t,bare){const im=HERO_POSE.back;if(!heroImgOk(im))return false;
   const H=HERO_DRAW_H,w=H*im.naturalWidth/im.naturalHeight,cx=px+17,foot=py+42;
+  if(!bare&&t&&player&&player.climb){const bim=HERO_POSE['back-'+HERO_WALK_SEQ[Math.floor(t/8)%4]];   // はしごを 登る：うしろ姿の 3コマ
+    if(heroImgOk(bim)){const bw=H*bim.naturalWidth/HERO_SRC_H,bh=H*bim.naturalHeight/HERO_SRC_H;x.drawImage(bim,cx-bw/2,foot-bh,bw,bh);return true;}}
   if(!bare){const bob=t?Math.sin(t*.45)*1.2:0;x.drawImage(im,cx-w/2,foot-H+bob,w,H);return true;}
   const cut=im.naturalHeight*HERO_BACK_HAIR_RATIO,hh=H*HERO_BACK_HAIR_RATIO,waterY=foot-20,neckY=waterY-18,sh=w*.46;
   const skin=x.createLinearGradient(cx-sh,neckY,cx+sh,waterY);skin.addColorStop(0,'#d69875');skin.addColorStop(.47,'#f3c7a2');skin.addColorStop(1,'#d6a07c');
@@ -3565,7 +3568,8 @@ function heroWhite(){return heroOutfitWhite&&!secondRound&&!princessRound}
 const HERO_IMG=new Image();HERO_IMG.src='img/hero/front.png';
 const HERO_L=new Image();HERO_L.src='img/hero/left.png';
 const HERO_R=new Image();HERO_R.src='img/hero/right.png';
-const HERO_POSE={};for(const k of['crouch','jump-front','jump-left','jump-right','back']){const im=new Image();im.src='img/hero/'+k+'.png';HERO_POSE[k]=im;}
+const HERO_POSE={};for(const k of['crouch','jump-front','jump-left','jump-right','back','double-jump','walk-1','walk-2','walk-3','back-1','back-2','back-3']){const im=new Image();im.src='img/hero/'+k+'.png';HERO_POSE[k]=im;}
+const HERO_WALK_SEQ=[1,2,3,2];   // 歩く絵（右向き 3コマ）を 1→2→3→2 の順に。左向きは 左右反転
 const HERO_SRC_H=300;   // 元の 絵の 高さ（ポーズごとの 絵も この 大きさで そろえてある）
 const HERO_DRAW_H=70;   // 絵の 高さ（当たり判定は そのまま）
 function heroImgOk(im){return !!(im&&im.complete&&im.naturalWidth)}
@@ -3577,7 +3581,9 @@ function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
   const sw=pose==='walk'?Math.sin(stride*.19):0;
   if(side&&heroImgOk(sideIm)){const im=sideIm,iw=im.naturalWidth,ih=im.naturalHeight,k=H/ih,w2=iw*k;
     X.save();X.translate(px+17,py+42);
-    if(pose==='walk'){   // 横向き：上半身は そのまま、ひざから下の 足を 左右 交互に ふる
+    const wim=pose==='walk'&&stride?HERO_POSE['walk-'+HERO_WALK_SEQ[Math.floor(stride*.19/Math.PI*2+64)%4]]:null;
+    if(heroImgOk(wim)){const ww=H*wim.naturalWidth/HERO_SRC_H,wh=H*wim.naturalHeight/HERO_SRC_H;if(f<0)X.scale(-1,1);X.drawImage(wim,-ww/2,-wh,ww,wh);X.restore();return;}   // 歩く絵（3コマ）
+    if(pose==='walk'&&stride){   // 横向き：上半身は そのまま、ひざから下の 足を 左右 交互に ふる
       const cut=Math.round(ih*.7),lx=iw*(f>0?.545:.425),lift=Math.abs(sw)*1.5,a=sw*.38;X.translate(0,-lift);
       const leg=(ang,dark)=>{X.save();X.translate(-w2/2+lx*k,-H+cut*k);X.rotate(ang);if(dark)X.filter='brightness(.75)';
         X.drawImage(im,0,cut-6,iw,ih-cut+6,-lx*k,-6*k,w2,(ih-cut+6)*k);X.restore();};
@@ -3590,8 +3596,8 @@ function drawPlayerAt(px,py,facing,pose,stride=0,context=x){
       if(pose==='dig')X.rotate(.18*f);   // 掘るときは 前かがみ
       X.drawImage(im,-w2/2,-H,w2,H);}
     X.restore();return;}
-  const pim=pose==='crouch'?HERO_POSE.crouch:pose==='jump'?HERO_POSE['jump-front']:pose==='back'?HERO_POSE.back:null;
-  if(heroImgOk(pim)){const ph=pose==='crouch'?H*.66:H*pim.naturalHeight/HERO_SRC_H,pw=ph*pim.naturalWidth/pim.naturalHeight;X.save();X.translate(px+17,py+42);if(f<0)X.scale(-1,1);X.drawImage(pim,-pw/2,-ph,pw,ph);X.restore();return;}   // しゃがみ・ジャンプの 絵（頭の 大きさは 立ち絵と 同じ）
+  const pim=pose==='doubleJump'?HERO_POSE['double-jump']:pose==='crouch'?HERO_POSE.crouch:pose==='jump'?HERO_POSE['jump-front']:pose==='back'?HERO_POSE.back:null;
+  if(heroImgOk(pim)){const ph=H*pim.naturalHeight/HERO_SRC_H,pw=ph*pim.naturalWidth/pim.naturalHeight;X.save();X.translate(px+17,py+42);if(f<0)X.scale(-1,1);X.drawImage(pim,-pw/2,-ph,pw,ph);X.restore();return;}   // しゃがみ・ジャンプの 絵（頭の 大きさは 立ち絵と 同じ）
   const im=heroImgOk(HERO_IMG)?HERO_IMG:sideIm,W=H*im.naturalWidth/im.naturalHeight;
   X.save();X.translate(px+17,py+42);
   if(pose==='crouch')X.scale(1.08,.62);   // しゃがむ：ちぢめる
@@ -5156,7 +5162,7 @@ function draw(){
   if(p.walking)p.standT=0;else p.standT=(p.standT||0)+1;   // 止まってからの時間
   const sideStand=state==='play'&&p.on&&!p.walking&&p.standT<45;   // 止まってすぐは横向きのまま（約0.75秒たつと前を向く）
   const airSide=state==='play'&&p.jumping&&!p.on&&(p.jumpSide||keys.left||keys.right);   // 横向きで跳んだときは、横向きのままジャンプ
-  const pose=state==='goal'||state==='clear'?'front':p.crouching&&p.on?'crouch':p.climb?'jump':airSide?'sideJump':state==='victoryFlight'||(state==='play'&&p.jumping&&!p.on)?'jump':state==='play'&&(p.walking||sideStand)?'walk':'front';
+  const pose=state==='goal'||state==='clear'?'front':p.crouching&&p.on?'crouch':p.climb?'jump':state==='play'&&doubleJumpActive(p)?'doubleJump':airSide?'sideJump':state==='victoryFlight'||(state==='play'&&p.jumping&&!p.on)?'jump':state==='play'&&(p.walking||sideStand)?'walk':'front';
   const strideNow=airSide?8.3:p.walking?p.stride:0;   // 空中では 足を前後にひらいた形   // 立ち止まり中は 足をそろえた形
   x.globalAlpha=state==='play'&&mode==='game'&&p.inv>0&&Math.floor(p.inv/7)%2===0?.35:1;
   if(state==='goal'||state==='clear')drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHero(p.x,p.y,1,'front',0),true);
