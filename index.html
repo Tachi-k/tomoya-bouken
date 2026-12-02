@@ -3492,6 +3492,21 @@ function drawTomoyaBack(px,py,t,bare){const im=HERO_POSE.back;if(!heroImgOk(im))
   x.drawImage(im,0,0,im.naturalWidth,cut,cx-w/2,neckY-hh+4,w,hh);return true;}
 function drawHeroBack(px,py,t,bare){if(princessRound&&!bare&&drawPrincessImg(px,py,1,x,'back',0,t))return;   // 3周目は ソラ姫の うしろ姿
   if(!princessRound&&drawTomoyaBack(px,py,t,bare))return;   // tomoya
+  if(!princessRound){
+    const im=heroImgOk(HERO_IMG)?HERO_IMG:heroImgOk(HERO_R)?HERO_R:heroImgOk(HERO_L)?HERO_L:null;
+    if(!im)return;
+    const H=HERO_DRAW_H, W=H*im.naturalWidth/im.naturalHeight;
+    x.save();x.translate(px+17,py+42);
+    if(bare){
+      x.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.52,-W/2,-H-5,W,H*.52);
+      x.fillStyle='#fff';x.strokeStyle='#c8d8e8';x.lineWidth=.8;
+      x.beginPath();if(x.roundRect)x.roundRect(-9,-H-7,18,7,2);else x.rect(-9,-H-7,18,7);x.fill();x.stroke();
+    }else{
+      x.translate(0,-Math.abs(Math.sin(t*.45))*2);
+      x.drawImage(im,-W/2,-H,W,H);
+    }
+    x.restore();return;
+  }
   const X=x,o=(cx,cy,rx,ry,col)=>ell(cx,cy,rx,ry,col,X),ph=t*.45,sw=Math.sin(ph);
   X.save();X.translate(px+17,py+42);
   if(princessRound&&bare){   // ソラ姫の 温泉：かみを まとめて タオル、肩から下は にごり湯
