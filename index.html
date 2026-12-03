@@ -345,9 +345,9 @@ const CREDITS=['モグラ大王 ドリモグを たおした！','','谷に 光�
 const CREDITS_PAIR=['モグラ大王 ドリモグを たおした！','','とらわれていた ソラ姫を 助けだし','ふたりは 空の国で 結ばれた','','','STAGE 1　そよかぜの丘','STAGE 2　大王の谷','','','HERO　Tomoya','PRINCESS　ソラ姫','','','おしあわせに！','','THANK YOU FOR PLAYING!'];
 let endingPair=false;   // true：お姫様と2人のエンディング（50%の確率）
 // レアエンディング（10%）：ドリモグが心を入れかえて友だちに
-const CREDITS_RARE=['モグラ大王 ドリモグを たおした！','','……と 思ったら','ドリモグは 心を入れかえ','みんなの 友だちになった！','','ソラ姫も いっしょに','空の国で 大パーティー！','','','★ RARE ENDING ★','','HERO　Tomoya','PRINCESS　ソラ姫','FRIEND　ドリモグ','','','これを見られたあなたは','とってもラッキー！','','THANK YOU FOR PLAYING!'];
+const CREDITS_RARE=['モグラ大王 ドリモグを たおした！','','……と 思ったら','ドリモグは 心を入れかえ','みんなの 友だちになった！','','ソラ姫も いっしょに','空の国で 大パーティー！','','','HERO　Tomoya','PRINCESS　ソラ姫','FRIEND　ドリモグ','','','これを見られたあなたは','とってもラッキー！','','THANK YOU FOR PLAYING!'];
 let endingRare=false;
-const CREDITS_PRINCESS=['ソラ姫は Tomoyaを たすけだした！','','モグラ大王 ドリモグも 心を入れかえ','ふたりに ごめんなさい。','みんなの 友だちになった！','','今度は みんなで いっしょに','空の国で 大パーティー！','','','★ RARE ENDING ★','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　Tomoya','FRIEND　ドリモグ','','','2周目まで あそんでくれて','ほんとうに ありがとう！','','THANK YOU FOR PLAYING!'];
+const CREDITS_PRINCESS=['ソラ姫は Tomoyaを たすけだした！','','モグラ大王 ドリモグも 心を入れかえ','ふたりに ごめんなさい。','みんなの 友だちになった！','','今度は みんなで いっしょに','空の国で 大パーティー！','','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　Tomoya','FRIEND　ドリモグ','','','2周目まで あそんでくれて','ほんとうに ありがとう！','','THANK YOU FOR PLAYING!'];
 function credits(){return princessRound&&endingRare?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS}
 
 // ===== ステージ =====
@@ -6058,7 +6058,7 @@ function drawEnding(){
     withDance(1,princess.x+17,princess.y+46,m=>drawEndScaled(princess.x+17,princess.y+46,()=>princessRound?drawPlayerAt(princess.x,princess.y+4,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1,m&&m.arms?'jump':'front'):drawPartner(princess.x,princess.y,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1)));   // ソラ姫が主人公のときは、となりにTomoya
     withDance(2,W/2+150,ground,()=>drawMoleFriend(W/2+150,ground-88*END_FRIEND_SCALE-(endDancing()?0:jump(2)),END_FRIEND_SCALE,endT));
     drawStarPlates(stars3);
-    x.textAlign='center';fancyText('★ RARE ENDING ★',W/2,50,34,Math.floor(endT/20)%2?'gold':'white');x.textAlign='left';
+    // 「★ RARE ENDING ★」の 文字は 出さない
   }else if(endingPair){
     // 花のアーチ
     x.strokeStyle='#fff8';x.lineWidth=6;x.beginPath();x.arc(W/2,ground,150,Math.PI,0);x.stroke();for(let k=0;k<=12;k++){const a=Math.PI+k*Math.PI/12;x.fillStyle=['#ff9ad5','#fff','#ffd84d'][k%3];x.beginPath();x.arc(W/2+Math.cos(a)*150,ground+Math.sin(a)*150,7,0,7);x.fill();}
