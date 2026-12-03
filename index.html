@@ -1473,8 +1473,8 @@ function enterBasement(h,returnX=VAULT_X+45,title=''){
   p.x=46;p.y=40;p.vx=0;p.vy=2;p.hole=null;p.on=false;p.kickT=0;
   banner(title||(h?'隠し地下室':'ダイヤの宝物庫'),'お宝を集めて 右のはしごから戻ろう',150);sound('oneup');}
 const TEMPLE_DOOR_X=KEY_DOOR_X+160,TEMPLE_WIDTH=4540;
-const TEMPLE_SPIKES=[[427,56],[1312,64],[2390,72],[2816,80,0],[3512,80,55],[4064,88,95]];
-const TEMPLE_CHECKPOINTS=[1775,3446];
+const TEMPLE_SPIKES=[[265,56],[1152,64],[2704,72],[2850,80,0],[4200,80,55],[4320,88,95]];
+const TEMPLE_CHECKPOINTS=[1935,3446];
 const TEMPLE_BRIDGE={left:3080,right:3410,plankWidth:22,warning:24,interval:4};
 let templeCheckpoint=87,templeBridgeStarted=null;
 function templeSpikeHeight(phase){
@@ -1489,10 +1489,11 @@ function enterTemple(){
   holes=[];spots=[];enemies=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;
   roomKind='temple';roomT=0;templeCheckpoint=87;world=TEMPLE_WIDTH;camera=0;
   parts=[];popups=[];jumpRings=[];coins=[];
-  const movers=[[520,ground-38,130],[1430,ground-58,160],[2020,ground-60,160],[3655,ground-54,180]]
+  const movers=[[520,ground-38,130],[1430,ground-58,160],[2180,ground-60,160],[3685,ground-54,180]]
     .map(([origin,y,range])=>({x:origin-range/2,y,w:110,h:20,origin:origin-range/2,range:range*2}));
-  // 足場の中心が移動する範囲より、崖を左右に20ずつ広げる。
-  const gaps=movers.map(b=>[b.origin+b.w/2-20,b.origin+b.w/2+b.range+20]);
+  // 足場が端まで来ても、岸とのすき間をジャンプで渡る。
+  const jumpGap=104;
+  const gaps=movers.map(b=>[b.origin-jumpGap,b.origin+b.range+b.w+jumpGap]);
   gaps.splice(3,0,[TEMPLE_BRIDGE.left,TEMPLE_BRIDGE.right]);
   platforms=[];
   let bankStart=0;
@@ -1882,7 +1883,7 @@ function drawTempleTraps(){
     x.fillStyle=sx<=templeCheckpoint?'#79eab6':'#a19281';
     x.beginPath();x.moveTo(sx+2,ground-49);x.lineTo(sx+30,ground-41);x.lineTo(sx+2,ground-32);x.fill();
   }
-  for(const [sx,label] of [[165,'地下神殿 →'],[2630,'光る床から トゲが出る！'],[2980,'吊り橋は 止まらずに！'],[4300,'熱気球 →']]){
+  for(const [sx,label] of [[165,'足場から 岸へジャンプ！'],[2630,'光る床から トゲが出る！'],[2980,'吊り橋は 止まらずに！'],[4300,'熱気球 →']]){
     if(Math.abs(sx-camera-W/2)<W/2+125)drawSignpost(sx,label);
   }
 }
