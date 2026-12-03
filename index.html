@@ -1228,7 +1228,7 @@ function setupDesert(){
   const camel=(cx,min,max)=>{const b={x:cx,y:ground-84,w:64,h:14,camel:{dir:1,min,max,t:0,rest:0},noEnemies:true};platforms.push(b);desert.camels.push(b);return b;};
   camel(2980,2950,3440);camel(5600,5500,6150);const cp=camel(10550,10500,10950);
   setupDesertGimmicks();
-  comp=null;desert.compPlan=Math.random()<COMP_CHANCE?480+Math.floor(Math.random()*900):0;   // ときどき（2回に1回くらい）ソラ姫が ついてくる
+  comp=null;desert.compPlan=Math.random()<COMP_CHANCE?120+Math.floor(Math.random()*60):0;   // 始まって 2〜3秒で（2回に1回くらい）ソラ姫が ついてくる
   for(const gx of DESERT_GERS){if(gx===1000||gx>=DESERT_WORLD-400)continue;items.push({type:heartType(),x:gx,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});}   // ゲルの 屋根の 上の ハート（1000の ゲルは 機密文書）
   {const c2=desert.camels[1];if(c2)items.push({type:'heart',x:c2.x+c2.w/2,y:c2.y-34,baseY:c2.y-34,vx:0,vy:0,t:Infinity,float:true,camel:c2});}   // 2頭目の ラクダは ハートを 運んでいる
   items.push({type:'doc',docId:'sand',x:1000,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});   // 1まい目：ゲルの 屋根の 上（ジャンプで とる）
