@@ -1199,10 +1199,13 @@ function bgmTick(){
 mp3Get('field1');
 setInterval(bgmTick,25);
 // ===== 3周目：ゴビの砂漠（モンゴル風）。ゲル・岩山・砂嵐・ラクダ・謎の人物。機密文書を 3まい 集めて 気球へ =====
-const DESERT_TIME=210;   // 探索ミッションなので 1面より 長め（秒）
-const DESERT_GERS=[250,1000,2150,3930];
-const DESERT_ROCK=[[2405,465],[2416,392],[2432,346],[2428,312],[2450,268],[2466,232],[2462,196],[2482,160],[2500,138],[2548,130],[2572,150],[2584,184],[2600,212],[2622,224],[2640,250],[2640,465]];
-const DESERT_LEDGES=[{x:2440,y:340,w:100},{x:2470,y:150,w:96}];   // 岩山の 足場（まん中は もとからある 台 x=2600,y=230 を 使う）
+const DESERT_TIME=270;   // 曲（Secrets of the Gobi・約3分）を 最後まで 聴けるくらいの 長さ（秒）
+const DESERT_WORLD=12600;   // 1面（4300）の 約3倍の 長さ
+const DESERT_GERS=[250,1000,2150,3930,5300,7600,9300,11000,12280];
+const DESERT_ROCK=[[6405,465],[6416,392],[6432,346],[6428,312],[6450,268],[6466,232],[6462,196],[6482,160],[6500,138],[6548,130],[6572,150],[6584,184],[6600,212],[6622,224],[6640,250],[6640,465]];   // 岩山（中ほど）
+const DESERT_ROCK_DX=4000;
+const DESERT_LEDGES=[{x:6440,y:340,w:100},{x:6600,y:230,w:115},{x:6470,y:150,w:96}];   // 岩山の 足場
+const DESERT_SIT_CAMELS=[1150,7750];   // ゲルの よこで ひとやすみ する ラクダ
 const DESERT_DOC_IDS=['sand','rock','camel'];
 let desertRound=false,desert=null;
 function desertStage(){return desertRound&&mode==='game'&&stage===1}
@@ -1210,21 +1213,31 @@ function desertOut(){return desertStage()&&!inBasement}
 function desertDocs(){return desert?desert.got.length:0}
 function stageTimeLimit(n){return n===1&&desertRound&&mode==='game'?DESERT_TIME:TIME_LIMIT[n]}
 function setupDesert(){
-  desert={t:0,storm:0,stormOn:false,warned:false,got:[],gateOpen:false,camelPlat:null,
-    strangers:[{x:470,kind:'intro',st:'wait',line:0,lt:0,fade:1,lines:null},{x:2250,kind:'hint',st:'wait',line:0,lt:0,fade:1,lines:null},{x:4010,kind:'gate',st:'wait',line:0,lt:0,fade:1,lines:null}]};
+  desert={t:0,storm:0,stormOn:false,warned:false,got:[],gateOpen:false,camels:[],
+    strangers:[['intro',470],['hint',5460],['hint',9150],['gate',DESERT_WORLD-290]].map(([kind,sx])=>({x:sx,kind,st:'wait',line:0,lt:0,fade:1,lines:null}))};
+  // もとの 1面（〜4300）の 先へ、砂漠を のばす
+  const X0=4320,old=world;world=DESERT_WORLD;
+  const gapAt=[5040,7920,9840,11280],skip=(x0,a,b)=>x0>a&&x0<b;
+  for(let gx=X0;gx<world;gx+=240)if(!gapAt.includes(gx))platforms.push({x:gx,y:ground,w:Math.min(240,world-gx),h:75});
+  for(let k=0,fx=4600;fx<world-500;fx+=285,k++){if(skip(fx,6300,6800)||skip(fx,10100,10750))continue;platforms.push({x:fx,y:310-(k%3)*40,w:115,h:18});}
+  for(let k=0,cx=4480;cx<world-400;cx+=130,k++)coins.push({x:cx,y:260+(k%4)*34,taken:false});
+  const kinds=['walk','hop','walk','boar','hop','walk'];
+  for(let k=0,ex=4700;ex<world-700;ex+=330,k++){if(skip(ex,5260,5660)||skip(ex,8950,9350)||skip(ex,6380,6680))continue;enemies.push(makeEnemy(ex,kinds[k%kinds.length],100+k));}
+  [[4800,'gem'],[5760,'coins'],[6960,'heart'],[7440,'chest'],[8400,'gem'],[8880,'coins'],[9600,'heart'],[10920,'gem'],[11760,'chest'],[12120,'heart']].forEach(([sx,t])=>spots.push({x:sx,type:t,found:false}));
   for(const l of DESERT_LEDGES)platforms.push({x:l.x,y:l.y,w:l.w,h:18,rockLedge:true,noEnemies:true});
-  const cp={x:2980,y:ground-84,w:64,h:14,camel:{dir:1,min:2950,max:3440,t:0,rest:0},noEnemies:true};platforms.push(cp);desert.camelPlat=cp;
+  const camel=(cx,min,max)=>{const b={x:cx,y:ground-84,w:64,h:14,camel:{dir:1,min,max,t:0,rest:0},noEnemies:true};platforms.push(b);desert.camels.push(b);return b;};
+  camel(2980,2950,3440);camel(5600,5500,6150);const cp=camel(10200,10150,10650);
   const sp=spots.find(s=>s.x===4*240+120);if(sp)sp.type='doc';   // 1まい目：ゲルの そばの 砂の下
-  items.push({type:'doc',docId:'rock',x:2518,y:108,baseY:108,vx:0,vy:0,t:Infinity,float:true});   // 2まい目：岩山の てっぺん
-  items.push({type:'doc',docId:'camel',x:cp.x+cp.w/2,y:cp.y-34,baseY:cp.y-34,vx:0,vy:0,t:Infinity,float:true,camel:cp});   // 3まい目：ラクダの 背中
-  spots=spots.filter(s=>s.x<2400||s.x>2660);   // 岩山の 下には お宝を 置かない
+  items.push({type:'doc',docId:'rock',x:2518+DESERT_ROCK_DX,y:108,baseY:108,vx:0,vy:0,t:Infinity,float:true});   // 2まい目：岩山の てっぺん
+  items.push({type:'doc',docId:'camel',x:cp.x+cp.w/2,y:cp.y-34,baseY:cp.y-34,vx:0,vy:0,t:Infinity,float:true,camel:cp});   // 3まい目：遠くの ラクダの 背中
+  spots=spots.filter(s=>!skip(s.x,6380,6700)&&Math.abs(s.x-DESERT_WORLD+290)>200);   // 岩山の 下と 謎の人物の 足もとには お宝を 置かない
 }
 function strangerLines(s){
   if(s.kind==='intro')return ['…旅の者よ、待っていたぞ。','この砂漠に 機密文書が 3まい かくされている。','すべて 見つけて、気球まで 運んでくれ。','砂嵐には 気をつけろ…'];
   if(s.kind==='hint'){const g=desert.got,L=['また 会ったな。'];
     if(!g.includes('sand'))L.push('ゲルの そばの 砂の下が 光っていたぞ。');
     if(!g.includes('rock'))L.push('岩山の てっぺんを 見たか？');
-    if(!g.includes('camel'))L.push('ラクダが 何かを 背負っていたな…');
+    if(!g.includes('camel'))L.push('ずっと 先の ラクダが 何かを 背負っていたな…');
     if(L.length===1)L.push('もう そろったか。さすがだ。');
     return L;}
   return ['…たしかに 3まい そろったな。その文書を 空の国へ とどけてくれ。','わたしの 正体？ …また いつか 会おう。'];
@@ -1237,7 +1250,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
   d.stormOn=on;d.storm+=((on?1:0)-d.storm)*.03;
   if(d.storm>.3&&state==='play'&&!p.hole&&!p.climb&&!p.seated){p.x=Math.max(0,p.x-1.35*d.storm);}
   // ラクダ：ゆっくり 行ったり来たり（ときどき 立ち止まる）。背中に 乗ると いっしょに 動く
-  const b=d.camelPlat;if(b){const c=b.camel,prev=b.x;
+  for(const b of d.camels){const c=b.camel,prev=b.x;
     if(c.rest>0)c.rest--;else{b.x+=c.dir*.85;c.t++;if(b.x<c.min||b.x>c.max){c.dir*=-1;c.rest=90;}else if(c.t%900===450)c.rest=120;}
     const riding=p.on&&Math.abs(p.y+p.h-b.y)<1&&p.x+p.w>prev&&p.x<prev+b.w;if(riding)p.x+=b.x-prev;
     for(const it of items)if(it.camel===b){it.x=b.x+b.w/2;it.baseY=b.y-34;}}
@@ -1304,7 +1317,7 @@ function drawRockMountain(){const L=DESERT_ROCK[0][0],R=DESERT_ROCK[DESERT_ROCK.
   const g=x.createLinearGradient(0,130,0,ground);g.addColorStop(0,'#d7834a');g.addColorStop(.5,'#b5643a');g.addColorStop(1,'#8a4526');
   x.fillStyle=g;x.beginPath();DESERT_ROCK.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath();x.fill();
   x.save();x.clip();x.strokeStyle='#7a3c22';x.globalAlpha=.45;x.lineWidth=3;for(let y=170;y<ground;y+=38){x.beginPath();x.moveTo(L-10,y);for(let k=L;k<=R+10;k+=40)x.lineTo(k,y+Math.sin(k*.05+y)*6);x.stroke();}
-  x.globalAlpha=.25;x.fillStyle='#ffe0b0';x.beginPath();x.moveTo(2482,160);x.lineTo(2500,138);x.lineTo(2548,130);x.lineTo(2510,200);x.lineTo(2470,260);x.closePath();x.fill();x.restore();}
+  x.globalAlpha=.25;x.fillStyle='#ffe0b0';x.beginPath();const o=DESERT_ROCK_DX;x.moveTo(2482+o,160);x.lineTo(2500+o,138);x.lineTo(2548+o,130);x.lineTo(2510+o,200);x.lineTo(2470+o,260);x.closePath();x.fill();x.restore();}
 function drawDesertTerrain(b){
   if(b.rockLedge||b.h<=20){   // 岩の 足場
     const g=x.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,'#d98a52');g.addColorStop(1,'#8f4a2a');x.fillStyle=g;x.fillRect(b.x,b.y,b.w,b.h);
@@ -1345,7 +1358,7 @@ function drawStranger(s){const cx=s.x,G=ground,pc=player.x+player.w/2,f=pc<cx?-1
   x.restore();}
 function drawDesertWorld(){   // 地面より うしろ（ゲル・岩山・すわった ラクダ）
   for(const gx of DESERT_GERS){if(gx+90<camera||gx-90>camera+W)continue;drawGer(gx);}
-  if(1180>camera-120&&1080<camera+W+120)drawCamel(1150,ground,-1,0,true);   // ゲルの よこで ひとやすみ する ラクダ
+  for(const cx of DESERT_SIT_CAMELS)if(cx+100>camera-20&&cx-100<camera+W+20)drawCamel(cx,ground,-1,0,true);   // ゲルの よこで ひとやすみ する ラクダ
   drawRockMountain();}
 function drawDesertActors(){if(!desert)return;   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
@@ -2280,7 +2293,7 @@ function respawnHere(){if(inTemple()){resetTemplePlayer(90);return;}if(inBasemen
   camera=followCamera(player.x);keys.jump=false;state='play';}
 function resetTimer(){timeLeft=stageTimeLimit(stage)*60;hurryShown=false}
 function hurry(){return mode==='game'&&state==='play'&&!arenaOn&&timeLeft<=30*60}
-function stage1Rush(){return mode==='game'&&stage===1&&!inBasement?1+.3*(1-timeLeft/(stageTimeLimit(1)*60)):1}   // 1面もだんだん速く（最後は1.3倍）
+function stage1Rush(){return mode==='game'&&stage===1&&!inBasement&&!desertRound?1+.3*(1-timeLeft/(stageTimeLimit(1)*60)):1}   // 1面もだんだん速く（最後は1.3倍）
 // 残り30秒でグッと速く、残り10秒でさらに速く
 function hurryMul(){if(!hurry())return 1;return timeLeft<=10*60?1.6:1.4}
 function stage2Rush(){
