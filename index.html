@@ -3196,10 +3196,11 @@ for(const e of enemies){if(!e.alive)continue;
   if(e.y>H+100){const floats=platforms.filter(b=>b.y<ground-1&&(stage!==2||b.x+b.w<AX));
     const pl=floats.reduce((best,b)=>!best||Math.abs(b.x+b.w/2-e.spawnX)<Math.abs(best.x+best.w/2-e.spawnX)?b:best,null);
     e.x=pl.x+pl.w/2-e.w/2;e.y=pl.y-e.h-140;e.vy=0;e.respawns++;e.grounded=false;e.dir=e.respawns%2?1:-1;e.home=null;e.perchT=240+Math.floor(Math.random()*180);continue;}
-  if(rect(p,e)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p);
+  if(rect(p,e)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p)&&p.vy<0;   // 二段ジャンプで 上がっている間だけ 敵を はじく（下がっている間は ふつうに ミス）
     if(!spinning&&oldY+p.h<=e.y+14&&p.vy>0){e.alive=false;p.vy=-9;score+=e.type==='boar'?100:e.type==='hop'?80:50;sound('stomp');}
     // 上から降ってきた敵が頭に当たっても、ミスにせず跳ね返す
-    else if(spinning?!(e.kick>0):e.vy>1&&e.y+e.h-e.vy<=p.y+12){e.vy=-7;e.dir=(e.x+e.w/2<p.x+p.w/2)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');popup(e.x+16,e.y-6,'ポン！','#fff',18,40);}
+    else if(spinning?!(e.kick>0):e.vy>1&&e.y+e.h-e.vy<=p.y+12){e.vy=-7;e.dir=(e.x+e.w/2<p.x+p.w/2)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');
+      if(spinning){const pts=(e.type==='boar'?100:e.type==='hop'?80:50);score+=pts;popup(e.x+16,e.y-6,'ポン！ +'+pts,'#ffdf50',18,40);}else popup(e.x+16,e.y-6,'ポン！','#fff',18,40);}   // はじいたら 点が入る
     else if(!spinning&&p.inv<=0&&!(e.safe>0)&&rect(hitBox(p),e)){die('敵にぶつかった！');}}
 }
 
