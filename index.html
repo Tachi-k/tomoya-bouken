@@ -1238,6 +1238,19 @@ function dig(){if(kidHold())return;if(shopMenu&&state==='play'&&!paused){closeMe
 const HERO_GROW=1.15;   // tomoyaの見た目と、敵に当たる大きさを 少しだけ大きく（足場・穴の判定は そのまま）
 function hitBox(p){const w=(p.w-12)*HERO_GROW,h=(p.h-6)*HERO_GROW*(p.crouching?.72:1);return {x:p.x+p.w/2-w/2,y:p.y+p.h-h-1,w,h}}
 let deathCause='';
+// 二段ジャンプの 演出（IKEMEN版と 同じ）：しゃがみの 絵で 丸まって くるっと 1回転、足もとに 空気の輪
+const FLIP_FRAMES=24,RING_LIFE=22,JUMP_RING_COL='#5f8fd6';   // 輪の色は スカーフの 青
+let jumpRings=[];
+function drawJumpRings(){for(const r of jumpRings){if(r.t<0)continue;const k=r.t/RING_LIFE,rx=16+r.t*4,ry=rx*.3,a=1-k;
+  x.save();x.globalAlpha=a;x.lineCap='round';
+  x.strokeStyle='#ffffffcc';x.lineWidth=9*(1-k*.6);x.beginPath();x.ellipse(r.x,r.y,rx,ry,0,0,7);x.stroke();   // 白い ふち
+  x.strokeStyle=JUMP_RING_COL;x.lineWidth=5*(1-k*.5);x.beginPath();x.ellipse(r.x,r.y,rx,ry,0,0,7);x.stroke();
+  x.globalAlpha=a*.8;x.strokeStyle='#fff';x.lineWidth=2;for(const sx of[-1,1]){x.beginPath();x.moveTo(r.x+sx*rx*.95,r.y);x.lineTo(r.x+sx*(rx+10+r.t*.8),r.y-2);x.stroke();}   // 横に 走る 風の線
+  x.restore();}}
+function drawFlipHero(p){   // drawScaled の 中で よぶ（足もと基準の 座標）
+  const k=1-p.flipT/FLIP_FRAMES,e=1-Math.pow(1-k,2.2),ang=e*Math.PI*2*(p.flipDir||1);
+  const im=HERO_POSE.crouch,ch=heroImgOk(im)?HERO_DRAW_H*im.naturalHeight/HERO_SRC_H:HERO_DRAW_H*.7,cx=p.x+17,cy=p.y+42-ch/2;
+  x.save();x.translate(cx,cy);x.rotate(ang);x.translate(-cx,-cy);drawHero(p.x,p.y,p.facing,'crouch',0);x.restore();}
 function doubleJumpActive(p){return p.doubleUsed&&p.jumping&&!p.on&&!p.hole&&!p.climb;}
 function die(cause=''){if(state!=='play')return;deathCause=cause;missX=player.x;missFoot=player.y+player.h;state='dying';deathTick=0;player.vx=0;player.vy=-12.5;player.on=false;sound('hurt');}
 function clampToHole(p,h){p.x=Math.max(h.x+1,Math.min(h.x+h.w-p.w-1,p.x))}
@@ -3093,6 +3106,7 @@ else{p.vx=(keys.right?4.4:0)-(keys.left?4.4:0);if(p.vx)p.facing=Math.sign(p.vx);
 // 地下室・ボーナスから戻った直後は、押しっぱなしの移動を少しだけ無視（指を離せばすぐ動ける）
 p.crouching=!!keys.crouch&&p.on&&!p.hole&&!p.kickT&&!p.climb&&!p.seated&&!p.bathing&&!keys.jump&&!padJump&&(!inBasement||roomKind==='village')&&state==='play';if(p.crouching)p.vx=0;
 if(p.digAnim>0)p.digAnim--;if(p.flipT>0){p.flipT--;if(p.on||p.climb)p.flipT=0;}
+for(const r of jumpRings)r.t++;jumpRings=jumpRings.filter(r=>r.t<RING_LIFE);
 if(p.moveLock>0){if(!keys.left&&!keys.right)p.moveLock=0;else{p.moveLock--;p.vx=0;}}
 if(kidHold()&&p.on&&!p.kickT){p.vx=0;p.facing=1;}   // 2面で 子どもが むかえに来たら、話が おわるまで 止まって 聞く
 // ジャンプの猶予（ゲーム中のみ）：着地の少し前に押しても着地した瞬間に跳ぶ（先行入力）／
@@ -3110,9 +3124,10 @@ if(bossIntroLong()||(kidHold()&&p.on)){p.vx=0;p.jumpBuf=0;}else if((jumpIn||(ass
   sound('jump');}
 else if(assist&&jumpPressed&&!p.on&&!p.hole&&(p.standJump||p.runJump)&&!p.doubleUsed){
   p.vy=p.runJump?-12.5:-14;   // 横ジャンプからの二段ジャンプは、少しだけ低め
-  p.doubleUsed=true;p.flipT=24;p.flipDir=p.facing<0?-1:1;p.jumpBuf=0;p.jumping=true;tone(720,.12,'square',.06,0,1180);
+  p.doubleUsed=true;p.flipT=FLIP_FRAMES;p.flipDir=p.facing<0?-1:1;p.jumpBuf=0;p.jumping=true;tone(720,.12,'square',.06,0,1180);
   if(mode==='game'&&stage===1&&!inBasement&&!westSide&&!cloudUsed&&p.fromPad&&p.standJump){p.vy=-26;p.toCloud=true;sound('boing');popup(p.x+p.w/2,p.y-30,'ビューン！','#fff',24,50);}   // ひみつの場所：空の雲の面へ
-  boom(p.x+p.w/2,p.y+p.h,10,['#fff','#bfe6ff','#ffdf50'],4);popup(p.x+p.w/2,p.y-8,'二段ジャンプ！','#bfe6ff',18,40);}
+  jumpRings.push({x:p.x+p.w/2,y:p.y+p.h,t:0},{x:p.x+p.w/2,y:p.y+p.h+4,t:-5});   // 足もとに 空気の輪（IKEMENと 同じ 演出）
+  boom(p.x+p.w/2,p.y+p.h,12,['#fff',JUMP_RING_COL,'#ffdf50'],4);popup(p.x+p.w/2,p.y-8,'二段ジャンプ！','#bfe6ff',18,40);}
 if(!p.on&&p.runJump&&!p.kickT)p.vx*=RUN_JUMP_SPEED;   // 走りジャンプ中は横に速く進む
 p.vy=Math.min(16,p.vy+.65);
 p.x=Math.max(arenaOn?AX:0,Math.min(world-p.w,p.x+p.vx));
@@ -4952,6 +4967,7 @@ function draw(){
   const p=player;
   if(p.climb)p.facing=Math.floor(p.climb.t/14)%2?1:-1;   // 手足を交互に動かして登る
   if(p.walking)p.standT=0;else p.standT=(p.standT||0)+1;   // 止まってからの時間
+  drawJumpRings();
   const sideStand=state==='play'&&p.on&&!p.walking&&p.standT<45;   // 止まってすぐは横向きのまま（約0.75秒たつと前を向く）
   const airSide=state==='play'&&p.jumping&&!p.on&&(p.jumpSide||keys.left||keys.right);   // 横向きで跳んだときは、横向きのままジャンプ
   const pose=state==='goal'||state==='clear'?'front':p.crouching&&p.on?'crouch':p.climb?'jump':state==='play'&&doubleJumpActive(p)?'doubleJump':airSide?'sideJump':state==='victoryFlight'||(state==='play'&&p.jumping&&!p.on)?'jump':state==='play'&&(p.walking||sideStand)?'walk':'front';
@@ -4963,7 +4979,7 @@ function draw(){
   else if(p.seated)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,shop&&shop.phase==='eat'?shop.t*2:0),true);   // カウンターに すわって 食べる（うしろ姿）
   else if(p.climb&&!p.climb.done)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,p.climb.t),true);   // はしごを登るときは うしろ姿
   else if(cafeDancing()&&p.on&&!p.walking&&!(cafe&&cafe.drink)){const m=danceMove(0),cx=p.x+p.w/2,fy=p.y+p.h;x.save();x.translate(cx+m.dx,fy+m.dy);x.rotate(m.rot);x.translate(-cx,-fy);drawScaled(cx,fy,()=>drawHero(p.x,p.y,m.face||p.facing,m.arms?'jump':'front',0),true);x.restore();}   // 喫茶店：曲に あわせて おどる
-  else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on){const k=1-p.flipT/24;x.save();x.globalAlpha=.8*(1-k);x.strokeStyle='#bfe6ff';x.lineWidth=4;x.beginPath();x.ellipse(cx,fy,16+k*48,5+k*14,0,0,Math.PI*2);x.stroke();x.restore();drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
+  else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on&&!princessRound)drawScaled(cx,fy,()=>drawFlipHero(p),true);else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
   x.globalAlpha=1;
   if(insideHouse&&onsen)drawOnsenFront();
   if(inBasement&&roomKind==='cafe'&&cafe)drawCafeFront();   // お湯と 手前の岩（tomoyaの体を かくす）
