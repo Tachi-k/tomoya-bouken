@@ -748,7 +748,7 @@ function playOpeningBgm(){if(!musicOn)return;try{openingAudio.currentTime=0;cons
 function stopOpeningBgm(){openingBgmOn=false;try{openingAudio.pause();openingAudio.currentTime=0}catch(_){}}
 openingAudio.addEventListener('ended',()=>{openingBgmOn=false});
 // デモ画面（タイトル）の BGM（本格サウンドの 2面の曲を くりかえし）。オープニングの 曲が 終わってから 流す。ゲームが はじまったら 止めて 頭に もどす
-const demoAudio=new Audio('audio/bgm-stage2.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
+const demoAudio=new Audio('audio/bgm-village.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
 let demoTryAt=0;
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
 function demoBgmCheck(){const want=mode==='title'&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
@@ -1084,7 +1084,7 @@ document.getElementById('videoBox').addEventListener('click',e=>{if(e.target.id=
 function currentSong(){if(endSong.on)return null;   // エンディングの曲が流れている間は、ほかのBGMを止める
   if(mode==='opening'&&opening&&opening.rescue&&!xmasIntro)return 'princessOpening';   // ソラ姫の周の オープニング
   if(mode==='opening'||xmasIntro)return null;
-  if(mode==='title')return null;   // デモ画面は音楽なし（とぎれとぎれになるので）
+  if(mode==='title')return null;   // デモの曲は demoAudio で、場面が変わっても流し続ける
   if(inTemple()&&(state==='play'||state==='goal'))return 'temple';
   if(inBasement&&state==='play')return roomKind==='basement'?'basement':roomKind==='cafe'?'village':roomKind==='village'?(villageCalm()>.35?'village':'field2'):'bonus';if(state==='ending'||state==='endingCut')return endingRare?'rare':endingPair?'wedding':'ending';if(state!=='play')return null;if(bossIntroLong()||(arenaOn&&boss&&boss.st==='dead'))return null;if(arenaOn&&boss&&boss.st!=='dead')return 'boss';return stage===2?'field2':'field';
 }
@@ -2744,6 +2744,11 @@ const realRandom=Math.random;
 demoIdx=Math.floor(realRandom()*DEMO_SCENES.length);   // デモは 毎回 ちがう場面から はじめる（ひらくたびに ランダム → そこから 順番に まわる。最後の 場面も 見てもらえるように）
 function seeded(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^(t>>>14))>>>0)/4294967296}}
 function startDemo(){
+  if(mode!=='title'){
+    // プレイ中の曲を止めてから、デモ専用の再生に切り替える。
+    if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}
+    curSong=null;bgmNext=0;demoTryAt=0;
+  }
   mode='title';demoScene=DEMO_SCENES[demoIdx++%DEMO_SCENES.length];
   Math.random=seeded(demoScene==='boss'?317:1);
   score=0;coinProgress=0;coinEarned=0;diamonds=0;lives=3;keys={};digHold=false;padJump=false;digBuf=0;
