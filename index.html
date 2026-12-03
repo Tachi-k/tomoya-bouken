@@ -1812,10 +1812,12 @@ function drawTempleTraps(){
   }
 }
 function drawTempleDoor(){
-  const dx=TEMPLE_DOOR_X,top=ground-92;
+  const dx=TEMPLE_DOOR_X,top=ground-146,archY=top+52;
   if(dx<camera-95||dx>camera+W+95)return;
-  x.fillStyle='#99806b';x.beginPath();x.arc(dx,top+35,35,Math.PI,0);x.lineTo(dx+35,ground);x.lineTo(dx-35,ground);x.closePath();x.fill();
-  x.fillStyle='#18151f';x.beginPath();x.arc(dx,top+35,27,Math.PI,0);x.lineTo(dx+27,ground);x.lineTo(dx-27,ground);x.closePath();x.fill();
+  for(const [radius,color] of [[52,'#99806b'],[40,'#18151f']]){
+    x.fillStyle=color;x.beginPath();x.arc(dx,archY,radius,Math.PI,0);
+    x.lineTo(dx+radius,ground);x.lineTo(dx-radius,ground);x.closePath();x.fill();
+  }
   x.save();x.textAlign='center';x.font='bold 16px system-ui';x.fillStyle='#ffdf8b';
   x.fillText('地下神殿',dx,top-32);
   x.fillText('⛏ 掘るで 入る',dx,top-11);x.restore();
