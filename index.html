@@ -1492,7 +1492,7 @@ const TEMPLE_SPIKES=[[265,56],[1152,64],[2704,72],[2850,80,0],[4200,80,55],[4320
 const TEMPLE_CHECKPOINTS=[1935,3446];
 const TEMPLE_BRIDGE={left:3080,right:3410,plankWidth:22,warning:24,interval:4};
 const TEMPLE_LANDING_CLEARANCE=240;
-const TEMPLE_PLATFORM_SHAKE_AT=135,TEMPLE_PLATFORM_DROP_AT=180,TEMPLE_PLATFORM_REBUILD=150;
+const TEMPLE_PLATFORM_SHAKE_AT=105,TEMPLE_PLATFORM_DROP_AT=180,TEMPLE_PLATFORM_REBUILD=150;
 let templeCheckpoint=87,templeBridgeStarted=null,templeLandingClear=false;
 function templeSpikeHeight(phase){
   if(phase===undefined)return 17;
@@ -1573,7 +1573,11 @@ function moveTemplePlatforms(p){
     }
     const riding=p.on&&Math.abs(p.y+p.h-b.y)<1&&p.x+p.w>previous&&p.x<previous+b.w;
     b.ridden=riding?b.ridden+1:0;
-    if(b.ridden===TEMPLE_PLATFORM_SHAKE_AT)tone(114,.15,'triangle',.035,0,72);
+    if(b.ridden===TEMPLE_PLATFORM_SHAKE_AT){
+      popup(b.x+b.w/2,b.y-112,'足場が くずれる！','#ffdf91',20,55);
+      tone(145,.16,'triangle',.045,0,86);
+      tone(117,.12,'triangle',.035,.13,68);
+    }
     if(b.ridden>=TEMPLE_PLATFORM_DROP_AT){
       b.ridden=0;b.fallAt=roomT;b.fallX=previous;
       playTempleCrack(0);
@@ -1965,8 +1969,19 @@ function drawMovingTempleLedge(b){
     return;
   }
   x.save();
-  if(b.ridden>=TEMPLE_PLATFORM_SHAKE_AT)x.translate(Math.sin(roomT*2.1)*3,Math.cos(roomT*2.8)*2);
+  const warning=b.ridden>=TEMPLE_PLATFORM_SHAKE_AT;
+  if(warning){
+    const progress=(b.ridden-TEMPLE_PLATFORM_SHAKE_AT)/(TEMPLE_PLATFORM_DROP_AT-TEMPLE_PLATFORM_SHAKE_AT);
+    x.translate(Math.sin(roomT*2.1)*(1+3*progress),Math.cos(roomT*2.8)*(1+2*progress));
+  }
   drawStoneLedge(b);
+  if(warning){
+    x.strokeStyle=Math.floor(roomT/8)%2?'#f1a75d':'#46303a';x.lineWidth=2;
+    for(const dx of [24,58,84]){
+      const sx=b.x+dx,y=b.y;
+      x.beginPath();x.moveTo(sx,y+2);x.lineTo(sx-4,y+8);x.lineTo(sx+2,y+11);x.lineTo(sx-1,y+17);x.stroke();
+    }
+  }
   x.restore();
 }
 function drawStoneLedge(b){
