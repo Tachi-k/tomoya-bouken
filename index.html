@@ -596,6 +596,7 @@ function loadStage(n){
   }
   guideKid=null;if(n!==2){kidInvited=false;kidLedVillage=false;}if(n===2&&mode==='game'&&realRandom()<1/3)startGuideKid();   // 3回に 1回くらい 村の 子どもが むかえに来る
   if(mode==='game')spreadStageEnemies();
+  if(desert&&mode==='game')enemies=enemies.filter(e=>e.x>DESERT_CALM_X);   // 砂漠の 周：始まって しばらく（最初の ゲル・謎の人物の あたり）は 敵を 出さない
   player=newPlayer(120);player.x=stageStartX();camera=followCamera(player.x);state='play';resetTimer();timeBonus=0;   // スタート直後は2秒無敵
 }
 // 2周目・3周目…は、前の周のスコア・ハート・コイン・ダイヤを引きついで始まる
@@ -1181,7 +1182,7 @@ function bgmTick(){
   const playingArrangement=mp3Tick();
   if(audioCtx&&(princessRound&&mode==='game'||mode==='opening'&&opening&&opening.rescue)){mp3Load(mp3Get('princess1'));mp3Load(mp3Get('princess2'));mp3Load(mp3Get('princessBoss'));}   // ソラ姫の周の 曲を 先読み
   if(audioCtx&&desertRound&&mode==='game'&&stage===1)mp3Load(mp3Get('desert'));   // 砂漠の 曲を 先読み
-  const waitForArrangement=(mp3Enabled&&((s==='field'&&stage===1)||s==='field2'||s==='boss'||state==='ending'))||princessSong(s);   // 読みこみ中も ファミコン風は 鳴らさない
+  const waitForArrangement=(mp3Enabled&&(desertMp3Waiting(s)||(s==='field'&&stage===1)||s==='field2'||s==='boss'||state==='ending'))||princessSong(s);   // 読みこみ中も ファミコン風は 鳴らさない
   if(playingArrangement||waitForArrangement){curSong=s;bgmNext=0;return}
   if(!audioCtx||audioCtx.state!=='running')return;
   if(paused){bgmNext=0;return}
@@ -1208,6 +1209,8 @@ const DESERT_LEDGES=[{x:6440,y:340,w:100},{x:6600,y:230,w:115},{x:6470,y:150,w:9
 const DESERT_SIT_CAMELS=[1150,7750];   // ゲルの よこで ひとやすみ する ラクダ
 const DESERT_DOC_IDS=['sand','rock','camel'];
 let desertRound=false,desert=null;
+function desertMp3Waiting(s){if(s!=='desert')return false;const m=mp3['desert'];return !(m&&m.bufBad&&(m.elBad||!m.el));}   // 砂漠の 曲を 読みこむ あいだは ファミコン風の 音を 鳴らさない（「ビー」と 鳴らないように）
+const DESERT_CALM_X=1700;
 function desertStage(){return desertRound&&mode==='game'&&stage===1}
 function desertOut(){return desertStage()&&!inBasement}
 function desertDocs(){return desert?desert.got.length:0}
