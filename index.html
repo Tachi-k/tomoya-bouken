@@ -1153,7 +1153,7 @@ function bgmTick(){
   }
   const playingArrangement=mp3Tick();
   if(audioCtx&&(princessRound&&mode==='game'||mode==='opening'&&opening&&opening.rescue)){mp3Load(mp3Get('princess1'));mp3Load(mp3Get('princess2'));mp3Load(mp3Get('princessBoss'));}   // ソラ姫の周の 曲を 先読み
-  const waitForArrangement=(mp3Enabled&&(s==='field2'||s==='boss'||state==='ending'))||princessSong(s);   // 読みこみ中も ファミコン風は 鳴らさない
+  const waitForArrangement=(mp3Enabled&&((s==='field'&&stage===1)||s==='field2'||s==='boss'||state==='ending'))||princessSong(s);   // 読みこみ中も ファミコン風は 鳴らさない
   if(playingArrangement||waitForArrangement){curSong=s;bgmNext=0;return}
   if(!audioCtx||audioCtx.state!=='running')return;
   if(paused){bgmNext=0;return}
