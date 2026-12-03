@@ -589,7 +589,7 @@ function reset(){score=0;coinProgress=0;coinEarned=0;diamonds=0;lives=3;keys={};
 const HI_KEY='tomoya-hiscore';let hiScore=0,newRecord=false;try{hiScore=Number(localStorage.getItem(HI_KEY))||0}catch(_){}
 // ===== みんなのランキング（Firebase Realtime Database） =====
 // RANK_URL に Firebase の「データ」タブのURLを入れると、🏆ボタンとランキング登録が使えるようになる
-const RANK_URL='';   // ランキングは あとで 設定する（Firebase の URL を 入れると 使えるようになる）
+const RANK_URL='https://yoshita-kun-default-rtdb.asia-southeast1.firebasedatabase.app';   // よしたくんと 同じ データベース（記録する 場所は tomoya-ranking で 別）
 const RANK_PATH='tomoya-ranking';   // tomoyaの ランキングと まざらないよう 別の 場所に 記録する
 let ranking=null,rankAsked=-1,nameOpen=false,rankMine=null;
 // 1回の プレイ（ゲームオーバーまで）で 登録するのは 1人ぶんだけ：2回目からは 同じ名前で 前の記録を こうしんする
