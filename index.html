@@ -589,6 +589,7 @@ function loadStage(n){
       for(const ex of[260,700])enemies.push(makeEnemy(cut+ex,'boar',90+ex));
       AX+=d;world=AX+960;}
     {const hp=platforms.find(b=>b.h===18&&b.x===STAGE2_OFFSET+330+5*270+STAGE2_GAP+STAGE2_CAFE_PAD);if(hp)items.push({type:'heart',x:hp.x+hp.w/2,y:hp.y-55,baseY:hp.y-55,vx:0,vy:0,t:Infinity,float:true});}   // 宝物庫の 手前の 高い台の 上の 空中に ❤️（台から ジャンプで とる）
+    spots=spots.filter(s=>!templeApronOverlaps(s.x-4,s.x+4));
     coins=coins.filter(c=>Math.abs(c.x-KEY_DOOR_X)>70&&Math.abs(c.x-TEMPLE_DOOR_X)>70);   // とびらの案内に コインが 重ならないように
     banner('STAGE 2','大王の谷');
   }
@@ -1228,10 +1229,12 @@ function drawParts(hearts=false){
 function digSpot(){if(bossIntroLong())return null;if(inBasement)return null;
   const p=player;if(state!=='play'||!p.on||p.hole||Math.abs(p.y+p.h-ground)>=12)return null;
   const hw=arenaOn?152:70,hd=Math.max(arenaOn?83:60,Math.ceil(p.h*CHAR_SCALE*HERO_GROW*1.15)+8),dir=p.facing===-1?-1:1,pc=p.x+p.w/2,center=pc+dir*(hw/2+28);
+  if(templeApronOverlaps(p.x,p.x+p.w))return null;
   const cur=holes.find(h=>h.stage<3&&!h.digPending&&Math.abs(h.x+h.w/2-center)<h.w/2+8&&(dir>0?(h.x+h.w>p.x+p.w-4&&h.x<p.x+p.w+110):(h.x<p.x+4&&h.x+h.w>p.x-110)));   /* 向いている側の穴だけ続きを掘る（左右対称） */if(cur)return {hole:cur};
   // 敵が入っている穴の前なら「埋める」
   const occ=holes.find(h=>h.stage===3&&Math.abs(h.x+h.w/2-center)<h.w/2+12&&(inHole(h).length>0||(!arenaOn&&!h.secret&&!h.arcade&&p.hole!==h)));if(occ)return HOLE_T-occ.t<(arenaOn?BURY_WAIT/2:BURY_WAIT)?null:{bury:occ};   // ふつうのステージでは、空の穴ももう一回掘ると埋まる（できたばかりの穴は 少し たってから。連打で うっかり 埋まらないように）
   for(const off of[0,-8,-16,-22,8,16,24]){const c=center+dir*off;
+    if(templeApronOverlaps(c-hw/2,c+hw/2))continue;
     if(Math.abs(c-pc)<hw/2+6)continue;   // 足元に掘らない
     // 穴の範囲がすべて地面の上にあるか（地面の継ぎ目をまたいでもOK、崖にかかるのはNG）
     let ok=true;for(let sx=c-hw/2+.5;sx<=c+hw/2-.5;sx+=8)if(!groundAt(sx)){ok=false;break}if(!ok||!groundAt(c+hw/2-.5))continue;
@@ -1473,6 +1476,10 @@ function enterBasement(h,returnX=VAULT_X+45,title=''){
   p.x=46;p.y=40;p.vx=0;p.vy=2;p.hole=null;p.on=false;p.kickT=0;
   banner(title||(h?'隠し地下室':'ダイヤの宝物庫'),'お宝を集めて 右のはしごから戻ろう',150);sound('oneup');}
 const TEMPLE_DOOR_X=KEY_DOOR_X+160,TEMPLE_WIDTH=4540;
+const TEMPLE_APRON_LEFT=TEMPLE_DOOR_X-96,TEMPLE_APRON_RIGHT=TEMPLE_DOOR_X+96;
+function templeApronOverlaps(left,right){
+  return stage===2&&!arenaOn&&right>TEMPLE_APRON_LEFT&&left<TEMPLE_APRON_RIGHT;
+}
 const TEMPLE_SPIKES=[[265,56],[1152,64],[2704,72],[2850,80,0],[4200,80,55],[4320,88,95]];
 const TEMPLE_CHECKPOINTS=[1935,3446];
 const TEMPLE_BRIDGE={left:3080,right:3410,plankWidth:22,warning:24,interval:4};
@@ -1886,6 +1893,17 @@ function drawTempleTraps(){
   for(const [sx,label] of [[165,'足場から 岸へジャンプ！'],[2630,'光る床から トゲが出る！'],[2980,'吊り橋は 止まらずに！'],[4300,'熱気球 →']]){
     if(Math.abs(sx-camera-W/2)<W/2+125)drawSignpost(sx,label);
   }
+}
+function drawTempleApron(){
+  const left=TEMPLE_APRON_LEFT,right=TEMPLE_APRON_RIGHT,w=right-left;
+  if(right<camera||left>camera+W)return;
+  const concrete=x.createLinearGradient(0,ground,0,ground+23);
+  concrete.addColorStop(0,'#a6afba');
+  concrete.addColorStop(1,'#69737f');
+  x.fillStyle=concrete;x.fillRect(left,ground,w,23);
+  x.fillStyle='#d8dde2';x.fillRect(left,ground,w,3);
+  x.fillStyle='#4d5660';x.fillRect(left,ground+21,w,2);
+  for(let sx=left+32;sx<right;sx+=32)x.fillRect(sx,ground+3,1,18);
 }
 function drawTempleDoor(){
   const dx=TEMPLE_DOOR_X,top=ground-146,archY=top+52;
@@ -5207,7 +5225,7 @@ function draw(){
     else if(s&&!s.hole){x.save();x.setLineDash([6,5]);x.strokeStyle='#ffffffaa';x.lineWidth=2;x.strokeRect(s.x+1,ground+2,s.w-2,10);x.restore();}}
   if(failMark){x.globalAlpha=Math.min(1,failMark.t/12);x.strokeStyle='#ff4d4d';x.lineWidth=5;x.beginPath();x.moveTo(failMark.x-10,ground-8);x.lineTo(failMark.x+10,ground+12);x.moveTo(failMark.x+10,ground-8);x.lineTo(failMark.x-10,ground+12);x.stroke();x.globalAlpha=1;}
   if(inTemple()){drawTempleBridge();drawTempleTraps();}
-  if(stage===2&&!inBasement&&!arenaOn)drawTempleDoor();
+  if(stage===2&&!inBasement&&!arenaOn){drawTempleApron();drawTempleDoor();}
   drawKeyDoor();   // 鍵つきドアは 敵より 先に描く（敵は ドアの 手前を 通る）
   for(const a of coins){if(a.taken)continue;drawCoin(a.x,a.y,20*PICKUP_SCALE,Date.now()*.005+a.x*.013);}
   for(const e of enemies){if(!e.alive||e.trapHole)continue;
