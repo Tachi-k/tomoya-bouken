@@ -534,7 +534,7 @@ const VAULT_DIAMONDS=3,VAULT_X=STAGE2_OFFSET+2300+STAGE2_GAP+STAGE2_CAFE_PAD;
 let coinProgress=0,coinEarned=0,stageStartCoinProgress=0,diamonds=0,stageStartDiamonds=0;
 let diamondVaultUsed=false,bonusLoot=null,bonusResult=null;
 function loadStage(n){
-  cameraLift=0;
+  cameraLift=0;templeLandingClear=false;
   victoryFlight=null;
   if(n===1)pickBalloonKind();
   villagers=[];talk=null;insideHouse=null;onsen=null;omikuji=null;if(cafe&&mode==='title')cafe=null;
@@ -1483,7 +1483,8 @@ function templeApronOverlaps(left,right){
 const TEMPLE_SPIKES=[[265,56],[1152,64],[2704,72],[2850,80,0],[4200,80,55],[4320,88,95]];
 const TEMPLE_CHECKPOINTS=[1935,3446];
 const TEMPLE_BRIDGE={left:3080,right:3410,plankWidth:22,warning:24,interval:4};
-let templeCheckpoint=87,templeBridgeStarted=null;
+const TEMPLE_LANDING_CLEARANCE=240;
+let templeCheckpoint=87,templeBridgeStarted=null,templeLandingClear=false;
 function templeSpikeHeight(phase){
   if(phase===undefined)return 17;
   const t=(roomT+phase)%145;
@@ -3245,7 +3246,9 @@ if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_R
   if(goalTick<=28){const k=goalTick/28;p.x=goalSX+(bx-p.w/2-goalSX)*k;p.y=goalSY+(riderY-goalSY)*k-Math.sin(k*Math.PI)*70;}   // ゴンドラに飛び乗る
   else{if(goalTick>45){balloonVy=Math.min(4.2,balloonVy+.045);balloonLift+=balloonVy;}if(goalTick===32||goalTick%26===0)sound('burner');p.x=bx-p.w/2;p.y=riderY-balloonLift;}
   if(inTemple()&&goalTick>152){
-    surface.returnX=AX+24;exitBasement();
+    surface.returnX=AX+24;
+    surface.enemies=surface.enemies.filter(e=>e.x+e.w<=AX-TEMPLE_LANDING_CLEARANCE);
+    templeLandingClear=true;exitBasement();
     state='play';p.y=ground-p.h;p.vx=p.vy=0;p.on=true;p.moveLock=0;p.jumpLock=!!(keys.jump||padJump);
     holes=holes.filter(h=>h.x+h.w<p.x-32||h.x>p.x+p.w+32);
     banner('大王の城','右へ進むと ボス戦！',125);return;
@@ -3438,6 +3441,7 @@ if(p.walking)p.stride=(p.stride||0)+Math.abs(p.x-oldX);
 if(!inBasement&&p.on&&!p.hole&&Math.abs(p.y+p.h-ground)<2&&groundAt(p.x+2)&&groundAt(p.x+p.w-2)&&!holes.some(h=>p.x+p.w>h.x-4&&p.x<h.x+h.w+4))lastSafeX=p.x;
 for(const coin of coins){if(!coin.taken&&Math.hypot(p.x+p.w/2-coin.x,p.y+p.h/2-coin.y)<36){coin.taken=true;collectCoins(1,coin.x,coin.y-20);sound('coin');}}
 
+const enemyRightEdge=templeLandingClear&&!inBasement?AX-TEMPLE_LANDING_CLEARANCE:world;
 for(const e of enemies){if(!e.alive)continue;
   if(e.trapHole){const list=inHole(e.trapHole),k=list.indexOf(e),n=list.length;e.x=e.trapHole.x+(e.trapHole.w-e.w)/2+(k-(n-1)/2)*9;e.y=ground+e.trapHole.h-e.h;e.vy=0;continue;}
   // 足場の端では引き返す（地面では崖に落ちない・遠くへ行きすぎない）
@@ -3458,15 +3462,18 @@ for(const e of enemies){if(!e.alive)continue;
   if(e.safe>0)e.safe--;
   const speed=e.type==='boar'?boarSpeed(e,p):e.speed*(e.chasing?1.45:1);
   e.x+=e.dir*(e.kick>0?3.2:speed);if(e.kick>0)e.kick--;
-  if(e.x<0||e.x>world-e.w){e.dir*=-1;e.x=Math.max(0,Math.min(world-e.w,e.x));}
+  if(enemyRightEdge<world&&e.x+e.w>enemyRightEdge){
+    e.x=enemyRightEdge-e.w;e.dir=-1;e.chasing=false;e.kick=0;
+    e.windup=0;e.charge=0;e.chargeDir=-1;
+  }else if(e.x<0||e.x>world-e.w){e.dir*=-1;e.x=Math.max(0,Math.min(world-e.w,e.x));}
   const ecx=e.x+e.w/2;
-  const trap=e.vy>=0?holes.find(h=>h.stage===3&&ecx>h.x+3&&ecx<h.x+h.w-3&&e.y+e.h>=ground-12&&e.y+e.h<=ground+18&&!(boss&&boss.hole===h)&&inHole(h).length<HOLE_MAX):null;
+  const trap=e.vy>=0?holes.find(h=>h.stage===3&&(enemyRightEdge===world||h.x+h.w<=enemyRightEdge)&&ecx>h.x+3&&ecx<h.x+h.w-3&&e.y+e.h>=ground-12&&e.y+e.h<=ground+18&&!(boss&&boss.hole===h)&&inHole(h).length<HOLE_MAX):null;
   if(trap){e.trapHole=trap;e.x=trap.x+(trap.w-e.w)/2;e.y=ground+trap.h-e.h;e.vy=0;sound('stomp');{const n=inHole(trap).length;if(n>1){popup(trap.x+trap.w/2,ground-90,n+'匹目！','#ffdf50',26,60);tone(523+n*130,.12,'square',.07)}trap.t=Math.max(trap.t,150);}if(p.hole===trap&&p.inv<=0)die('穴に敵が落ちてきた！');continue;}
   const foot=e.y+e.h;
   const support=e.vy>=0?platforms.find(b=>e.x+e.w>b.x&&e.x<b.x+b.w&&foot<=b.y+12&&foot>=b.y-18):null;
   if(support){e.y=support.y-e.h;e.vy=0;e.grounded=true;}else{e.grounded=false;e.vy=Math.min(14,e.vy+.65);e.y+=e.vy;}
   // 崖に落ちた敵は、近くの空の踏み台に降ってきて再登場
-  if(e.y>H+100){const floats=platforms.filter(b=>b.y<ground-1&&(stage!==2||b.x+b.w<AX));
+  if(e.y>H+100){const floats=platforms.filter(b=>b.y<ground-1&&b.x+b.w<=enemyRightEdge&&(stage!==2||b.x+b.w<AX));
     const pl=floats.reduce((best,b)=>!best||Math.abs(b.x+b.w/2-e.spawnX)<Math.abs(best.x+best.w/2-e.spawnX)?b:best,null);
     e.x=pl.x+pl.w/2-e.w/2;e.y=pl.y-e.h-140;e.vy=0;e.respawns++;e.grounded=false;e.dir=e.respawns%2?1:-1;e.home=null;e.perchT=240+Math.floor(Math.random()*180);continue;}
   if(rect(p,e)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p)&&p.vy<0;   // 二段ジャンプで 上がっている間だけ 敵を はじく（下がっている間は ふつうに ミス）
