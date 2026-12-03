@@ -735,7 +735,7 @@ openingAudio.addEventListener('ended',()=>{openingBgmOn=false});
 const demoAudio=new Audio('audio/bgm-stage2.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
 let demoTryAt=0;
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
-function demoBgmCheck(){const want=mode==='title'&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
+function demoBgmCheck(){const want=mode==='title'&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
   if(want&&demoAudio.paused){const now=Date.now();if(now-demoTryAt>1500){demoTryAt=now;demoAudio.muted=false;try{const pr=demoAudio.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
   else if(!want&&!demoAudio.paused)demoAudio.pause();}
 function stopDemoBgm(){try{demoAudio.pause();demoAudio.currentTime=0}catch(_){}}
@@ -3170,6 +3170,7 @@ if(mode==='opening'){updateOpening();return;}
 if(state==='endingCut'){updateEndingCut();return;}
 if(state==='arcade')return;
 if(mode==='title'){
+  if(!document.getElementById('rankBox').hidden)return;
   demoT++;
   if(demoBossShownAt){
     if(demoT-demoBossShownAt>=60)return startDemo();
@@ -5667,7 +5668,18 @@ let howtoView=false,howtoClosedAt=0,howtoFromHelp=false,reopenHelp=()=>{};
   document.addEventListener('pointerdown',shut,{capture:true});document.addEventListener('keydown',shut,{capture:true});
   document.addEventListener('click',e=>{if(howtoClosedAt&&performance.now()-howtoClosedAt<600){howtoClosedAt=0;e.stopPropagation();e.preventDefault();}},{capture:true});}   // とじた タップで STARTなどが 押されないように
 {const rb=document.getElementById('rank');if(rankOn())rb.hidden=false;
-  rb.addEventListener('click',async e=>{e.stopPropagation();if(nameOpen)return;showRanking('読みこみ中…');await loadRanking();showRanking('');});
+  rb.addEventListener('pointerdown',e=>e.stopPropagation());
+  rb.addEventListener('click',async e=>{
+    e.stopPropagation();if(nameOpen)return;
+    const box=document.getElementById('rankBox');
+    showRanking('読みこみ中…');
+    if(mode==='title'){
+      if(endSong.on)stopEndSong();
+      demoBgmCheck();
+    }
+    await loadRanking();
+    if(!box.hidden)showRanking('');
+  });
   for(const id of ['rankClose','rankX'])document.getElementById(id).addEventListener('click',()=>{document.getElementById('rankBox').hidden=true;});
   document.getElementById('rankBox').addEventListener('click',e=>{if(e.target.id==='rankBox')e.currentTarget.hidden=true;});   // 外側をタップしても閉じる
   document.getElementById('nameOk').addEventListener('click',submitName);
