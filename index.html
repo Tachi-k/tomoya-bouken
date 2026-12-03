@@ -574,7 +574,7 @@ function loadStage(n){
       for(const ex of[260,700])enemies.push(makeEnemy(cut+ex,'boar',90+ex));
       AX+=d;world=AX+960;}
     {const hp=platforms.find(b=>b.h===18&&b.x===STAGE2_OFFSET+330+5*270+STAGE2_GAP+STAGE2_CAFE_PAD);if(hp)items.push({type:'heart',x:hp.x+hp.w/2,y:hp.y-55,baseY:hp.y-55,vx:0,vy:0,t:Infinity,float:true});}   // 宝物庫の 手前の 高い台の 上の 空中に ❤️（台から ジャンプで とる）
-    coins=coins.filter(c=>Math.abs(c.x-KEY_DOOR_X)>70);   // カギつきドアの 上は コインを どけて「🔑が ひつよう！」を 読みやすく
+    coins=coins.filter(c=>Math.abs(c.x-KEY_DOOR_X)>70&&Math.abs(c.x-TEMPLE_DOOR_X)>70);   // とびらの案内に コインが 重ならないように
     banner('STAGE 2','大王の谷');
   }
   guideKid=null;if(n!==2){kidInvited=false;kidLedVillage=false;}if(n===2&&mode==='game'&&realRandom()<1/3)startGuideKid();   // 3回に 1回くらい 村の 子どもが むかえに来る
@@ -1236,8 +1236,9 @@ function advanceTalk(){const L=villageLines(talk.v.kind),txt=L[talk.line%L.lengt
   talk.line=(talk.line+1)%L.length;talk.chars=0;tone(880,.04,'square',.03);}
 function dig(){if(kidHold())return;if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
   if(state!=='play'||inBasement||paused)return;
+  if(mode==='game'&&stage===2&&!arenaOn&&player.on&&!player.hole&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<40){enterTemple();return;}
   if(mode==='game'&&stage===2&&!inBasement&&!arenaOn&&!keyDoorUsed&&player.on&&Math.abs(player.x+17-KEY_DOOR_X)<40){   // 鍵つきドア
-    if(hasKey){keyDoorUsed=true;hasKey=false;sound('treasure');enterBasement(null,KEY_DOOR_X+50,'カギの宝物庫');surface.templeDoor=true;banner('カギの宝物庫','右の石のとびらの前で ⬆ジャンプ → 地下神殿',170);}
+    if(hasKey){keyDoorUsed=true;hasKey=false;sound('treasure');enterBasement(null,KEY_DOOR_X+50,'カギの宝物庫');}
     else{popup(KEY_DOOR_X,ground-100,'🔑が ひつよう！','#fff',21,65);tone(150,.08,'square',.05);}
     return;
   }
@@ -1438,7 +1439,7 @@ function enterCloudWorld(){const p=player;
   items.push({type:'chest',x:1140,y:190-10,vx:0,vy:0,t:1e9},{type:'gem',x:2010,y:230-10,vx:0,vy:0,t:1e9});
   for(const [ex,k] of[[720,0],[1320,1],[1780,2],[2190,3]]){const b=platforms.find(q=>q.x===ex-20||q.x===ex);if(b)enemies.push(makeEnemy(b.x+b.w/2-16,k%2?'hop':'walk',k+60,b));}
   p.x=110;p.y=H+10;p.vy=-18;p.vx=0;p.on=false;p.hole=null;p.kickT=0;p.toCloud=false;
-  banner('雲の上の世界','地下神殿のカギ 🔑 を見つけよう！',170);sound('oneup');}
+  banner('雲の上の世界','宝物庫のカギ 🔑 を見つけよう！',170);sound('oneup');}
 function enterBasement(h,returnX=VAULT_X+45,title=''){
   const p=player;
   roomKind='basement';roomT=0;
@@ -1456,7 +1457,7 @@ function enterBasement(h,returnX=VAULT_X+45,title=''){
   else{put('chest',460,ground);put('chest',790,ground);}
   p.x=46;p.y=40;p.vx=0;p.vy=2;p.hole=null;p.on=false;p.kickT=0;
   banner(title||(h?'隠し地下室':'ダイヤの宝物庫'),'お宝を集めて 右のはしごから戻ろう',150);sound('oneup');}
-const TEMPLE_DOOR_X=620,TEMPLE_WIDTH=4540;
+const TEMPLE_DOOR_X=KEY_DOOR_X+160,TEMPLE_WIDTH=4540;
 const TEMPLE_SPIKES=[[435,56],[1328,64],[2390,72],[2816,80,0],[3512,80,55],[4064,88,95]];
 const TEMPLE_CHECKPOINTS=[1775,3380];
 let templeCheckpoint=87;
@@ -1467,6 +1468,9 @@ function templeSpikeHeight(phase){
 }
 function inTemple(){return inBasement&&roomKind==='temple'}
 function enterTemple(){
+  surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:null,returnX:TEMPLE_DOOR_X};
+  inBasement=true;
+  holes=[];spots=[];enemies=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;
   roomKind='temple';roomT=0;templeCheckpoint=87;world=TEMPLE_WIDTH;camera=0;
   parts=[];popups=[];jumpRings=[];coins=[];
   platforms=[[0,540],[765,685],[1695,355],[2290,790],[3300,390],[3940,600]].map(([x,w])=>({x,y:ground,w,h:100}));
@@ -1809,10 +1813,12 @@ function drawTempleTraps(){
 }
 function drawTempleDoor(){
   const dx=TEMPLE_DOOR_X,top=ground-92;
+  if(dx<camera-95||dx>camera+W+95)return;
   x.fillStyle='#99806b';x.beginPath();x.arc(dx,top+35,35,Math.PI,0);x.lineTo(dx+35,ground);x.lineTo(dx-35,ground);x.closePath();x.fill();
   x.fillStyle='#18151f';x.beginPath();x.arc(dx,top+35,27,Math.PI,0);x.lineTo(dx+27,ground);x.lineTo(dx-27,ground);x.closePath();x.fill();
   x.save();x.textAlign='center';x.font='bold 16px system-ui';x.fillStyle='#ffdf8b';
-  x.fillText('↑ ジャンプで 地下神殿へ',dx,top-11);x.restore();
+  x.fillText('地下神殿',dx,top-32);
+  x.fillText('⛏ 掘るで 入る',dx,top-11);x.restore();
 }
 // 地下室の浮いた足場：木の支えつきの石の棚
 function drawStoneLedge(b){
@@ -3261,10 +3267,6 @@ if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=k
         else{shop.phase='menu';shop.msg='いらっしゃい！ なにに します？';shop.msgT=120;
           openMenu('おしながき',sobaMenu(),it=>{shop.dish=it;shop.phase='order';shop.t=0;},()=>{p.seated=false;shop.seat=-1;shop.phase='';p.y=ground-p.h;p.x+=30;});}}
       p.jumpLock=true;}}}
-if(inBasement&&roomKind==='basement'&&surface?.templeDoor&&p.on&&p.y+p.h===ground&&
-   Math.abs(p.x+p.w/2-TEMPLE_DOOR_X)<35&&(keys.jump||padJump)&&!p.prevJump){
-  enterTemple();return;
-}
 if(inTemple())moveTemplePlatforms(p);
 // 地下室の出口のはしご：重なっただけでは登らない。上（ジャンプ）ボタンを押すと、少し待ってから自動で登る
 {const LADDER_TX=W-72+20-p.w/2,atLadder=inBasement&&roomKind==='basement'&&state==='play'&&p.on&&!p.hole&&p.x+p.w>W-80,upNow=keys.jump||padJump;
@@ -3833,7 +3835,7 @@ function drawKeyDoor(){if(stage!==2||inBasement||arenaOn)return;const dx=KEY_DOO
     const lg=x.createLinearGradient(0,ground-46,0,ground-26);lg.addColorStop(0,'#fff0a0');lg.addColorStop(1,'#c98a00');x.fillStyle=lg;x.fillRect(dx-8,ground-46,16,18);
     x.strokeStyle='#c98a00';x.lineWidth=3;x.beginPath();x.arc(dx,ground-46,6,Math.PI,0);x.stroke();ell(dx,ground-39,2.4,2.4,'#3a2010');x.fillStyle='#3a2010';x.fillRect(dx-1,ground-38,2,5);
     const near=Math.abs(player.x+17-dx)<120;x.textAlign='center';x.font='900 15px system-ui';x.lineWidth=4;x.strokeStyle='#0d1830';x.fillStyle=hasKey?'#ffdf50':'#fff';
-    const label=hasKey?'掘るで 🔑をつかう':'🔑は 1面の 雲の上';if(near||hasKey){x.strokeText('地下神殿の入口',dx,top-44);x.fillText('地下神殿の入口',dx,top-44);x.strokeText(label,dx,top-22);x.fillText(label,dx,top-22);}x.textAlign='left';
+    const label=hasKey?'掘るで 🔑をつかう':'🔑は 1面の 雲の上';if(near||hasKey){x.strokeText('カギの宝物庫',dx,top-44);x.fillText('カギの宝物庫',dx,top-44);x.strokeText(label,dx,top-22);x.fillText(label,dx,top-22);}x.textAlign='left';
     if(hasKey){x.globalAlpha=.3+.2*Math.sin(t*.006);ell(dx,ground-40,40,48,'#ffe680');x.globalAlpha=1;}}}
 const PICKUP_SCALE=1.3;   // コイン・宝石・ハートの 見た目の 大きさ（ステージに 置いてある もの）
 function drawItem(it){const ix=it.x,iy=it.y,foot=iy+10;   // 置いてある位置の足もと
@@ -5126,7 +5128,7 @@ function draw(){
     else if(s&&!s.hole){x.save();x.setLineDash([6,5]);x.strokeStyle='#ffffffaa';x.lineWidth=2;x.strokeRect(s.x+1,ground+2,s.w-2,10);x.restore();}}
   if(failMark){x.globalAlpha=Math.min(1,failMark.t/12);x.strokeStyle='#ff4d4d';x.lineWidth=5;x.beginPath();x.moveTo(failMark.x-10,ground-8);x.lineTo(failMark.x+10,ground+12);x.moveTo(failMark.x+10,ground-8);x.lineTo(failMark.x-10,ground+12);x.stroke();x.globalAlpha=1;}
   if(inTemple())drawTempleTraps();
-  if(inBasement&&roomKind==='basement'&&surface?.templeDoor)drawTempleDoor();
+  if(stage===2&&!inBasement&&!arenaOn)drawTempleDoor();
   drawKeyDoor();   // 鍵つきドアは 敵より 先に描く（敵は ドアの 手前を 通る）
   for(const a of coins){if(a.taken)continue;drawCoin(a.x,a.y,20*PICKUP_SCALE,Date.now()*.005+a.x*.013);}
   for(const e of enemies){if(!e.alive||e.trapHole)continue;
@@ -5193,7 +5195,7 @@ function draw(){
     x.textAlign='right';fancyText(String(sec),bx0+bw-12,by0+43,38,warn?'red':'white');x.textAlign='left';x.restore();}
   if(mode!=='title'&&!arenaOn&&!inBasement&&!(westSide&&!westVisited))fancyText(stage===1?(westSide?'← GOAL':'GOAL →'):'BOSS →',800,42,26,'gold');   // 西の道は、看板を通るまでゴール表示もかくす
   x.font='700 18px system-ui';x.lineWidth=4;
-  const hint=inTemple()?'地下神殿 — トゲを ジャンプでこえて、右の気球へ':inBasement&&roomKind==='basement'&&surface?.templeDoor?'カギの宝物庫 — 石のとびらから地下神殿へ ／ 右のはしごから地上へ':inBasement&&roomKind==='cafe'?'喫茶 ゆきあかり — ウエイトレスに ⬆ジャンプで 注文。マスターとも 話せるよ。左のとびらで ⬆ジャンプで 外へ':!inBasement&&stage===2&&Math.abs(player.x+player.w/2-CAFE_X)<260?'喫茶店が ある！ とびらの前で ⬆ジャンプで 入れるよ':inBasement&&roomKind==='village'&&insideHouse&&isOnsen(insideHouse.i)?'ひだまり温泉 — 受付で ⬆ジャンプ → のれんの奥の お風呂で ⬆ジャンプ':inBasement&&roomKind==='village'&&insideHouse&&insideHouse.i===2?'パン屋 — カウンターで ⬆ジャンプして パンを えらぼう':inBasement&&roomKind==='village'&&insideHouse&&isShop(insideHouse.i)?(insideHouse.i===5?'ラーメン屋 — 入口の食券機で ⬆ジャンプ → いすで ⬆ジャンプして すわろう':(WINTER?seasonTag()+'そば屋':'へぎそば屋')+' — いすで ⬆ジャンプして すわろう'):inBasement&&roomKind==='village'&&insideHouse?'家の中 — 話しかけたり、ツボを しらべたり。左のとびらで ⬆ジャンプで 外へ':inBasement&&roomKind==='village'?'ひだまり村への道 — 村人に近づくと 話しかけてくるよ。⬆か⛏で 話のつづき（右へ進むと 谷へもどる）':inBasement?(roomKind==='basement'?'隠し地下室！ お宝を集めたら 右のはしごで ⬆ジャンプ':(roomKind==='cloud'?'雲の上！ タイムが止まっている 🔑と右のゴールをめざそう':'ボーナス！ 時間内に たくさん集めよう')):player.hole?'穴の中！ジャンプで脱出（敵が落ちてくるとミス）':arenaOn?(boss&&boss.st==='stun'?'いまだ！ ⬆ジャンプで 大王の頭をふめ！':'⛏掘る を1回で 穴 → 大王を落として 頭をふめ！'):holes.some(h=>inHole(h).length)?'敵をまとめて埋めると得点アップ！ 穴の前で「掘る」をタップで埋める':'キラキラ光る地面を掘るとお宝が出る！';
+  const hint=inTemple()?'地下神殿 — トゲを ジャンプでこえて、右の気球へ':!inBasement&&stage===2&&!arenaOn&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<115?'地下神殿 — 石のとびらの前で ⛏掘る':inBasement&&roomKind==='cafe'?'喫茶 ゆきあかり — ウエイトレスに ⬆ジャンプで 注文。マスターとも 話せるよ。左のとびらで ⬆ジャンプで 外へ':!inBasement&&stage===2&&Math.abs(player.x+player.w/2-CAFE_X)<260?'喫茶店が ある！ とびらの前で ⬆ジャンプで 入れるよ':inBasement&&roomKind==='village'&&insideHouse&&isOnsen(insideHouse.i)?'ひだまり温泉 — 受付で ⬆ジャンプ → のれんの奥の お風呂で ⬆ジャンプ':inBasement&&roomKind==='village'&&insideHouse&&insideHouse.i===2?'パン屋 — カウンターで ⬆ジャンプして パンを えらぼう':inBasement&&roomKind==='village'&&insideHouse&&isShop(insideHouse.i)?(insideHouse.i===5?'ラーメン屋 — 入口の食券機で ⬆ジャンプ → いすで ⬆ジャンプして すわろう':(WINTER?seasonTag()+'そば屋':'へぎそば屋')+' — いすで ⬆ジャンプして すわろう'):inBasement&&roomKind==='village'&&insideHouse?'家の中 — 話しかけたり、ツボを しらべたり。左のとびらで ⬆ジャンプで 外へ':inBasement&&roomKind==='village'?'ひだまり村への道 — 村人に近づくと 話しかけてくるよ。⬆か⛏で 話のつづき（右へ進むと 谷へもどる）':inBasement?(roomKind==='basement'?'隠し地下室！ お宝を集めたら 右のはしごで ⬆ジャンプ':(roomKind==='cloud'?'雲の上！ タイムが止まっている 🔑と右のゴールをめざそう':'ボーナス！ 時間内に たくさん集めよう')):player.hole?'穴の中！ジャンプで脱出（敵が落ちてくるとミス）':arenaOn?(boss&&boss.st==='stun'?'いまだ！ ⬆ジャンプで 大王の頭をふめ！':'⛏掘る を1回で 穴 → 大王を落として 頭をふめ！'):holes.some(h=>inHole(h).length)?'敵をまとめて埋めると得点アップ！ 穴の前で「掘る」をタップで埋める':'キラキラ光る地面を掘るとお宝が出る！';
   if(!bossIntroLong())hudT(hint,22,mode==='game'?98:100);
   if(practice&&arenaOn&&boss&&boss.st!=='dead'&&boss.st!=='intro'&&!(bannerT>0&&(bannerText||bannerSub))){const done=holes.some(h=>h.stage===3&&h.x>AX),st=boss.st==='stun';x.save();x.textAlign='center';   // れんしゅうの 手順を 大きく 出す
     fancyText(st?'③ いまだ！ ⬆ジャンプで 頭を ふめ！':done?'② 穴が できた！ 大王が 落ちるのを まとう':'① 大王の 前で ⛏掘る を 1回',W/2,178,st?30:26,st?'red':'gold');fancyText('のこり '+boss.hp+'回 ふめば クリア',W/2,212,18,'white');x.restore();}
