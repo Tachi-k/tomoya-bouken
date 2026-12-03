@@ -3559,15 +3559,22 @@ function drawTbc(){const t=tbc.t;
   x.strokeStyle='#f3e2b8';x.lineWidth=4;x.stroke();
   x.fillStyle='#f3e2b8';x.font='italic 900 34px system-ui';x.textAlign='left';x.fillText('TO BE CONTINUED',26,12);x.restore();
   if(t>70){x.globalAlpha=Math.min(1,(t-70)/40);x.textAlign='center';fancyText('つづく……',W/2,H/2-60,48,'gold');x.globalAlpha=1;x.textAlign='left';}}
+// エンドロールの 最後：まっ黒な 画面に 白い 文字で 一行だけ
+const LEGEND_TEXT='THE TOMOYA LEGEND STILL CONTINUES.',LEGEND_HOLD=420;
+function drawLegendCard(t){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=Math.min(1,t/45);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.restore();
+  const a=Math.max(0,Math.min(1,(t-70)/60,(LEGEND_HOLD-t)/40));if(a<=0)return;
+  x.save();x.globalAlpha=a;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='500 30px Georgia,"Times New Roman",serif';
+  const chars=[...LEGEND_TEXT],sp=4,widths=chars.map(ch=>x.measureText(ch).width),tot=widths.reduce((u,v)=>u+v,0)+sp*(chars.length-1);   // 字の あいだを 少し あけて
+  let cx=W/2-tot/2;x.textAlign='left';chars.forEach((ch,i)=>{x.fillText(ch,cx,H/2);cx+=widths[i]+sp;});x.restore();}
 function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};const b=document.getElementById('startBtn');if(b)b.style.display='none';}
 function endDemoCredits(){demoCredits=null;const b=document.getElementById('startBtn');if(b)b.style.display='block';}
-function updateDemoCredits(){if(mode!=='title'){demoCredits=null;return;}demoCredits.t++;const L=creditsDesert().length;if(H+40-demoCredits.t*.9+L*46<-40&&demoCredits.t>0){demoCredits.end=(demoCredits.end||0)+1;if(demoCredits.end>150)endDemoCredits();}}
+function updateDemoCredits(){if(mode!=='title'){demoCredits=null;return;}demoCredits.t++;const L=creditsDesert().length;if(H+40-demoCredits.t*.9+L*46<-40&&demoCredits.t>0){demoCredits.end=(demoCredits.end||0)+1;if(demoCredits.end>LEGEND_HOLD)endDemoCredits();}}
 function drawDemoCredits(){const L=creditsDesert(),sy=H+40-demoCredits.t*.9;
   const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#0000');g.addColorStop(.25,'#0008');g.addColorStop(.75,'#0008');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,W,H);   // 文字が 読みやすいように まん中を 少し 暗く
   x.textAlign='center';
   L.forEach((l,i)=>{const y=sy+i*46;if(!l||y<-40||y>H+40)return;const head=i===0||l.startsWith('—');x.globalAlpha=Math.max(0,Math.min(1,(y+30)/90,(H+20-y)/90));
     if(head)fancyText(l,W/2,y,34,'gold');else if(/^(HERO|PRINCESS|MYSTERY|MUSIC)/.test(l))fancyText(l,W/2,y,26,'blue');else fancyText(l,W/2,y,26,'white');x.globalAlpha=1;});
-  if(demoCredits.end){x.globalAlpha=Math.min(1,demoCredits.end/40);fancyText('THANK YOU FOR PLAYING!',W/2,H/2,40,'gold');x.globalAlpha=1;}
+  if(demoCredits.end)drawLegendCard(demoCredits.end);
   x.textAlign='left';}
 // ボス撃破後、Tomoyaが画面上へ飛び去ってからエンディングへ。
 function chooseEndingSong(){
