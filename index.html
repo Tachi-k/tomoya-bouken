@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
-<!-- tomoya-bouken（GitHub Pages で公開）。tomoyaの大冒険（tachi-k/yoshita-kun）から 主人公を tomoya に かえた 派生版 -->
+<!-- tomoya-bouken（GitHub Pages で公開）。Tomoyaの大冒険（tachi-k/yoshita-kun）から 主人公を Tomoya に かえた 派生版 -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#17283c">
@@ -289,7 +289,7 @@ body.practice .topbtns #pracExit{display:flex;align-items:center;gap:6px;width:a
 <div id="songInfo" hidden><div class="si-note">♪ NOW PLAYING　「雪原の気球」</div><div class="si-text">この曲は <b>Spotify</b>・<b>Apple Music</b>・<b>Amazon Music</b> で配信中！</div><a id="songLink" href="https://open.spotify.com/album/7H9VZET3hQNey5RYqa4HFk" target="_blank" rel="noopener">Spotifyで聴く ▶</a><button id="videoBtn" type="button">🎬 動画を見る</button></div>
 <div id="rankBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="rankX" aria-label="とじる">✕</button><h2>🏆 みんなのランキング TOP10</h2><ol id="rankList"></ol><div class="rk-msg" id="rankMsg"></div><div class="rk-btns rk-sticky"><button type="button" class="rk-ok" id="rankClose">とじる</button></div></div></div>
 <div id="nameBox" hidden><div class="rk-panel"><h2 id="nameTitle">ランキング入り！</h2><div class="rk-msg" id="nameMsg"></div><div class="rk-row"><input id="nameInput" type="text" maxlength="8" placeholder="なまえ（8文字まで）" autocomplete="nickname" enterkeyhint="done"><button type="button" id="nameDice" aria-label="ほかの名前にする" title="ほかの名前にする">🎲</button></div><div class="rk-tip">そのまま登録しても、自由に書きかえてもOK！</div><div class="rk-btns"><button type="button" class="rk-no2" id="nameSkip">登録しない</button><button type="button" class="rk-ok" id="nameOk">登録する</button></div></div></div>
-<div id="howBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="howX" aria-label="とじる">✕</button><h2>📖 あそびかた</h2><section class="how-page" data-p="0"><h3>🏃 うごかしかた</h3><ul><li>◀ ▶ で 歩く</li><li>⬆ジャンプ で ジャンプ</li><li>⬇しゃがむ を 押している間 しゃがむ（大砲の弾を よける）</li><li>ジャンプ中に もう一度 おすと 二段ジャンプ（空中なら いつでも OK）</li><li>⛏掘る で 向いている方に 穴を掘る。1回 タップするだけで すぐに 穴が 完成</li></ul></section><section class="how-page" data-p="1" hidden><h3>👾 敵の たおしかた</h3><ul><li>上から ふむ</li><li>穴に 落として、もう一度 ⛏掘る で 埋める</li><li>まとめて 埋めると 得点アップ！</li><li>1つの 穴に 入るのは 4匹まで。いっぱいに なったら 埋めよう</li><li>自分が 穴の中に いるときに 敵が 落ちてくると ミス</li></ul></section><section class="how-page" data-p="2" hidden><h3>💎 お宝と ハート</h3><ul><li>キラキラ光る 地面を 掘ると お宝</li><li>コインは お店で 使える。100枚ごとに ボーナス点</li><li>ハートで ライフ+1（5つまで。喫茶店の のみものは 7つまで）</li><li>大砲は 予告の 高さを 見て よけよう</li></ul></section><section class="how-page" data-p="3" hidden><h3>👑 モグラ大王の たおしかた</h3><ul><li>大王の 通り道で ⛏掘る を 1回 → 穴が できる</li><li>大王が 落ちて 目を回したら ⬆ジャンプで 頭を ふむ！</li><li>1回 ふめば 勝ち！</li><li>岩と 体当たりに 気をつけて</li></ul><button type="button" class="how-boss" id="howBoss">🎨 絵で 見る</button><button type="button" class="how-boss how-prac" id="howPrac">🎮 よわよわ大王で れんしゅう</button></section><section class="how-page" data-p="4" hidden><h3>🎁 ボーナスと ひみつ</h3><ul><li>1面：大きな 崖を いったん こえてから、もどって 崖に 飛びこむと ボーナス画面（コインの雨）</li><li>2面：スタートから 左へ 進むと 空から ロープが おりてくる。ジャンプして つかまると 雲の上の ボーナスステージ</li><li>地下の 隠し部屋も あるよ。いろんな ところを 掘ってみよう！</li></ul></section><section class="how-page" data-p="5" hidden><h3>🔁 クリアしたあと</h3><ul><li>1周目：tomoyaが ソラ姫を 助けに行く</li><li>2周目：ソラ姫が tomoyaを 助けに行く（大王は よわめ）</li><li>3周目から ふたりが 交代で ぼうけん</li><li>スコアと ハートは 次の周へ そのまま 持ちこせる</li></ul></section><div class="how-nav"><button type="button" id="howPrev" aria-label="まえのページ">◀ まえ</button><span id="howNo">1 / 6</span><button type="button" id="howNext" aria-label="つぎのページ">つぎ ▶</button></div></div></div>
+<div id="howBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="howX" aria-label="とじる">✕</button><h2>📖 あそびかた</h2><section class="how-page" data-p="0"><h3>🏃 うごかしかた</h3><ul><li>◀ ▶ で 歩く</li><li>⬆ジャンプ で ジャンプ</li><li>⬇しゃがむ を 押している間 しゃがむ（大砲の弾を よける）</li><li>ジャンプ中に もう一度 おすと 二段ジャンプ（空中なら いつでも OK）</li><li>⛏掘る で 向いている方に 穴を掘る。1回 タップするだけで すぐに 穴が 完成</li></ul></section><section class="how-page" data-p="1" hidden><h3>👾 敵の たおしかた</h3><ul><li>上から ふむ</li><li>穴に 落として、もう一度 ⛏掘る で 埋める</li><li>まとめて 埋めると 得点アップ！</li><li>1つの 穴に 入るのは 4匹まで。いっぱいに なったら 埋めよう</li><li>自分が 穴の中に いるときに 敵が 落ちてくると ミス</li></ul></section><section class="how-page" data-p="2" hidden><h3>💎 お宝と ハート</h3><ul><li>キラキラ光る 地面を 掘ると お宝</li><li>コインは お店で 使える。100枚ごとに ボーナス点</li><li>ハートで ライフ+1（5つまで。喫茶店の のみものは 7つまで）</li><li>大砲は 予告の 高さを 見て よけよう</li></ul></section><section class="how-page" data-p="3" hidden><h3>👑 モグラ大王の たおしかた</h3><ul><li>大王の 通り道で ⛏掘る を 1回 → 穴が できる</li><li>大王が 落ちて 目を回したら ⬆ジャンプで 頭を ふむ！</li><li>1回 ふめば 勝ち！</li><li>岩と 体当たりに 気をつけて</li></ul><button type="button" class="how-boss" id="howBoss">🎨 絵で 見る</button><button type="button" class="how-boss how-prac" id="howPrac">🎮 よわよわ大王で れんしゅう</button></section><section class="how-page" data-p="4" hidden><h3>🎁 ボーナスと ひみつ</h3><ul><li>1面：大きな 崖を いったん こえてから、もどって 崖に 飛びこむと ボーナス画面（コインの雨）</li><li>2面：スタートから 左へ 進むと 空から ロープが おりてくる。ジャンプして つかまると 雲の上の ボーナスステージ</li><li>地下の 隠し部屋も あるよ。いろんな ところを 掘ってみよう！</li></ul></section><section class="how-page" data-p="5" hidden><h3>🔁 クリアしたあと</h3><ul><li>1周目：Tomoyaが ソラ姫を 助けに行く</li><li>2周目：ソラ姫が Tomoyaを 助けに行く（大王は よわめ）</li><li>3周目から ふたりが 交代で ぼうけん</li><li>スコアと ハートは 次の周へ そのまま 持ちこせる</li></ul></section><div class="how-nav"><button type="button" id="howPrev" aria-label="まえのページ">◀ まえ</button><span id="howNo">1 / 6</span><button type="button" id="howNext" aria-label="つぎのページ">つぎ ▶</button></div></div></div>
 <div id="videoBox" hidden><div class="vb-inner"><button id="videoClose" type="button" aria-label="とじる">✕</button><div class="vb-frame"></div></div></div>
 <div class="topbtns"><div id="bgmSwitch" role="group" aria-label="BGMの種類"><span>♫ BGMをえらぶ</span><button type="button" data-bgm="chip" aria-pressed="true" title="ピコピコ音のレトロなBGM">ファミコン風</button><button type="button" data-bgm="mp3" aria-pressed="false" title="楽器の音で作った豪華なBGM">本格サウンド</button></div><button id="how" aria-label="あそびかた">📖</button><button id="pracExit" aria-label="れんしゅうを やめる">✕</button><button id="rank" aria-label="ランキング" hidden>🏆</button><button id="music" aria-label="サウンド">🎵</button><button id="fs" aria-label="全画面">⛶</button></div>
 </div>
@@ -314,11 +314,11 @@ body.practice .topbtns #pracExit{display:flex;align-items:center;gap:6px;width:a
   </section>
   <section id="slotsPanel" hidden>
    <div id="slotInfo">
-    <h3>tomoyaスロット</h3>
+    <h3>Tomoyaスロット</h3>
     <table id="slotPrizes">
-      <tr data-rank="1"><td>1等</td><td>tomoya 3つ</td><td>50枚</td></tr>
+      <tr data-rank="1"><td>1等</td><td>Tomoya 3つ</td><td>50枚</td></tr>
       <tr data-rank="2"><td>2等</td><td>ほかの絵柄 3つ</td><td>25枚</td></tr>
-      <tr data-rank="3"><td>3等</td><td>tomoya 2つ</td><td>10枚</td></tr>
+      <tr data-rank="3"><td>3等</td><td>Tomoya 2つ</td><td>10枚</td></tr>
       <tr data-rank="4"><td>4等</td><td>ほかの絵柄 2つ</td><td>5枚</td></tr>
     </table>
     <p>まわせるのは1回だけ！</p>
@@ -340,13 +340,13 @@ const c=document.querySelector('canvas'),x=c.getContext('2d'),W=960,H=540,ground
 let world=4300,stage=1,AX=0,arenaOn=false,boss=null,rocks=[],waves=[],parts=[],shake=0,bannerText='',bannerSub='',bannerT=0,clearT=0,endT=0,stageStartScore=0;
 let keys={},player,coins=[],enemies=[],platforms=[],camera=0,score=0,state='play',goalTick=0,audioCtx,deathTick=0,lives=3,holes=[],digCooldown=0,digHold=false,padJump=false,bgmStep=0,curSong=null,digBuf=0,digBufT=0,failMark=null,items=[],popups=[],spots=[];
 const STARS=Array.from({length:90},(_,i)=>({x:(i*397)%W,y:(i*173)%380,s:1+(i%3),p:i}));
-const CREDITS=['モグラ大王 ドリモグを たおした！','','谷に 光が もどり','空の国に 平和が おとずれた','','','STAGE 1　そよかぜの丘','STAGE 2　大王の谷','','','HERO　tomoya','','','THANK YOU FOR PLAYING!'];
-const CREDITS_PAIR=['モグラ大王 ドリモグを たおした！','','とらわれていた ソラ姫を 助けだし','ふたりは 空の国で 結ばれた','','','STAGE 1　そよかぜの丘','STAGE 2　大王の谷','','','HERO　tomoya','PRINCESS　ソラ姫','','','おしあわせに！','','THANK YOU FOR PLAYING!'];
+const CREDITS=['モグラ大王 ドリモグを たおした！','','谷に 光が もどり','空の国に 平和が おとずれた','','','STAGE 1　そよかぜの丘','STAGE 2　大王の谷','','','HERO　Tomoya','','','THANK YOU FOR PLAYING!'];
+const CREDITS_PAIR=['モグラ大王 ドリモグを たおした！','','とらわれていた ソラ姫を 助けだし','ふたりは 空の国で 結ばれた','','','STAGE 1　そよかぜの丘','STAGE 2　大王の谷','','','HERO　Tomoya','PRINCESS　ソラ姫','','','おしあわせに！','','THANK YOU FOR PLAYING!'];
 let endingPair=false;   // true：お姫様と2人のエンディング（50%の確率）
 // レアエンディング（10%）：ドリモグが心を入れかえて友だちに
-const CREDITS_RARE=['モグラ大王 ドリモグを たおした！','','……と 思ったら','ドリモグは 心を入れかえ','みんなの 友だちになった！','','ソラ姫も いっしょに','空の国で 大パーティー！','','','★ RARE ENDING ★','','HERO　tomoya','PRINCESS　ソラ姫','FRIEND　ドリモグ','','','これを見られたあなたは','とってもラッキー！','','THANK YOU FOR PLAYING!'];
+const CREDITS_RARE=['モグラ大王 ドリモグを たおした！','','……と 思ったら','ドリモグは 心を入れかえ','みんなの 友だちになった！','','ソラ姫も いっしょに','空の国で 大パーティー！','','','★ RARE ENDING ★','','HERO　Tomoya','PRINCESS　ソラ姫','FRIEND　ドリモグ','','','これを見られたあなたは','とってもラッキー！','','THANK YOU FOR PLAYING!'];
 let endingRare=false;
-const CREDITS_PRINCESS=['ソラ姫は tomoyaを たすけだした！','','モグラ大王 ドリモグも 心を入れかえ','ふたりに ごめんなさい。','みんなの 友だちになった！','','今度は みんなで いっしょに','空の国で 大パーティー！','','','★ RARE ENDING ★','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　tomoya','FRIEND　ドリモグ','','','2周目まで あそんでくれて','ほんとうに ありがとう！','','THANK YOU FOR PLAYING!'];
+const CREDITS_PRINCESS=['ソラ姫は Tomoyaを たすけだした！','','モグラ大王 ドリモグも 心を入れかえ','ふたりに ごめんなさい。','みんなの 友だちになった！','','今度は みんなで いっしょに','空の国で 大パーティー！','','','★ RARE ENDING ★','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　Tomoya','FRIEND　ドリモグ','','','2周目まで あそんでくれて','ほんとうに ありがとう！','','THANK YOU FOR PLAYING!'];
 function credits(){return princessRound&&endingRare?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS}
 
 // ===== ステージ =====
@@ -590,7 +590,7 @@ const HI_KEY='tomoya-hiscore';let hiScore=0,newRecord=false;try{hiScore=Number(l
 // ===== みんなのランキング（Firebase Realtime Database） =====
 // RANK_URL に Firebase の「データ」タブのURLを入れると、🏆ボタンとランキング登録が使えるようになる
 const RANK_URL='https://yoshita-kun-default-rtdb.asia-southeast1.firebasedatabase.app';   // よしたくんと 同じ データベース（記録する 場所は tomoya-ranking で 別）
-const RANK_PATH='tomoya-ranking';   // tomoyaの ランキングと まざらないよう 別の 場所に 記録する
+const RANK_PATH='tomoya-ranking';   // Tomoyaの ランキングと まざらないよう 別の 場所に 記録する
 let ranking=null,rankAsked=-1,nameOpen=false,rankMine=null;
 // 1回の プレイ（ゲームオーバーまで）で 登録するのは 1人ぶんだけ：2回目からは 同じ名前で 前の記録を こうしんする
 let rankRun=null;
@@ -603,7 +603,7 @@ function rankOn(){return !!RANK_URL}
 const RANK_RESET_AT=Date.parse('2026-11-28T09:30:00Z');
 // リセット前の記録と、10点単位でない（ふつうに遊んで出ない）点数は のせない
 function rankValid(v){return (v.at||0)>=RANK_RESET_AT&&v.score>0&&v.score%10===0}
-const RANK_SEED=[];   // tomoya版は よしたくん版の 顔ぶれを 入れず、実際に 遊んだ 人の 記録だけ
+const RANK_SEED=[];   // Tomoya版は よしたくん版の 顔ぶれを 入れず、実際に 遊んだ 人の 記録だけ
 async function loadRanking(){if(!rankOn())return;
   try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
     const r=await fetch(RANK_URL+'/'+RANK_PATH+'.json?orderBy=%22score%22&limitToLast=300',{cache:'no-store',signal:ctl.signal});clearTimeout(tm);if(!r.ok)return;
@@ -615,7 +615,7 @@ async function loadRanking(){if(!rankOn())return;
 function rankPlace(sc){if(!ranking||sc<=0)return 0;const n=ranking.filter(v=>v.score>=sc&&!rankIsMine(v)).length+1;return n<=10?n:0}   // 自分の 前の記録は 数えない
 // 名前を考えなくてもいいように、ランダムな名前の候補（8文字まで）
 const NAME_A=['はやい','つよい','ひみつの','そらとぶ','げんきな','きらきら','ねむい','ふしぎな','ちいさな','まぼろし','さすらい','のんびり','ゴールド','スーパー'],
-  NAME_B=['モグラ','カエル','ゆうしゃ','ききゅう','ほりや','くも','コイン','ダイヤ','ぼうけん家','ジャンパー','tomoya','ひめ','たんけん隊','イノシシ'];
+  NAME_B=['モグラ','カエル','ゆうしゃ','ききゅう','ほりや','くも','コイン','ダイヤ','ぼうけん家','ジャンパー','Tomoya','ひめ','たんけん隊','イノシシ'];
 function randomName(prev){for(let k=0;k<30;k++){const n=NAME_A[Math.floor(Math.random()*NAME_A.length)]+NAME_B[Math.floor(Math.random()*NAME_B.length)];if(n.length<=8&&n!==prev)return n;}return 'ななしのゆうしゃ'}
 function cleanName(t){return String(t||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,8)}
 function showRanking(msg){const ol=document.getElementById('rankList');ol.textContent='';
@@ -1235,7 +1235,7 @@ function dig(){if(kidHold())return;if(shopMenu&&state==='play'&&!paused){closeMe
   if(digCooldown>0||!player.on){digBuf=1;digBufT=24;return}
   if(!doDig()){const p=player,dir=p.facing===-1?-1:1;failMark={x:p.x+p.w/2+dir*(arenaOn?78:52),t:30};tone(150,.08,'square',.05)}}
 // 当たり判定は見た目より少し小さめ（かすっただけでミスにならない）
-const HERO_GROW=1.15;   // tomoyaの見た目と、敵に当たる大きさを 少しだけ大きく（足場・穴の判定は そのまま）
+const HERO_GROW=1.15;   // Tomoyaの見た目と、敵に当たる大きさを 少しだけ大きく（足場・穴の判定は そのまま）
 function hitBox(p){const w=(p.w-12)*HERO_GROW,h=(p.h-6)*HERO_GROW*(p.crouching?.72:1);return {x:p.x+p.w/2-w/2,y:p.y+p.h-h-1,w,h}}
 let deathCause='';
 // 二段ジャンプの 演出（IKEMEN版と 同じ）：しゃがみの 絵で 丸まって くるっと 1回転、足もとに 空気の輪
@@ -1257,7 +1257,7 @@ function clampToHole(p,h){p.x=Math.max(h.x+1,Math.min(h.x+h.w-p.w-1,p.x))}
 
 // ===== ボス：モグラ大王 ドリモグ =====
 // short=true は再挑戦時の短い登場（毎回長い演出を見なくてよい）
-const BOSS_HP=1;   // ボスは1回ふむと たおせる（tomoya版）
+const BOSS_HP=1;   // ボスは1回ふむと たおせる（Tomoya版）
 function newBoss(hp=BOSS_HP,short=false){return {maxHp:hp,x:AX+700,y:short?ground-88:ground+30,w:96,h:88,vx:0,vy:0,hp:hp,st:'intro',t:0,dir:-1,inv:0,flash:0,hole:null,landed:short,short}}
 function bossIntroLong(){return arenaOn&&boss&&boss.st==='intro'&&!boss.short}
 // ボスの強さ：1周目・2周目（4周目以降も）は「ふつう・かしこい・さいきょう」の3段階からランダム。3周目（ソラ姫）はいつも よわい
@@ -1275,7 +1275,7 @@ function bgo(st){boss.st=st;boss.t=0}
 function throwRock(p){if(boss.noProjectiles)return;const b=boss,sx=b.x+b.w/2,sy=b.y+10,T=48+Math.random()*16,K=bossK(),tx=p.x+p.w/2+(p.vx||0)*T*K.lead*.8+(Math.random()-.5)*K.spread,ty=ground-14,g=.35;rocks.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-.5*g*T*T)/T,r:13});sound('throw')}
 function bossEscape(){const b=boss;holes=holes.filter(h=>h!==b.hole);b.hole=null;b.y=ground-b.h;b.vy=-15;b.vx=b.x+b.w/2<AX+480?4.5:-4.5;bgo('escape')}
 // 周回ごとのボスの強さ：2周目＝かしこい（穴をよけたり、先回りして岩を投げる）／3周目＝よわい（ゆっくり・体力3）
-// hop：前の穴をジャンプでよける確率／lead：岩でtomoyaの動きを先読みする強さ
+// hop：前の穴をジャンプでよける確率／lead：岩でTomoyaの動きを先読みする強さ
 // 激怒：ソラ姫の周（よわい）とデモ以外で、残り2回になると まっかになって湯気を出し、少し速くなる
 function bossRage(b=boss){return !!b&&b.maxHp>1&&b.lv!=='weak'&&b.lv!=='demo'&&b.lv!=='practice'&&b.hp>0&&b.hp<=2&&b.st!=='dead'}
 function bossK(){const k=bossKBase();if(bossRage()){k.spd*=1.1;k.wait*=.85;}
@@ -1809,7 +1809,7 @@ function startGuideKid(){guideKid={x:null,f:-1,t:0,phase:'come',say:'',sayT:0,wa
 function kidHold(){return mode==='game'&&!!guideKid&&(guideKid.phase==='come'||guideKid.phase==='talk')&&stage===2&&!inBasement&&!arenaOn}   // 子どもが 話し終わるまでは 動けない
 function kidSay(k,txt,t=150){k.say=txt;k.sayT=t;tone(820,.04,'square',.03);tone(980,.05,'square',.03,.07);}
 function updateGuideKid(){const k=guideKid,p=player,pc=p.x+p.w/2;k.t++;if(k.sayT>0)k.sayT--;k.walk=false;
-  if(k.phase==='come'){if(k.x==null)k.x=camera+W+30;const tx=pc+80;if(k.x>tx){k.x-=6;k.walk=true;k.run=true;k.f=-1;}else{k.run=false;k.phase='talk';k.pt=0;kidSay(k,KID_LINES[0],140);}return;}   // 右から かけてきて tomoyaの 前で 止まる
+  if(k.phase==='come'){if(k.x==null)k.x=camera+W+30;const tx=pc+80;if(k.x>tx){k.x-=6;k.walk=true;k.run=true;k.f=-1;}else{k.run=false;k.phase='talk';k.pt=0;kidSay(k,KID_LINES[0],140);}return;}   // 右から かけてきて Tomoyaの 前で 止まる
   if(k.phase==='talk'){k.f=pc<k.x?-1:1;if(++k.pt===150){kidSay(k,KID_LINES[1],170);}if(k.pt>=200){k.phase='lead';}return;}
   if(k.phase==='lead'){
     if(pc-k.x>700){guideKid=null;return;}   // ついてこないで 右へ 行ってしまったら あきらめて 帰る
@@ -1864,28 +1864,28 @@ function newYearLines(kind,hero){
     dog:['ワン！','ワンワン！ （しめかざりを つけてもらって うれしそう）','クゥーン… （おもちを ほしそうに 見ている）']}[kind];}
 function villageLines(kind){if(kind==='child'&&kidInvited&&!villageLines.inner&&!insideHouse){villageLines.inner=true;const L=villageLines(kind);villageLines.inner=false;return ['あっ、ほんとに 来てくれたんだ！ うれしいな〜！',...L];}   // 2面で むかえに来た 子ども
   return villageLines0(kind);}
-function villageLines0(kind){const hero=princessRound?'ソラ姫さま':'tomoya';
+function villageLines0(kind){const hero=princessRound?'ソラ姫さま':'Tomoya';
   if(NEWYEAR){const nl=newYearLines(kind,hero);if(nl)return nl;}
   if(XMAS){const wl=winterLines(kind,hero);if(wl)return wl;}
-  if(kind==='master')return princessRound?['これは ソラ姫さま。ようこそ、喫茶 ゆきあかりへ。',...cafeHeartLines(),'tomoyaも よく ここで ココアを のんでいったんですよ。','この曲を 聞きながら、いつも 姫さまの はなしを していました…','姫さま、きっと tomoyaを つれもどしてくださいね。','ご注文は ウエイトレスに どうぞ。']
+  if(kind==='master')return princessRound?['これは ソラ姫さま。ようこそ、喫茶 ゆきあかりへ。',...cafeHeartLines(),'Tomoyaも よく ここで ココアを のんでいったんですよ。','この曲を 聞きながら、いつも 姫さまの はなしを していました…','姫さま、きっと Tomoyaを つれもどしてくださいね。','ご注文は ウエイトレスに どうぞ。']
     :['いらっしゃい。ここは 谷で いちばん しずかな 喫茶店さ。',...cafeHeartLines(),'雪景色の 空に うかぶ 気球を 思って 作られた 曲なんだって。','大王の 城は この先だ。ここで ひと休みして いきな。','そうそう、空の 上には 雲の せかいが あるって うわさだよ。','注文は うちの ウエイトレスに たのんでくれよ。'];
-  // 3周目（ソラ姫の周）：姫が 大王に つれさられた tomoyaを さがしにきた
-  const insideP={grandma:['おや、ソラ姫さま。こんな ところまで よく来なすった。','tomoyaを さがしておいでかい？ あの子は この前、お茶を のみに 来てくれたよ…','あったかい お茶でも のんで、元気を だしておいき。'],
-    girl:signState==='yes'?['わあい！ 姫さまの サイン！ 一生の たからものに するね！','おれいに とくべつな ハートを あげる！ tomoyaを ぜったい たすけてね！']:signState==='no'?['ふーんだ！ 姫さまの ケチ！','…もう しらないっ！ （ぷいっ）']:['わあ、ほんものの ソラ姫さまだ！ ねえねえ、サイン かいて！','tomoya、大王に つれていかれちゃったんでしょ…？','姫さま、tomoyaを たすけてあげてね！'],
-    baker:['ひ、姫さま！ いらっしゃいませ！','tomoyaは うちの メロンパンが 大すきでね…','やきたての パンで 力を つけて、tomoyaを たすけてやってください！'],
-    scholar:['ひ、姫さま！ 本官は この村の おまわりさんで あります！（ビシッ）','tomoyaが 大王に つれさられたと 本官も 聞いております！','2面の 宝物庫は、ダイヤを 3こ あつめると ひらくらしいであります。']};
+  // 3周目（ソラ姫の周）：姫が 大王に つれさられた Tomoyaを さがしにきた
+  const insideP={grandma:['おや、ソラ姫さま。こんな ところまで よく来なすった。','Tomoyaを さがしておいでかい？ あの子は この前、お茶を のみに 来てくれたよ…','あったかい お茶でも のんで、元気を だしておいき。'],
+    girl:signState==='yes'?['わあい！ 姫さまの サイン！ 一生の たからものに するね！','おれいに とくべつな ハートを あげる！ Tomoyaを ぜったい たすけてね！']:signState==='no'?['ふーんだ！ 姫さまの ケチ！','…もう しらないっ！ （ぷいっ）']:['わあ、ほんものの ソラ姫さまだ！ ねえねえ、サイン かいて！','Tomoya、大王に つれていかれちゃったんでしょ…？','姫さま、Tomoyaを たすけてあげてね！'],
+    baker:['ひ、姫さま！ いらっしゃいませ！','Tomoyaは うちの メロンパンが 大すきでね…','やきたての パンで 力を つけて、Tomoyaを たすけてやってください！'],
+    scholar:['ひ、姫さま！ 本官は この村の おまわりさんで あります！（ビシッ）','Tomoyaが 大王に つれさられたと 本官も 聞いております！','2面の 宝物庫は、ダイヤを 3こ あつめると ひらくらしいであります。']};
   if(princessRound&&insideP[kind])return insideP[kind];
   const inside={grandma:['おや、いらっしゃい。あったかい お茶でも のんでおいき。','むかしは この谷も 花で いっぱいだったんだよ…','大王を こらしめたら、また 花が さくかねえ。'],
     girl:signState==='yes'?['わあい！ サイン ありがとう！ 一生の たからものに するね！','おれいに とくべつな ハートを あげる！ 大王なんかに まけないでね！']:signState==='no'?['ふーんだ！ '+hero+'の ケチ！','…もう しらないっ！ （ぷいっ）']:['わあ、'+hero+'だ！ ねえねえ、サイン かいて！','ソラ姫さまって、とっても やさしいんだよ。','大王なんかに まけないでね！'],
     baker:['いらっしゃい！ やきたての パンの いいにおい だろ？','力が でる パンを たくさん 食べて、大王を やっつけてくれよ！'],
     scholar:['本官は この村の おまわりさんで あります！（ビシッ）','2面の 宝物庫は、ダイヤを 3こ あつめると ひらくらしいであります。','雲の上の せかいには、ふしぎな カギが あるとか ないとか…']};
   if(inside[kind])return inside[kind];
-  if(princessRound)return {man:['これは これは、ソラ姫さま！ どうして こんな 谷に…？','なんと、tomoyaが 大王に つれさられたと！？','tomoyaは この村の 恩人だ。姫さま、どうか たすけてやってくだされ！'],
-    woman:['まあ、ソラ姫さま！ tomoyaを さがしに いらしたのね。','tomoyaは いつも 姫さまの おはなしを していましたよ。','きっと 姫さまが 来てくれるのを まっているわ。'],
-    child:['お姫さまだ！ ほんものの お姫さまだ！','tomoyaにいちゃんを たすけに いくの？','にいちゃんを つれて かえってきてね！ やくそくだよ！'],
-    elder:['ほっほっほ。姫さまみずから tomoyaを さがしに 来なさるとは。','大王は 谷の おくの 城に tomoyaを とじこめておるらしい。','大王は 穴に落ちると しばらく うごけぬ。そのすきに 頭を ふむのじゃ。'],
-    farmer:['ひ、姫さま！ tomoyaのやつ、大王に つかまったんだってな…','あいつが 帰ってきたら、うちの野菜を 山ほど ごちそうしてやるんだ。','姫さま、tomoyaを たのんますよ！ これ、とれたての にんじん もってきな！'],
-    dog:['ワン！','クゥーン… （tomoyaの においを さがしている）','ワンワン！ （谷の おくの ほうを 見て ほえている）']}[kind];
+  if(princessRound)return {man:['これは これは、ソラ姫さま！ どうして こんな 谷に…？','なんと、Tomoyaが 大王に つれさられたと！？','Tomoyaは この村の 恩人だ。姫さま、どうか たすけてやってくだされ！'],
+    woman:['まあ、ソラ姫さま！ Tomoyaを さがしに いらしたのね。','Tomoyaは いつも 姫さまの おはなしを していましたよ。','きっと 姫さまが 来てくれるのを まっているわ。'],
+    child:['お姫さまだ！ ほんものの お姫さまだ！','Tomoyaにいちゃんを たすけに いくの？','にいちゃんを つれて かえってきてね！ やくそくだよ！'],
+    elder:['ほっほっほ。姫さまみずから Tomoyaを さがしに 来なさるとは。','大王は 谷の おくの 城に Tomoyaを とじこめておるらしい。','大王は 穴に落ちると しばらく うごけぬ。そのすきに 頭を ふむのじゃ。'],
+    farmer:['ひ、姫さま！ Tomoyaのやつ、大王に つかまったんだってな…','あいつが 帰ってきたら、うちの野菜を 山ほど ごちそうしてやるんだ。','姫さま、Tomoyaを たのんますよ！ これ、とれたての にんじん もってきな！'],
+    dog:['ワン！','クゥーン… （Tomoyaの においを さがしている）','ワンワン！ （谷の おくの ほうを 見て ほえている）']}[kind];
   return {man:['ここは 大王の谷の はずれにある、ひだまり村 だよ。','モグラ大王が ソラ姫さまを さらって いったんだ…','どうか 姫を とりもどしてくれ！ '+hero+'！'],
     woman:['あら、旅のかた？ ゆっくりして いってね。','ソラ姫さまは 村のみんなの あこがれなの。','きっと 姫さまを 助けてあげてね。'],
     child:['ぼく、大きくなったら '+hero+'みたいな ゆうしゃに なるんだ！','穴をほって 大王を おとすんでしょ？ がんばってね！'],
@@ -1905,7 +1905,7 @@ function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
   for(const v of villagers){v.t++;if(v.sayT>0)v.sayT--;
     if(v.guide){v.walk=false;v.run=false;const gap=pc-v.x;
       if(gap>260){v.f=1;if(v.sayT<=0&&v.t%150===0){v.say='こっちだよ〜！';v.sayT=90;tone(820,.04,'square',.03);}continue;}   // はなれたら ふりむいて まつ
-      if(v.x>v.home){const fast=gap<150;v.x=Math.max(v.home,v.x-(fast?5.2:2.6));v.walk=true;v.run=fast;v.f=-1;continue;}   // tomoyaが 追いついてきたら 走って 前を 行く
+      if(v.x>v.home){const fast=gap<150;v.x=Math.max(v.home,v.x-(fast?5.2:2.6));v.walk=true;v.run=fast;v.f=-1;continue;}   // Tomoyaが 追いついてきたら 走って 前を 行く
       v.guide=false;v.f=1;v.idle=200;v.say='ついた！ ここが ぼくの うちの まえだよ！';v.sayT=170;tone(880,.05,'square',.03);tone(1175,.08,'square',.03,.08);continue;}   // うちに ついた
     if(v.kind==='dog'){const dd=pc-v.x;v.run=false;
       if(Math.abs(dd)<260&&Math.abs(dd)>46){v.x+=Math.sign(dd)*3.2;v.run=true;v.f=Math.sign(dd);}   // かけよってくる
@@ -1925,7 +1925,7 @@ function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
   else talk=null;
   if(villageCalm()>.35&&!p.villageBanner){p.villageBanner=true;banner('ひだまり村','大王の谷の はずれにある 小さな村',150);}}   // 最後に安全な地面に立っていた位置（ミスした時の再開地点）
 // ===== エンディングでも主人公を動かせる =====
-// オープニングとエンディングでは、tomoyaとソラ姫を同じ倍率で描く。
+// オープニングとエンディングでは、Tomoyaとソラ姫を同じ倍率で描く。
 const STORY_CHAR_SCALE=2.4;
 const END_FRIEND_SCALE=1.2;
 function drawEndScaled(cx,footY,fn){x.save();x.translate(cx,footY);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);x.translate(-cx,-footY);fn();x.restore();}
@@ -2014,7 +2014,7 @@ const MAZE=[
 ];
 const MAZE_MOVES={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const MAZE_START=[1,1],MAZE_ENEMY_STARTS=[[11,1],[11,7]];
-const SLOT_SYMBOLS=['tomoya','さくらんぼ','ダイヤ','ベル','錦鯉'];
+const SLOT_SYMBOLS=['Tomoya','さくらんぼ','ダイヤ','ベル','錦鯉'];
 const SLOT_ICONS=['','🍒','💎','🔔'];
 const SLOT_STOPS=[0,0,0,1,2,3,4];
 let arcadeHole=null,arcadeGame=null,maze=null,slotTimer=null,mazeHold=null,arcadeLeaveTimer=null,slotSpun=false;
@@ -2209,7 +2209,7 @@ function drawMaze(){
       mazeCtx.fillText('！',fx*size+16,fy*size-2-bounce);mazeCtx.textAlign='left';
     }
   });
-  mazeCtx.save();mazeCtx.translate(heroX*size+16,heroY*size+31);if(princessRound)mazeCtx.scale(.68,.58);else mazeCtx.scale(.5,.5);   // tomoyaは 絵なので たてよこ 同じ 比率で
+  mazeCtx.save();mazeCtx.translate(heroX*size+16,heroY*size+31);if(princessRound)mazeCtx.scale(.68,.58);else mazeCtx.scale(.5,.5);   // Tomoyaは 絵なので たてよこ 同じ 比率で
   const walking=maze.heroNext&&maze.heroNext[0]!==maze.hero[0];
   drawHero(-17,-42,maze.facing,walking?'walk':'front',heroX*size,mazeCtx);mazeCtx.restore();
   if(maze.done){   // 結果を迷路の上に大きく出す
@@ -2549,7 +2549,7 @@ function pickOpeningChase(){
   return move;
 }
 let opening=null;
-// rescue：2周目（ソラ姫が 主人公）の オープニング。tomoyaが さらわれ、ソラ姫が 追いかける。終わったら そのまま ゲーム開始
+// rescue：2周目（ソラ姫が 主人公）の オープニング。Tomoyaが さらわれ、ソラ姫が 追いかける。終わったら そのまま ゲーム開始
 function startOpening(rescue=false){mode='opening';if(!rescue)playOpeningBgm();const chase=rescue?(realRandom()<.5?'run':'jump'):pickOpeningChase();opening={t:0,chase,rescue,end:OP_LEN+(chase==='trip'?OP_TRIP_HOLD-14:0)};stage=1;camera=0;parts=[];shake=0;state='play';
   const b=document.getElementById('startBtn');if(b)b.style.display='none';}   // オープニング中はSTARTをかくす（絵がかくれないように）
 function endOpening(){try{if(openingBgmOn&&openingAudio.currentTime<11)stopOpeningBgm()}catch(_){}const rescue=opening&&opening.rescue;opening=null;parts=[];shake=0;if(rescue){unlockAudio();beginGame();}else toTitle();}
@@ -2584,9 +2584,9 @@ function drawOpening(){const o=opening,t=o.t;
   // ソラ姫（花をつんでいる → こわがる → さらわれる）
   {const scared=t>=300&&!carried,jumpY=scared?Math.abs(Math.sin(t*.4))*6:Math.abs(Math.sin(t*.06))*2;
     x.save();x.translate(princessX+17,princessY+46-jumpY);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);x.translate(-(princessX+17),-(princessY+46));
-    if(o.rescue)drawPlayerAt(princessX,princessY+4,carried?1:t>=240?1:-1,carried?'jump':'front');   // 2周目：さらわれるのは tomoya
+    if(o.rescue)drawPlayerAt(princessX,princessY+4,carried?1:t>=240?1:-1,carried?'jump':'front');   // 2周目：さらわれるのは Tomoya
     else drawPartner(princessX,princessY,carried?1:t>=240?1:-1);x.restore();}
-  // tomoya（手をふる → おどろく → 追いかける）
+  // Tomoya（手をふる → おどろく → 追いかける）
   {let yx=200,pose='front',st=0,lift=0,tilt=0,ouch=false;
     if(t>=300&&t<330){pose='jump';lift=Math.abs(Math.sin(t*.3))*10*STORY_CHAR_SCALE;}
     if(t>=470){yx=200+Math.min(360,(t-470)*4);pose=t<560?'walk':'front';st=(t-470)*4;}
@@ -2614,19 +2614,19 @@ function drawOpening(){const o=opening,t=o.t;
     x.save();x.translate(yx+17,ground-lift);x.rotate(tilt);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);
     if(o.rescue)drawPartner(-17,-46,1,x,pose,st);else drawPlayerAt(-17,-42,1,pose,st);x.restore();   // 2周目：追いかけるのは ソラ姫
     if(ouch)opBubble('イテッ',yx+70,ground-130);
-    if(t>=560&&t<OP_CHASE_START)opBubble(o.rescue?'まってて tomoya！':'まってろ ソラ姫！',yx+17,ground-160,o.rescue?'#ffe0ef':'#fff');}
+    if(t>=560&&t<OP_CHASE_START)opBubble(o.rescue?'まってて Tomoya！':'まってろ ソラ姫！',yx+17,ground-160,o.rescue?'#ffe0ef':'#fff');}
   drawParts();
   // セリフとナレーション
   if(t>=300&&t<380)opBubble(o.rescue?'うわー！':'きゃー！',princessX+17,princessY-100,o.rescue?'#fff':'#ffe0ef');
   if(t>=300&&t<350)opBubble('あっ！',217,ground-160,o.rescue?'#ffe0ef':'#fff');
   if(t>=400&&t<520)opBubble('たすけてー！',Math.min(W-90,princessX+17),Math.max(70,princessY-95),o.rescue?'#fff':'#ffe0ef');
-  if(t>=320&&t<430)opBubble(o.rescue?'ガハハ！ tomoyaは いただいた！':'ガハハ！ 姫は いただいた！',Math.min(W-150,bx+90),Math.max(60,by+88-140*OP_BOSS_SCALE),'#ffe1c8');
+  if(t>=320&&t<430)opBubble(o.rescue?'ガハハ！ Tomoyaは いただいた！':'ガハハ！ 姫は いただいた！',Math.min(W-150,bx+90),Math.max(60,by+88-140*OP_BOSS_SCALE),'#ffe1c8');
   x.textAlign='center';
   const fadeIn=(a,b)=>Math.max(0,Math.min(1,(t-a)/25,(b-t)/25));
   if(t<150){x.globalAlpha=fadeIn(10,150);fancyText('空の国は、へいわでした…',W/2,140,40,'white');x.globalAlpha=1;}
   if(t>=150&&t<240){x.globalAlpha=.5+.5*Math.abs(Math.sin(t*.25));fancyText('ゴゴゴゴ…',W/2+(realRandom()-.5)*6,150,56,'gold');x.globalAlpha=1;}
   if(t>=250&&t<330){x.globalAlpha=fadeIn(250,330);fancyText('モグラ大王 ドリモグ あらわる！',W/2,130,40,'red');x.globalAlpha=1;}
-  if(t>=560){x.globalAlpha=fadeIn(560,o.end+30);fancyText(o.rescue?'tomoyaを たすけだせ！':'ソラ姫を たすけだせ！',W/2,205,30,'white');x.globalAlpha=1;}
+  if(t>=560){x.globalAlpha=fadeIn(560,o.end+30);fancyText(o.rescue?'Tomoyaを たすけだせ！':'ソラ姫を たすけだせ！',W/2,205,30,'white');x.globalAlpha=1;}
   x.textAlign='left';
   x.restore();
   if(t>o.end-40){x.fillStyle=`rgba(0,0,0,${(t-(o.end-40))/40})`;x.fillRect(0,0,W,H);}   // フェードアウト
@@ -2636,7 +2636,7 @@ function toTitle(){loadRanking();
   if(mode==='game'){carry=state==='ending'?{score,lives,coinProgress,diamonds,cafeHearts}:null;}
   if(mode==='game'&&state==='ending'&&!practice&&clearCount%2===1){stopEndSong();startOpening(true);return;}   // 1周目クリアの あとは デモに しないで、ソラ姫が 主人公の オープニング → そのまま 2周目
   stopEndSong();const b=document.getElementById('startBtn');if(b)b.style.display='block';startDemo();}
-// clearCount：クリアした回数。2周ごとにくり返す（tomoya → ソラ姫 → tomoya …）
+// clearCount：クリアした回数。2周ごとにくり返す（Tomoya → ソラ姫 → Tomoya …）
 let clearedAdventure=false,secondRound=false,clearCount=0,princessRound=false;
 // クリスマス版：スタートを押すと「メリークリスマス！」と叫ぶ（用意した声の2種類から、毎回どちらかを流す＋鈴の音）
 // 送ってもらった2つの音源（「メリークリスマス」の声 → 鈴の音）をつなげて1つにした音声
@@ -2671,7 +2671,7 @@ function startGame(){stopEndSong();stopOpeningBgm();stopDemoBgm();
     shoutMerryXmas(()=>{xmasIntro=null;beginGame();});return;}
   beginGame();
 }
-function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%2===1;   // tomoyaとソラ姫を交互にプレイ
+function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%2===1;   // Tomoyaとソラ姫を交互にプレイ
   Math.random=realRandom;
   const b=document.getElementById('startBtn');if(b)b.style.display='none';
   keys={};digHold=false;padJump=false;digBuf=0;
@@ -2839,7 +2839,7 @@ function drawCover(){const t=Date.now();coverT++;
   x.fillStyle='#3d2c5c';x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=40)x.lineTo(px,390-Math.abs(Math.sin(px*.008))*90-Math.sin(px*.021)*25);x.lineTo(W,H);x.closePath();x.fill();
   x.fillStyle='#2a1f40';x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=40)x.lineTo(px,450-Math.abs(Math.sin(px*.012+1))*60);x.lineTo(W,H);x.closePath();x.fill();
   x.fillStyle='#3e7a3a';x.fillRect(0,ground+15,W,H-ground-15);x.fillStyle='#57a04a';x.fillRect(0,ground+15,W,8);
-  // 今の tomoya（ゲームと 同じ 絵を 大きく）。ぴょんぴょん はねる
+  // 今の Tomoya（ゲームと 同じ 絵を 大きく）。ぴょんぴょん はねる
   {const hop=Math.abs(Math.sin(t*.004))*26,sc=3.4,hx=W/2+250,hy=ground+14-hop;
     x.fillStyle='#0004';x.beginPath();x.ellipse(hx,ground+16,46-hop*.5,9,0,0,7);x.fill();
     x.save();x.translate(hx,hy);x.scale(sc,sc);x.translate(-17,-42);try{drawPlayerAt(0,0,-1,hop>4?'jump':'idle',0)}catch(_){}x.restore();}
@@ -2869,7 +2869,7 @@ function drawTitle(){
   x.textAlign='left';
 }
 
-// ボス撃破後、tomoyaが画面上へ飛び去ってからエンディングへ。
+// ボス撃破後、Tomoyaが画面上へ飛び去ってからエンディングへ。
 function chooseEndingSong(){
   if(princessRound)return 'rare';   // 3周目（ソラ姫の冒険）はレアエンディングだけ
   const roll=Math.random();
@@ -2877,7 +2877,7 @@ function chooseEndingSong(){
 }
 const VICTORY_FLIGHT_FRAMES=54;
 // ===== エンディングのアニメーション（約9秒・タップで飛ばせる）=====
-// 夕焼けの谷：主人公がよろこぶ → 光につつまれて姫（3周目はtomoya）が空から降りてくる → ハート → ふたりで空の国へのぼっていく → 白くなってエンディング画面へ
+// 夕焼けの谷：主人公がよろこぶ → 光につつまれて姫（3周目はTomoya）が空から降りてくる → ハート → ふたりで空の国へのぼっていく → 白くなってエンディング画面へ
 const END_CUT_LEN=540;let endCutT=0;
 function finishEndingCut(){state='ending';endT=0;parts=[];endP=null;endRockets=[];}
 function updateEndingCut(){endCutT++;updateParts();if(shake>0)shake--;
@@ -2906,8 +2906,8 @@ function drawEndingCut(){const t=endCutT;
   drawParts();
   x.textAlign='center';
   const fade=(a,b)=>Math.max(0,Math.min(1,(t-a)/20,(b-t)/20));
-  const heroName=princessRound?'ソラ姫':'tomoya',partnerName=princessRound?'tomoya':'ソラ姫';
-  if(t<150){x.globalAlpha=fade(0,150);opBubble(princessRound?'tomoya、助けにきたよ！':'やったー！',heroX+17,ground-150-hop);x.globalAlpha=1;}
+  const heroName=princessRound?'ソラ姫':'Tomoya',partnerName=princessRound?'Tomoya':'ソラ姫';
+  if(t<150){x.globalAlpha=fade(0,150);opBubble(princessRound?'Tomoya、助けにきたよ！':'やったー！',heroX+17,ground-150-hop);x.globalAlpha=1;}
   if(t>=150&&t<260){x.globalAlpha=fade(150,260);opBubble(princessRound?'ソラ姫！ ありがとう！':heroName+'！',partnerX+17,partnerY-100,'#ffe0ef');x.globalAlpha=1;}
   if(t>=200&&t<320){x.globalAlpha=fade(200,320);fancyText(partnerName+'を たすけだした！',W/2,ground-260,40,'gold');x.globalAlpha=1;}
   if(t>=330&&t<520){x.globalAlpha=fade(330,520);fancyText(princessRound?'さあ、みんなの ところへ 帰ろう！':'ふたりで 空の国へ…',W/2,H-40,34,'white');x.globalAlpha=1;}
@@ -3180,7 +3180,7 @@ for(const e of enemies){if(!e.alive)continue;
     else if(!perched&&Math.abs(e.x-e.home)>e.range&&Math.sign(e.x-e.home)===e.dir)e.dir*=-1;}
   else e.chasing=false;
   if(!inBasement&&stage===2&&e.grounded&&Math.abs(e.x+e.w/2-CAFE_X)<CAFE_SAFE){e.dir=e.x+e.w/2<CAFE_X?-1:1;e.chasing=false;e.home=CAFE_X+e.dir*(CAFE_SAFE+120);e.windup=0;e.charge=0;e.chargeDir=e.dir;}   // 喫茶店のまわりには 敵が 来ない
-  if(guideKid&&!inBasement&&stage===2&&e.grounded){const ec=e.x+e.w/2,pc0=p.x+p.w/2,KS=520;if(Math.abs(ec-pc0)<KS){e.dir=ec<pc0?-1:1;e.chasing=false;e.home=pc0+e.dir*(KS+80);e.windup=0;e.charge=0;e.chargeDir=e.dir;}}   // 子どもが 来ている間は、敵は tomoyaに 近づかない
+  if(guideKid&&!inBasement&&stage===2&&e.grounded){const ec=e.x+e.w/2,pc0=p.x+p.w/2,KS=520;if(Math.abs(ec-pc0)<KS){e.dir=ec<pc0?-1:1;e.chasing=false;e.home=pc0+e.dir*(KS+80);e.windup=0;e.charge=0;e.chargeDir=e.dir;}}   // 子どもが 来ている間は、敵は Tomoyaに 近づかない
   if(e.type==='hop'&&e.grounded&&!(perched&&e.perchT>0)&&--e.hopT<=0){e.vy=-10.5;e.grounded=false;e.hopT=55+Math.floor(Math.random()*50);}
   if(e.safe>0)e.safe--;
   const speed=e.type==='boar'?boarSpeed(e,p):e.speed*(e.chasing?1.45:1);
@@ -3422,10 +3422,10 @@ function drawDigging(p){
   if(k>=.45&&k<.8){x.fillStyle='#6a4428';x.beginPath();x.ellipse(0,30,5.5,3.5,0,0,7);x.fill();}   // すくった土
   x.restore();
   // 手（柄をにぎる）
-  ell(hx,hy-1,3.2,3,princessRound?'#ffe4cc':'#3a3236');   // 手（tomoyaは 黒い グローブ）
+  ell(hx,hy-1,3.2,3,princessRound?'#ffe4cc':'#3a3236');   // 手（Tomoyaは 黒い グローブ）
 }
 function drawHeart(cx,cy,r,col){x.fillStyle=col;x.beginPath();x.arc(cx-r/2,cy,r/2,0,7);x.arc(cx+r/2,cy,r/2,0,7);x.fill();x.beginPath();x.moveTo(cx-r,cy+r*.15);x.lineTo(cx,cy+r*1.1);x.lineTo(cx+r,cy+r*.15);x.closePath();x.fill()}
-// 主人公を描く：3周目からはソラ姫（足もとの位置をそろえる。当たり判定はtomoyaと同じ）
+// 主人公を描く：3周目からはソラ姫（足もとの位置をそろえる。当たり判定はTomoyaと同じ）
 function drawHero(px,py,facing,pose,stride=0,context=x){
   if(!princessRound)return drawPlayerAt(px,py,facing,pose,stride,context);
   if(pose==='doubleJump')pose='jump';   // ソラ姫には 二段ジャンプの 絵が ないので ふつうの ジャンプ
@@ -3433,7 +3433,7 @@ function drawHero(px,py,facing,pose,stride=0,context=x){
   const bob=pose==='walk'?Math.abs(Math.sin(stride*.19))*2.5:pose==='jump'?-2:0;
   drawPartner(px,py-4-(pose==='walk'?0:bob),facing,context,pose,stride);
 }
-// tomoya の うしろ姿（はしご・カウンター）と 温泉（頭だけ 出して つかる。IKEMEN版の 入浴と 同じ 描き方）
+// Tomoya の うしろ姿（はしご・カウンター）と 温泉（頭だけ 出して つかる。IKEMEN版の 入浴と 同じ 描き方）
 const HERO_BACK_HAIR_RATIO=.40;   // うしろ姿の 絵の うち 頭（かみ）の 部分
 function drawTomoyaBack(px,py,t,bare){const im=HERO_POSE.back;if(!heroImgOk(im))return false;
   const H=HERO_DRAW_H,w=H*im.naturalWidth/im.naturalHeight,cx=px+17,foot=py+42;
@@ -3446,7 +3446,7 @@ function drawTomoyaBack(px,py,t,bare){const im=HERO_POSE.back;if(!heroImgOk(im))
   x.lineTo(cx+sh,waterY+5);x.quadraticCurveTo(cx+sh,neckY+10,cx+sh*.72,neckY+7);x.quadraticCurveTo(cx+sh*.28,neckY+4,cx+sh*.24,neckY-3);x.closePath();x.fill();
   x.drawImage(im,0,0,im.naturalWidth,cut,cx-w/2,neckY-hh+4,w,hh);return true;}
 function drawHeroBack(px,py,t,bare){if(princessRound&&!bare&&drawPrincessImg(px,py,1,x,'back',0,t))return;   // 3周目は ソラ姫の うしろ姿
-  if(!princessRound&&drawTomoyaBack(px,py,t,bare))return;   // tomoya
+  if(!princessRound&&drawTomoyaBack(px,py,t,bare))return;   // Tomoya
   if(!princessRound){
     const im=heroImgOk(HERO_IMG)?HERO_IMG:heroImgOk(HERO_R)?HERO_R:heroImgOk(HERO_L)?HERO_L:null;
     if(!im)return;
@@ -3482,7 +3482,7 @@ function drawHeroBack(px,py,t,bare){if(princessRound&&!bare&&drawPrincessImg(px,
     X.fillStyle='#ffd24a';X.beginPath();X.moveTo(-6,-49);X.lineTo(-5,-53);X.lineTo(-2.5,-50.5);X.lineTo(0,-55);X.lineTo(2.5,-50.5);X.lineTo(5,-53);X.lineTo(6,-49);X.closePath();X.fill();
     X.restore();return;}
   X.restore();}
-// ===== 主人公 tomoya（もらった イラスト：正面・左向き・右向き）=====
+// ===== 主人公 Tomoya（もらった イラスト：正面・左向き・右向き）=====
 const HERO_IMG=new Image();HERO_IMG.src='img/hero/front.png';
 const HERO_L=new Image();HERO_L.src='img/hero/left.png';
 const HERO_R=new Image();HERO_R.src='img/hero/right.png';
@@ -3673,18 +3673,18 @@ function drawPopups(){x.textAlign='center';for(const q of popups){x.globalAlpha=
 // 1面ゴールの熱気球（ロープで地面につながれている）
 // 気球は主人公に合わせて大きく描く（かごの底を中心に拡大）
 const BALLOON_SCALE=1.3;
-// tomoyaの絵が入った白い気球（本物の気球の写真から）。1面ゴールの気球の3種類のうちの1つ
+// Tomoyaの絵が入った白い気球（本物の気球の写真から）。1面ゴールの気球の3種類のうちの1つ
 const BALLOON3_IMG=new Image();BALLOON3_IMG.src='img/balloon-yoshita.png';
-// 1面のゴール（右はし）の気球は、ふつう・錦鯉・tomoyaの3種類から 1面が始まるたびにランダムで決まる
+// 1面のゴール（右はし）の気球は、ふつう・錦鯉・Tomoyaの3種類から 1面が始まるたびにランダムで決まる
 let balloonKind='normal';
-function pickBalloonKind(){balloonKind='normal'}   // tomoya版は ふつうの 気球だけ
+function pickBalloonKind(){balloonKind='normal'}   // Tomoya版は ふつうの 気球だけ
 function yoshitaBalloon(){return stage===1&&!westSide&&balloonKind==='yoshita'}
-function koiBalloon(){return false}   // tomoya版は ふつうの 気球だけ（錦鯉の気球も 出さない）   // 1面の西（左）の気球はいつも錦鯉の「おぢや」気球
-function specialBalloon(){return mode==='game'&&(koiBalloon()||yoshitaBalloon())}   // 錦鯉・tomoyaの気球に乗ったら「雪原の気球」を流す
+function koiBalloon(){return false}   // Tomoya版は ふつうの 気球だけ（錦鯉の気球も 出さない）   // 1面の西（左）の気球はいつも錦鯉の「おぢや」気球
+function specialBalloon(){return mode==='game'&&(koiBalloon()||yoshitaBalloon())}   // 錦鯉・Tomoyaの気球に乗ったら「雪原の気球」を流す
 function drawBalloon(part){const bx=goalBX(),lift=state==='goal'||state==='clear'?balloonLift:0,bottom=ground-lift;
   x.save();x.translate(bx,bottom);x.rotate(Math.sin(Date.now()*.0015)*.012);x.scale(BALLOON_SCALE,BALLOON_SCALE);x.translate(-bx,-bottom);drawBalloonRaw(part);x.restore();}
-// 気球の 大きさ・形は IKEMEN版と 同じ（乗っている tomoya は かごの中に 立ち、上半身が 見える）
-const BALLOON_RIDER_FOOT_OFFSET=38;   // かごの ふちから 上半身が 出る 高さ（IKEMENは 9。tomoyaは 背が低いので 高めに 立たせる）
+// 気球の 大きさ・形は IKEMEN版と 同じ（乗っている Tomoya は かごの中に 立ち、上半身が 見える）
+const BALLOON_RIDER_FOOT_OFFSET=38;   // かごの ふちから 上半身が 出る 高さ（IKEMENは 9。Tomoyaは 背が低いので 高めに 立たせる）
 const BALLOON_BASKET_HEIGHT=56;
 const BALLOON_BURNER_HEIGHT=BALLOON_BASKET_HEIGHT+52;
 const BALLOON_ENVELOPE_HEIGHT=BALLOON_BURNER_HEIGHT+117;
@@ -3760,7 +3760,7 @@ function drawBalloonRaw(part){const bx=goalBX(),lift=state==='goal'||state==='cl
 
 // キャラクターの見た目の大きさ（当たり判定は変えず、足もとを中心に絵だけ大きくする）
 const CHAR_SCALE=1.4;
-const VILLAGE_HERO_SCALE=2.1;   // ひだまり村では、村人に合わせて tomoyaも大きく
+const VILLAGE_HERO_SCALE=2.1;   // ひだまり村では、村人に合わせて Tomoyaも大きく
 function drawScaled(cx,footY,fn,hero){const sc=inBasement&&(roomKind==='village'||roomKind==='cafe')?(hero?VILLAGE_HERO_SCALE:CHAR_SCALE):hero?CHAR_SCALE*HERO_GROW:CHAR_SCALE;x.save();x.translate(cx,footY);const grow=1.15;x.scale(sc*grow,sc*grow);x.translate(-cx,-footY);fn();x.restore();}
 // 敵キャラ：グラデーションの体・つやのある目・地面の影で立体的に（当たり判定は 32×32 のまま）
 const BOAR_SCALE=1.3;   // イノシシは ほかの敵より大きく描く
@@ -4128,13 +4128,13 @@ function drawOnsenInterior(t){
   const wg=x.createLinearGradient(0,ground-26,0,ground);wg.addColorStop(0,'#eef4ea');wg.addColorStop(1,'#d4e4d6');x.fillStyle=wg;x.fillRect(bL,ground-26,bR-bL,40);
   // 湯気
   for(let k=0;k<7;k++){const ph=((t*.0004+k*.143)%1),sx=bL+30+k*50+Math.sin(t*.001+k)*10;x.strokeStyle=`rgba(255,255,255,${.75*(1-ph)})`;x.lineWidth=5;x.beginPath();x.moveTo(sx,ground-30-ph*170);x.bezierCurveTo(sx+16,ground-50-ph*170,sx-16,ground-70-ph*170,sx,ground-90-ph*170);x.stroke();}
-  // 脱衣かご：入っているあいだは tomoyaの 服と リュックを 入れておく
+  // 脱衣かご：入っているあいだは Tomoyaの 服と リュックを 入れておく
   {const kx=ONSEN_GATE_X+44,ky=ground;x.fillStyle='#c8a060';x.beginPath();x.moveTo(kx-34,ky-30);x.lineTo(kx+34,ky-30);x.lineTo(kx+28,ky);x.lineTo(kx-28,ky);x.closePath();x.fill();
     x.strokeStyle='#8a6a38';x.lineWidth=1.5;for(let k=1;k<4;k++){x.beginPath();x.moveTo(kx-34+k*2,ky-30+k*7.5);x.lineTo(kx+34-k*2,ky-30+k*7.5);x.stroke();}
     if(player.bathing&&princessRound){x.fillStyle='#e48aa8';x.beginPath();if(x.roundRect)x.roundRect(kx-28,ky-46,56,20,6);else x.rect(kx-28,ky-46,56,20);x.fill();x.fillStyle='#d03462';x.fillRect(kx-28,ky-31,56,4);x.fillStyle='#e8b23a';x.fillRect(kx-28,ky-34,56,2);for(let k=0;k<4;k++){x.beginPath();x.arc(kx-21+k*14,ky-39,2,0,7);x.fill();}   // たたんだ ドレス（ピンクに 金の かざり、すそは こいピンク）
       x.fillStyle='#d8366e';x.beginPath();x.ellipse(kx-7,ky-44,6,4,-.4,0,7);x.ellipse(kx+7,ky-44,6,4,.4,0,7);x.fill();x.beginPath();x.arc(kx,ky-44,3,0,7);x.fill();   // リボン
       x.fillStyle='#ffd24a';x.beginPath();x.moveTo(kx-10,ky-48);x.lineTo(kx-9,ky-58);x.lineTo(kx-4,ky-52);x.lineTo(kx,ky-60);x.lineTo(kx+4,ky-52);x.lineTo(kx+9,ky-58);x.lineTo(kx+10,ky-48);x.closePath();x.fill();}   // ティアラ
-    else if(player.bathing){const rr=(rx,ry,rw,rh,r,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(rx,ry,rw,rh,r);else x.rect(rx,ry,rw,rh);x.fill();};   // tomoyaの 服（ベージュの ズボン・紺の ジャケット・水色の スカーフ）と リュック
+    else if(player.bathing){const rr=(rx,ry,rw,rh,r,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(rx,ry,rw,rh,r);else x.rect(rx,ry,rw,rh);x.fill();};   // Tomoyaの 服（ベージュの ズボン・紺の ジャケット・水色の スカーフ）と リュック
       rr(kx-28,ky-41,56,13,4,'#c9a676');x.fillStyle='#a8875a';x.fillRect(kx-28,ky-35,56,1.5);rr(kx+6,ky-39,13,8,2,'#b8955f');   // たたんだ カーゴパンツ（ポケット）
       x.fillStyle='#5a3a22';x.fillRect(kx-28,ky-43,56,3);x.fillStyle='#d8b04a';x.fillRect(kx-4,ky-44,8,5);   // ベルトと 金の バックル
       rr(kx-26,ky-56,52,14,4,'#25336c');x.fillStyle='#3a4c96';x.fillRect(kx-22,ky-53,44,2);rr(kx-26,ky-47,12,5,2,'#7fa6dc');rr(kx+14,ky-47,12,5,2,'#7fa6dc');   // たたんだ 紺の ジャケット（水色の そで口）
@@ -4173,7 +4173,7 @@ function drawOnsenFront(){const bL=ONSEN_BATH_X-190,bR=ONSEN_BATH_X+190,t=Date.n
   ell(bL-6,ground-6,18,26,'#74747e');ell(bR+6,ground-6,18,26,'#74747e');
   // おふろあがりの 牛乳：びんを 口に あてて、中身が へっていく
   if(onsen&&onsen.milkT>0){const p=player,m=onsen.milkT,cof=onsen.milk==='coffee',lift=Math.min(1,m/30),tilt=m<40?lift*1.2:m<160?1.2+Math.min(1,(m-40)/110)*.9:Math.max(0,2.1-(m-160)/25*2.1),left=m<40?1:Math.max(0,1-(m-40)/115);
-    let hx=p.x+p.w/2,mx=hx+10,my=ground-(princessRound?60:68);if(!princessRound){const mY=ground-HERO_DRAW_H*VILLAGE_HERO_SCALE*.7;mx=hx+26*1.5*Math.sin(tilt);my=mY+26*1.5*Math.cos(tilt);}   // tomoya：びんの 口を 立ち絵の 口元に
+    let hx=p.x+p.w/2,mx=hx+10,my=ground-(princessRound?60:68);if(!princessRound){const mY=ground-HERO_DRAW_H*VILLAGE_HERO_SCALE*.7;mx=hx+26*1.5*Math.sin(tilt);my=mY+26*1.5*Math.cos(tilt);}   // Tomoya：びんの 口を 立ち絵の 口元に
     const bx=hx+34+(mx-hx-34)*lift,by=ground-40+(my-ground+40)*lift;
     drawMilkBottle(bx,by,-tilt,1.5,cof,left);
     if(m>=165&&m<215){const k=(m-165)/50;x.save();x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=3;for(let r=0;r<8;r++){const a=r*Math.PI/4;x.beginPath();x.moveTo(hx+Math.cos(a)*(40+k*30),ground-70+Math.sin(a)*(40+k*30));x.lineTo(hx+Math.cos(a)*(54+k*34),ground-70+Math.sin(a)*(54+k*34));x.stroke();}x.restore();}}}
@@ -4319,7 +4319,7 @@ function drawCup(bx,by,rot,sc,kind,left,steam){if(kind==='beer'){drawBeer(bx,by,
 function drawCafeFront(){const c=cafe;if(!c||!c.drink)return;const p=player,m=c.drink.t,lift=Math.min(1,m/30),tilt=m<40?lift*.6:m<140?.6+Math.min(1,(m-40)/90)*.5:Math.max(0,1.1-(m-140)/30*1.1),left=m<40?1:Math.max(0,1-(m-40)/100);
   const foot=p.y+p.h,hx=p.x+p.w/2;
   let cupX=hx+12,cupY=foot-(princessRound?58:66);
-  if(!princessRound){   // tomoya：カップの 右ふちを 立ち絵の 口元（絵の 上から 約3割）に 合わせる
+  if(!princessRound){   // Tomoya：カップの 右ふちを 立ち絵の 口元（絵の 上から 約3割）に 合わせる
     const mouthY=foot-HERO_DRAW_H*VILLAGE_HERO_SCALE*.7;
     if(c.drink.kind==='beer'){cupX=hx+14;cupY=mouthY+6;}
     else{const rimX=9*Math.cos(tilt)-12*Math.sin(tilt),rimY=-9*Math.sin(tilt)-12*Math.cos(tilt);cupX=hx-rimX*1.5;cupY=mouthY-rimY*1.5;}
@@ -4674,7 +4674,7 @@ function drawShrine(sx,t){x.save();const G=ground;
     x.fillStyle='#c8302a';x.font='bold 9px system-ui';x.fillText('伊米神社',0,-30);x.fillStyle=o.res.col;x.font='900 '+(o.res.k.length>1?22:30)+'px "Hiragino Mincho ProN","Yu Mincho",serif';[...o.res.k].forEach((ch,j)=>x.fillText(ch,0,-4+j*(o.res.k.length>1?24:0)+(o.res.k.length>1?0:10)));x.restore();}
   x.textAlign='left';x.restore();}
 // 村人：等身を高くして、かげ・服のしわ・髪のボリュームで リアル寄りに（足もと=0、顔は+x向き）
-function drawPerson(o){const OL='#2a1a14',sw=o.step||0,skinD=o.skinD||'#d8a07a',HS=1.38;   // HS：頭を大きめにして、tomoyaに合う かわいさに
+function drawPerson(o){const OL='#2a1a14',sw=o.step||0,skinD=o.skinD||'#d8a07a',HS=1.38;   // HS：頭を大きめにして、Tomoyaに合う かわいさに
   const headOn=()=>{x.save();x.translate(0,-52);x.scale(HS,HS);x.translate(0,52);},headOff=()=>x.restore();
   const shade=(c1,c2,x0,y0,x1,y1)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,c1);g.addColorStop(1,c2);return g;};
   const limb=(x0,y0,x1,y1,x2,y2,w,c)=>{x.strokeStyle=OL;x.lineWidth=w+2;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.strokeStyle=c;x.lineWidth=w;x.stroke();};
@@ -4982,7 +4982,7 @@ function draw(){
   else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on)drawScaled(cx,fy,()=>drawFlipHero(p),true);else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
   x.globalAlpha=1;
   if(insideHouse&&onsen)drawOnsenFront();
-  if(inBasement&&roomKind==='cafe'&&cafe)drawCafeFront();   // お湯と 手前の岩（tomoyaの体を かくす）
+  if(inBasement&&roomKind==='cafe'&&cafe)drawCafeFront();   // お湯と 手前の岩（Tomoyaの体を かくす）
   if(stage===1&&!inBasement)drawBalloon('front');
   drawParts();drawPopups();
   if(arenaOn){x.fillStyle='#2a1d36';x.fillRect(AX-24,140,28,ground-140);}
@@ -5262,12 +5262,12 @@ function drawEnding(){
   drawParts();
   const princess=endingPrincessPosition();
   if(endingRare){drawRainbow();const jump=k=>Math.abs(Math.sin(endT*.13+k))*18;
-    const stars3=[{cx:endP?endP.x+17:W/2-113,col:'255,214,90',name:princessRound?'ソラ姫':'tomoya',role:'HERO',style:'gold'},
-      {cx:princess.x+17,col:'255,140,210',name:princessRound?'tomoya':'ソラ姫',role:princessRound?'FRIEND':'PRINCESS',style:'red'},
+    const stars3=[{cx:endP?endP.x+17:W/2-113,col:'255,214,90',name:princessRound?'ソラ姫':'Tomoya',role:'HERO',style:'gold'},
+      {cx:princess.x+17,col:'255,140,210',name:princessRound?'Tomoya':'ソラ姫',role:princessRound?'FRIEND':'PRINCESS',style:'red'},
       {cx:W/2+150,col:'255,120,60',name:'ドリモグ',role:'FRIEND',style:'blue'}];
     drawStarLights(stars3);
     drawEndPlayer();
-    withDance(1,princess.x+17,princess.y+46,m=>drawEndScaled(princess.x+17,princess.y+46,()=>princessRound?drawPlayerAt(princess.x,princess.y+4,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1,m&&m.arms?'jump':'front'):drawPartner(princess.x,princess.y,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1)));   // ソラ姫が主人公のときは、となりにtomoya
+    withDance(1,princess.x+17,princess.y+46,m=>drawEndScaled(princess.x+17,princess.y+46,()=>princessRound?drawPlayerAt(princess.x,princess.y+4,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1,m&&m.arms?'jump':'front'):drawPartner(princess.x,princess.y,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1)));   // ソラ姫が主人公のときは、となりにTomoya
     withDance(2,W/2+150,ground,()=>drawMoleFriend(W/2+150,ground-88*END_FRIEND_SCALE-(endDancing()?0:jump(2)),END_FRIEND_SCALE,endT));
     drawStarPlates(stars3);
     x.textAlign='center';fancyText('★ RARE ENDING ★',W/2,50,34,Math.floor(endT/20)%2?'gold':'white');x.textAlign='left';
