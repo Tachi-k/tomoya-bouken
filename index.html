@@ -748,7 +748,7 @@ function playOpeningBgm(){if(!musicOn)return;try{openingAudio.currentTime=0;cons
 function stopOpeningBgm(){openingBgmOn=false;try{openingAudio.pause();openingAudio.currentTime=0}catch(_){}}
 openingAudio.addEventListener('ended',()=>{openingBgmOn=false});
 // デモ画面（タイトル）の BGM（本格サウンドの 2面の曲を くりかえし）。オープニングの 曲が 終わってから 流す。ゲームが はじまったら 止めて 頭に もどす
-const demoAudio=new Audio('audio/bgm-village.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
+const demoAudio=new Audio('audio/bgm-demo-v2.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
 let demoTryAt=0;
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
 function demoBgmCheck(){const want=mode==='title'&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
