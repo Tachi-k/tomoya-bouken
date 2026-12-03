@@ -2843,7 +2843,14 @@ let coverT=0;
 function startFromCover(){if(mode!=='cover')return;try{unlockAudio()}catch(_){}primeDemoBgm();startOpening();}
 // 表紙の 紙人形：Tomoyaの 絵を 大きく 描いて、白い 紙の ふちと 影を つけた 絵を 作っておく（絵の 読みこみが 終わってから）
 const coverDollCache={};
-function coverPaperDoll(pose){if(coverDollCache[pose])return coverDollCache[pose];if(!heroImgOk(HERO_IMG))return null;
+// 作った 紙人形の 絵が 空っぽでないか（iPhoneは 裏で 絵を 消すことが ある／読みこみ途中だと 空になる）
+function dollAlive(d){try{const g=d.cv.getContext('2d'),a=g.getImageData(Math.floor(d.ax)-20,Math.floor(d.ay*.55),40,40).data;for(let i=3;i<a.length;i+=4)if(a[i]>0)return true;}catch(_){return true}return false}
+let coverDollChecked=0;
+addEventListener('pageshow',()=>{for(const k in coverDollCache)delete coverDollCache[k]});   // もどってきたら 作り直す
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const k in coverDollCache)delete coverDollCache[k]});
+function coverPaperDoll(pose){const cached=coverDollCache[pose];
+  if(cached){if(performance.now()-coverDollChecked<1000)return cached;coverDollChecked=performance.now();if(dollAlive(cached))return cached;delete coverDollCache[pose];}   // 1秒ごとに 空っぽに なっていないか 確かめる
+  if(!heroImgOk(HERO_IMG))return null;
   try{const sc=3.4,B=12,pad=40,w=34*sc+pad*2+60,h=60*sc+pad*2,src=document.createElement('canvas');src.width=w;src.height=h;
     const g=src.getContext('2d');g.translate(w/2,h-pad);g.scale(sc,sc);g.translate(-17,-42);drawPlayerAt(0,0,-1,pose,0,g);
     const sil=document.createElement('canvas');sil.width=w;sil.height=h;const sg=sil.getContext('2d');sg.drawImage(src,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fcf7ec';sg.fillRect(0,0,w,h);
@@ -2852,7 +2859,8 @@ function coverPaperDoll(pose){if(coverDollCache[pose])return coverDollCache[pose
     for(let a=0;a<32;a++){const r=a*Math.PI/16;o.drawImage(sil,Math.cos(r)*B,Math.sin(r)*B);}o.restore();
     for(let a=0;a<32;a++){const r=a*Math.PI/16;o.drawImage(sil,Math.cos(r)*B*.6,Math.sin(r)*B*.6);}   // ふちを 白く ぬりつぶす
     o.drawImage(src,0,0);
-    return coverDollCache[pose]={cv,ax:w/2,ay:h-pad};}catch(_){return null}}
+    const d={cv,ax:w/2,ay:h-pad};if(!dollAlive(d))return null;   // まだ 絵が 描けていなければ 次の フレームで もう一度
+    return coverDollCache[pose]=d;}catch(_){return null}}
 function drawCover(){const t=Date.now();coverT++;
   // 夜明けの空
   const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1b1f4a');sky.addColorStop(.5,'#6a3f78');sky.addColorStop(.8,'#f08a6a');sky.addColorStop(1,'#ffd08a');x.fillStyle=sky;x.fillRect(0,0,W,H);
