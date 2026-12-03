@@ -1069,6 +1069,7 @@ function currentSong(){if(endSong.on)return null;   // エンディングの曲�
   if(mode==='opening'&&opening&&opening.rescue&&!xmasIntro)return 'princessOpening';   // ソラ姫の周の オープニング
   if(mode==='opening'||xmasIntro)return null;
   if(mode==='title')return null;   // デモ画面は音楽なし（とぎれとぎれになるので）
+  if(inTemple()&&(state==='play'||state==='goal'))return 'temple';
   if(inBasement&&state==='play')return roomKind==='basement'?'basement':roomKind==='cafe'?'village':roomKind==='village'?(villageCalm()>.35?'village':'field2'):'bonus';if(state==='ending'||state==='endingCut')return endingRare?'rare':endingPair?'wedding':'ending';if(state!=='play')return null;if(bossIntroLong()||(arenaOn&&boss&&boss.st==='dead'))return null;if(arenaOn&&boss&&boss.st!=='dead')return 'boss';return stage===2?'field2':'field';
 }
 // ===== MP3のBGM =====
@@ -1078,6 +1079,7 @@ const MP3_BGM={
   field1:{src:'audio/bgm-stage1-pixel-adventure.mp3'},
   field2:{src:'audio/bgm-stage2.mp3'}, // 2面
   boss:{src:'audio/bgm-boss.mp3'}, // 2面後半のボス戦
+  temple:{src:'audio/bgm-underground-temple.mp3'},
   bonus:{src:'audio/bgm-bonus.mp3'}, // ボーナスステージ
   village:{src:'audio/bgm-village.mp3'}, // 2面の左の先の ひだまり村
   ending:{src:'audio/bgm-ending-solo.mp3'}, // 一人エンディング
@@ -1155,9 +1157,10 @@ function bgmTick(){
   if(playingArrangement||waitForArrangement){curSong=s;bgmNext=0;return}
   if(!audioCtx||audioCtx.state!=='running')return;
   if(paused){bgmNext=0;return}
+  const synth=s==='temple'?'basement':s;
   if(s!==curSong){curSong=s;bgmStep=0;bgmNext=0}
   if(!s||!musicOn||document.hidden){bgmNext=0;return}
-  const song=SONGS[s],now=audioCtx.currentTime;
+  const song=SONGS[synth],now=audioCtx.currentTime;
   if(!bgmNext||bgmNext<now)bgmNext=now+.06;
   while(bgmNext<now+.15){
     song.step(bgmStep,bgmNext,song.dur());
