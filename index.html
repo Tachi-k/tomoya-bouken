@@ -3474,7 +3474,9 @@ function drawGameLogo(ly,t){
 }
 // ===== 表紙（ページを ひらいた さいしょの 画面）：タップで オープニングの ムービー（音楽つき）を はじめる =====
 let coverT=0;
-function startFromCover(){if(mode!=='cover')return;try{unlockAudio()}catch(_){}primeDemoBgm();startOpening();}
+// ?stage=desert で 開くと、表紙を タップしたら すぐ 砂漠の 周（3周目）から 始まる
+const START_DESERT=(()=>{try{return /[?&]stage=desert(&|$)/.test(location.search)}catch(_){return false}})();
+function startFromCover(){if(mode!=='cover')return;try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
 // 表紙の 紙人形：Tomoyaの 絵を 大きく 描いて、白い 紙の ふちと 影を つけた 絵を 作っておく（絵の 読みこみが 終わってから）
 const coverDollCache={};
 // 作った 紙人形の 絵が 空っぽでないか（iPhoneは 裏で 絵を 消すことが ある／読みこみ途中だと 空になる）
