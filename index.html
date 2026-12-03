@@ -1912,52 +1912,6 @@ function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
   else talk=null;
   if(villageCalm()>.35&&!p.villageBanner){p.villageBanner=true;banner('ひだまり村','大王の谷の はずれにある 小さな村',150);}}   // 最後に安全な地面に立っていた位置（ミスした時の再開地点）
 // ===== エンディングでも主人公を動かせる =====
-const QUEST_TRIAL_URL='https://tachi-k.github.io/ojiya-quest/?from=ending';
-const QUEST_ENDING_KEY='yoshita-quest-return';
-function openQuestTrial(){
-  try{
-    sessionStorage.setItem(QUEST_ENDING_KEY,JSON.stringify({score,lives,coinProgress,diamonds,endingPair,endingRare,secondRound,clearCount,princessRound,rankDone:rankAsked===score,songPlayed:endSong.on,newRecord}));
-  }catch(_){}
-  window.location.assign(QUEST_TRIAL_URL);
-}
-function restoreQuestEnding(){
-  if(window.location?.search!=='?ending=return')return false;
-  let ending;
-  try{ending=JSON.parse(sessionStorage.getItem(QUEST_ENDING_KEY));}catch(_){return false;}
-  if(!ending||!Number.isFinite(ending.score))return false;
-  mode='game';Math.random=realRandom;
-  score=ending.score;loadStage(2);state='ending';if(Number.isFinite(ending.lives))lives=ending.lives;if(Number.isFinite(ending.coinProgress))coinProgress=ending.coinProgress;if(Number.isFinite(ending.diamonds))diamonds=ending.diamonds;clearedAdventure=true;
-  secondRound=ending.secondRound===true;
-  clearCount=Number(ending.clearCount)||1;princessRound=ending.princessRound===true;
-  endingRare=ending.endingRare===true;endingPair=!endingRare&&ending.endingPair===true;
-  endT=Math.ceil((H+40+credits().length*46-110)/.75)+1;
-  endP=null;
-  if(ending.rankDone)rankAsked=score;   // ランキングの名前入力は、もう済んでいるので出さない
-  if(ending.songPlayed)endSong.lowStart=true;   // 秘密の扉から もどったら「雪原の気球」を 最初から 小さめの音量で（くり返し）
-  newRecord=ending.newRecord===true;
-  document.getElementById('startBtn').style.display='none';
-  return true;
-}
-const QUEST_DOOR_X=W-100;
-let endP=null;
-function drawQuestDoor(){
-  const left=QUEST_DOOR_X-25,top=ground-76;
-  x.save();
-  x.fillStyle='#9f79db';
-  x.beginPath();if(x.roundRect)x.roundRect(left-5,top-5,60,81,[25,25,3,3]);else x.rect(left-5,top-5,60,81);x.fill();
-  x.fillStyle='#2a1948';
-  x.beginPath();if(x.roundRect)x.roundRect(left,top,50,76,[20,20,0,0]);else x.rect(left,top,50,76);x.fill();
-  const open=Math.min(1,(endP?.doorFrame||0)/16),panelWidth=50*(1-open*.86);
-  x.fillStyle='#56346d';
-  x.beginPath();x.moveTo(left,top);x.lineTo(left+panelWidth,top+open*10);
-  x.lineTo(left+panelWidth,ground-open*6);x.lineTo(left,ground);x.closePath();x.fill();
-  ell(left+panelWidth*.78,ground-31,Math.max(1.2,3.5*(1-open)),3.3,'#ffe178');
-  x.textAlign='center';x.font='bold 15px system-ui';x.fillStyle='#fff0ba';
-  x.fillText('ひみつのドア',QUEST_DOOR_X,top-30);
-  x.font='bold 12px system-ui';
-  x.fillText('おぢやクエスト（試作品）',QUEST_DOOR_X,top-11);
-  x.restore();
-}
 // オープニングとエンディングでは、tomoyaとソラ姫を同じ倍率で描く。
 const STORY_CHAR_SCALE=2.4;
 const END_FRIEND_SCALE=1.2;
@@ -1987,18 +1941,6 @@ function updatePairHug(q){const pr=endingPrincessPosition(),tx=pr.x-46,dx=tx-q.x
 function updateEndPlayer(){
   if(!endP)endP={x:endingRare?W/2-130:endingPair?W/2-70:W/2-17,y:ground-42,vy:0,on:true,f:1,cool:0};
   const q=endP;
-  if(q.doorFrame){
-    if(q.doorFrame>=44)return;
-    q.doorFrame++;
-    if(q.doorFrame>16){
-      const target=QUEST_DOOR_X-17,dx=target-q.x;
-      const step=Math.sign(dx)*Math.min(3,Math.abs(dx));
-      if(step){q.x+=step;q.f=Math.sign(step);q.stride=(q.stride||0)+Math.abs(step);}
-      q.walking=step!==0;
-    }
-    if(q.doorFrame===44)openQuestTrial();
-    return;
-  }
   if(pairHug()){updatePairHug(q);return;}else if(q.hugT){q.hugT=0;}   // この間は 自動で よりそう（操作は お休み）
   if(keys.left||keys.right||keys.jump||padJump)q.idle=0;else q.idle=(q.idle||0)+1;   // 操作していない時間（長いと踊りだす）
   const vx=(keys.right?4:0)-(keys.left?4:0),oldX=q.x;
@@ -2007,10 +1949,6 @@ function updateEndPlayer(){
   if(q.walking){q.f=Math.sign(vx);q.stride=(q.stride||0)+Math.abs(q.x-oldX);}
   if((keys.jump||padJump)&&q.on){q.vy=-14;q.on=false;sound('jump');}
   q.vy=Math.min(16,q.vy+.65);q.y+=q.vy;if(q.y>=ground-42){q.y=ground-42;q.vy=0;q.on=true;}
-  if(endingDone()&&q.walking&&q.on&&Math.abs(q.x+17-QUEST_DOOR_X)<=48){
-    q.doorFrame=1;q.walking=false;sound('treasure');
-    return;
-  }
   if(q.cool>0)q.cool--;
   const near=(tx,w)=>q.x+34>tx&&q.x<tx+w;
   const princess=endingPrincessPosition();
@@ -2023,7 +1961,8 @@ function updateEndPlayer(){
 }
 // ===== 操作しないと、音楽に合わせてみんなが踊る =====
 const END_SONG_BPM=146,END_SONG_OFFSET=.18;   // エンディングの曲のテンポ（拍の数／分）と、最初の拍までの秒数
-function endDancing(){return !!endP&&!endP.doorFrame&&(endP.idle||0)>90&&endP.on;}
+let endP=null;
+function endDancing(){return !!endP&&(endP.idle||0)>90&&endP.on;}
 function endBeat(){   // いまが何拍目か（小数つき）。曲が流れていれば曲に、なければゆっくりのテンポに合わせる
   try{if(endSong.on&&endSong.src&&audioCtx){const dur=endSong.src.buffer?endSong.src.buffer.duration:0,el=audioCtx.currentTime-endSong.t0;return Math.max(0,(dur&&endSong.src.loop?el%dur:el)-END_SONG_OFFSET)*END_SONG_BPM/60;}   // くり返しても 拍が ずれないように
     if(endSong.on&&endSong.el)return Math.max(0,END_SONG.currentTime-END_SONG_OFFSET)*END_SONG_BPM/60;}catch(_){}
@@ -2038,11 +1977,7 @@ function withDance(i,cx,footY,fn){if(!endDancing()){fn(null);return;}const m=dan
 function drawEndPlayer(){
   if(!endP)return;
   const pose=!endP.on?'jump':endP.walking?'walk':'front';
-  if(endP.doorFrame>28){
-    const depth=(endP.doorFrame-28)/16;
-    x.save();x.translate(endP.x+17,ground-4);x.scale(1-depth*.6,1-depth*.6);
-    x.globalAlpha=1-depth;x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);drawHero(-17,-42,endP.f,pose,endP.stride);x.restore();
-  }else withDance(0,endP.x+17,endP.y+42,m=>drawEndScaled(endP.x+17,endP.y+42,()=>{const f=m&&m.face?m.face:endP.f;drawHero(endP.x,endP.y,f,m?(m.arms?'jump':'front'):pose,endP.stride);}));
+  withDance(0,endP.x+17,endP.y+42,m=>drawEndScaled(endP.x+17,endP.y+42,()=>{const f=m&&m.face?m.face:endP.f;drawHero(endP.x,endP.y,f,m?(m.arms?'jump':'front'):pose,endP.stride);}));
   if(endT<360&&Math.floor(endT/30)%2){x.textAlign='center';x.font='bold 15px system-ui';x.fillStyle='#ffffffcc';x.fillText('← → で うごける・ジャンプもできる',W/2,H-14);x.textAlign='left';}}
 // 秘密のはしごの先。ミニゲーム中は本編の時計を止める。
 const arcade=document.getElementById('arcade');
@@ -5309,7 +5244,6 @@ function drawEnding(){
   drawEndingBg();
   drawEndingExtras();
   drawParts();
-  if(endingDone())drawQuestDoor();
   const princess=endingPrincessPosition();
   if(endingRare){drawRainbow();const jump=k=>Math.abs(Math.sin(endT*.13+k))*18;
     const stars3=[{cx:endP?endP.x+17:W/2-113,col:'255,214,90',name:princessRound?'ソラ姫':'tomoya',role:'HERO',style:'gold'},
@@ -5410,7 +5344,7 @@ const RUN_JUMP_SPEED=1.35;     // 走りジャンプの横の速さ（ふつう�
 // 60Hz・120Hz・30Hz の画面に近い時間はちょうどの値にそろえる
 function snapFrameTime(dt){for(const n of[.5,1,2])if(Math.abs(dt-STEP*n)<1.2)return STEP*n;return dt}
 function loop(t){if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();acc-=STEP;}mp3LoopCheck();draw();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();requestAnimationFrame(loop)}
-if(!restoreQuestEnding()){mode='cover';stage=1;state='play';}   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
+mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
 requestAnimationFrame(loop);
 
 // キーボード
