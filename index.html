@@ -829,11 +829,21 @@ function originalVictoryMusic(){if(mode==='title')return;try{audioCtx=audioCtx||
 // iPhone対策：①消音スイッチでも鳴るよう再生モードに ②指を離した瞬間に音声を解放 ③停止(interrupted)からの復帰
 let silentEl=null;
 function silentWavUrl(){const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+// ポーズや 別の アプリへの 切りかえの あと、iPhoneの 音の しくみが「interrupted（中断）」や「suspended（停止）」の
+// まま もどらない ことが ある。タップで 起こしても 0.5秒 以上 もどらなければ、作り直す
+function audioStuck(){const st=audioCtx.state;return st==='interrupted'||(st==='suspended'&&audioCtx._triedAt&&performance.now()-audioCtx._triedAt>500)}
+function rebuildAudio(){const old=audioCtx;
+  try{if(mp3Cur)mp3Halt(mp3Cur)}catch(_){}
+  for(const k in mp3){const m=mp3[k];if(m){m.src=null;m.gain=null;}}
+  try{stopKeepAlive()}catch(_){}keepAlive=null;masterGain=null;bgmBus=null;
+  audioCtx=null;try{old.close()}catch(_){}}
 function unlockAudio(){try{if(mp3Cur){const m=mp3[mp3Cur];if(m&&musicOn&&!paused&&!document.hidden&&(mp3Enabled||mp3Cur.startsWith('princess'))&&m.engine==='el'&&m.el&&m.el.paused&&!m.elBad){const pr=m.el.play();if(pr&&pr.catch)pr.catch(()=>{});}}}catch(_){}
   try{
   if(navigator.audioSession){try{navigator.audioSession.type='playback'}catch(_){}}
+  if(audioCtx&&audioStuck())rebuildAudio();   // iPhoneで 音が 止まったまま もどらないときは、この タップの 中で 作り直す
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state!=='running'&&audioCtx.state!=='closed')audioCtx.resume().catch(()=>{});
+  if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){if(!audioCtx._triedAt)audioCtx._triedAt=performance.now();audioCtx.resume().then(()=>{if(audioCtx&&audioCtx.state==='running')audioCtx._triedAt=0}).catch(()=>{});}
+  else audioCtx._triedAt=0;
   if(!audioCtx._primed){const s=audioCtx.createBufferSource();s.buffer=audioCtx.createBuffer(1,1,22050);s.connect(audioOutput());s.start(0);audioCtx._primed=true}
   // 古いiOS向け：無音の音声を流して再生モードに切り替える
   if(!navigator.audioSession&&!silentEl&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){silentEl=new Audio(silentWavUrl());silentEl.loop=true;silentEl.setAttribute('playsinline','');const pr=silentEl.play();if(pr&&pr.catch)pr.catch(()=>{silentEl=null})}
