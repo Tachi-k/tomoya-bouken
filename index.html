@@ -1473,7 +1473,7 @@ function enterBasement(h,returnX=VAULT_X+45,title=''){
   p.x=46;p.y=40;p.vx=0;p.vy=2;p.hole=null;p.on=false;p.kickT=0;
   banner(title||(h?'隠し地下室':'ダイヤの宝物庫'),'お宝を集めて 右のはしごから戻ろう',150);sound('oneup');}
 const TEMPLE_DOOR_X=KEY_DOOR_X+160,TEMPLE_WIDTH=4540;
-const TEMPLE_SPIKES=[[435,56],[1328,64],[2390,72],[2816,80,0],[3512,80,55],[4064,88,95]];
+const TEMPLE_SPIKES=[[427,56],[1312,64],[2390,72],[2816,80,0],[3512,80,55],[4064,88,95]];
 const TEMPLE_CHECKPOINTS=[1775,3446];
 const TEMPLE_BRIDGE={left:3080,right:3410,plankWidth:22,warning:24,interval:4};
 let templeCheckpoint=87,templeBridgeStarted=null;
@@ -1489,7 +1489,18 @@ function enterTemple(){
   holes=[];spots=[];enemies=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;
   roomKind='temple';roomT=0;templeCheckpoint=87;world=TEMPLE_WIDTH;camera=0;
   parts=[];popups=[];jumpRings=[];coins=[];
-  platforms=[[0,540],[765,685],[1695,355],[2290,790],[TEMPLE_BRIDGE.right,3690-TEMPLE_BRIDGE.right],[3940,600]].map(([x,w])=>({x,y:ground,w,h:100}));
+  const movers=[[520,ground-38,130],[1430,ground-58,160],[2020,ground-60,160],[3655,ground-54,180]]
+    .map(([origin,y,range])=>({x:origin-range/2,y,w:110,h:20,origin:origin-range/2,range:range*2}));
+  // 足場の中心が移動する範囲より、崖を左右に20ずつ広げる。
+  const gaps=movers.map(b=>[b.origin+b.w/2-20,b.origin+b.w/2+b.range+20]);
+  gaps.splice(3,0,[TEMPLE_BRIDGE.left,TEMPLE_BRIDGE.right]);
+  platforms=[];
+  let bankStart=0;
+  for(const [left,right] of gaps){
+    platforms.push({x:bankStart,y:ground,w:left-bankStart,h:100});
+    bankStart=right;
+  }
+  platforms.push({x:bankStart,y:ground,w:world-bankStart,h:100});
   for(const [x,y,w] of [[290,ground-86,100],[865,ground-70,104],[1010,ground-90,120],[1170,ground-145,90],[1835,ground-100,120],[2460,ground-86,145],[2690,ground-140,110],[2920,ground-96,110],[3450,ground-90,125],[3980,ground-103,110],[4230,ground-84,100]]){
     platforms.push({x,y,w,h:20});
     for(let cx=x+20;cx<x+w-8;cx+=24)coins.push({x:cx,y:y-26,taken:false});
@@ -1498,10 +1509,7 @@ function enterTemple(){
   for(let bx=bridge.left;bx<bridge.right;bx+=bridge.plankWidth){
     platforms.push({x:bx,y:ground,w:bridge.plankWidth,h:10,bridgePlank:(bx-bridge.left)/bridge.plankWidth});
   }
-  for(const [origin,y,range] of [[520,ground-38,130],[1430,ground-58,160],[2020,ground-60,160],[3655,ground-54,180]]){
-    const start=origin-range/2;
-    platforms.push({x:start,y,w:110,h:20,origin:start,range:range*2});
-  }
+  platforms.push(...movers);
   items=[
     {type:'chest',x:1065,y:ground-100,vx:0,vy:0,t:1e9},
     {type:'gem',x:1895,y:ground-110,vx:0,vy:0,t:1e9},
