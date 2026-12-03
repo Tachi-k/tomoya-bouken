@@ -1228,6 +1228,7 @@ function setupDesert(){
   const camel=(cx,min,max)=>{const b={x:cx,y:ground-84,w:64,h:14,camel:{dir:1,min,max,t:0,rest:0},noEnemies:true};platforms.push(b);desert.camels.push(b);return b;};
   camel(2980,2950,3440);camel(5600,5500,6150);const cp=camel(10550,10500,10950);
   setupDesertGimmicks();
+  comp=null;desert.compPlan=Math.random()<COMP_CHANCE?480+Math.floor(Math.random()*900):0;   // ときどき（2回に1回くらい）ソラ姫が ついてくる
   for(const gx of DESERT_GERS){if(gx===1000||gx>=DESERT_WORLD-400)continue;items.push({type:heartType(),x:gx,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});}   // ゲルの 屋根の 上の ハート（1000の ゲルは 機密文書）
   {const c2=desert.camels[1];if(c2)items.push({type:'heart',x:c2.x+c2.w/2,y:c2.y-34,baseY:c2.y-34,vx:0,vy:0,t:Infinity,float:true,camel:c2});}   // 2頭目の ラクダは ハートを 運んでいる
   items.push({type:'doc',docId:'sand',x:1000,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});   // 1まい目：ゲルの 屋根の 上（ジャンプで とる）
@@ -1321,6 +1322,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
   d.stormOn=on;d.storm+=((on?1:0)-d.storm)*.03;
   if(d.storm>.3&&state==='play'&&!p.hole&&!p.climb&&!p.seated){p.x=Math.max(0,p.x-1.35*d.storm);}
   updateDesertGimmicks(p);
+  updateCompanion(p);
   // ラクダ：ゆっくり 行ったり来たり（ときどき 立ち止まる）。背中に 乗ると いっしょに 動く
   for(const b of d.camels){const c=b.camel,prev=b.x;
     if(c.rest>0)c.rest--;else{b.x+=c.dir*.85;c.t++;if(b.x<c.min||b.x>c.max){c.dir*=-1;c.rest=90;}else if(c.t%900===450)c.rest=120;}
@@ -1344,6 +1346,40 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
   }
 }
 function desertSafe(p){if(!desert||!desertOut())return false;const g=desert.strangers.find(s=>s.kind==='gate');return !!g&&p.x+p.w/2>g.x-420;}   // 気球の 手前（謎の人物の まわり）では 敵に やられない
+// ---- 砂漠の 周：ときどき ソラ姫が「いっしょに 行く！」と ついてくる（コイン・ハートは とらない／穴は 掘らない／敵には 当たらない／落ちても 自動で 復活）----
+const COMP_CALL='トモヤ',COMP_CHANCE=.5;
+const COMP_CROSS=['トモヤ、どこ行くの？','あれ？ わすれもの？','こっちじゃないの？','まって、トモヤ！','ふふっ、すれちがい！','トモヤ、まいごに ならないでね！'];
+let comp=null;
+function compSay(text,t=150){if(comp){comp.say=text;comp.sayT=t;}}
+function compSupport(cx,foot){return platforms.some(b=>!b.gone&&!b.camel&&cx>=b.x&&cx<=b.x+b.w&&Math.abs(b.y-foot)<4)}
+function compRevive(text){const p=player,side=-(p.facing||1);comp.x=Math.max(10,Math.min(world-44,p.x+side*55));comp.y=p.y;comp.vy=0;comp.on=false;comp.rel=Math.sign(comp.x-p.x)||side;
+  boom(comp.x+17,comp.y+20,18,['#ff9ad5','#fff','#ffdf50'],4);compSay(text||'ふっかつ！',90);}
+function updateCompanion(p){
+  if(!comp){if(desert.compPlan&&desert.t>=desert.compPlan){desert.compPlan=0;comp={x:Math.max(10,p.x-260),y:ground-42,vy:0,on:true,facing:1,stride:0,walking:false,say:null,sayT:0,rel:-1,cool:0,jumpCd:0};compSay('まって〜！ いっしょに 行く！',170);sound('boing');}return;}
+  if(comp.sayT>0)comp.sayT--;if(comp.cool>0)comp.cool--;if(comp.jumpCd>0)comp.jumpCd--;
+  const pc=p.x+p.w/2,fc=comp.x+17,far=Math.abs(fc-pc)>W*.8||Math.abs(comp.y-p.y)>360;
+  if(far&&p.on){compRevive('おいついた！');return;}
+  // ねらう 場所：Tomoyaの すこし うしろ（向きを かえると 反対がわへ 回りこむ）
+  const tx=pc-(p.facing||1)*58,dx=tx-fc;let vx=0;
+  if(Math.abs(dx)>10)vx=Math.sign(dx)*Math.min(4.8,1.2+Math.abs(dx)*.06);
+  comp.walking=Math.abs(vx)>.5;if(comp.walking){comp.facing=Math.sign(vx);comp.stride+=Math.abs(vx);}else{comp.facing=pc>=fc?1:-1;comp.stride=0;}
+  const foot=comp.y+42;
+  if(comp.on&&comp.jumpCd<=0){
+    const ahead=fc+Math.sign(vx||comp.facing)*30,gap=comp.walking&&!compSupport(ahead,foot)&&!compSupport(ahead,ground);
+    const up=p.on&&p.y+p.h<foot-40&&p.y+p.h>foot-210&&Math.abs(pc-fc)<150;
+    if(gap||up){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;}}
+  comp.x=Math.max(0,Math.min(world-34,comp.x+vx));
+  const oldFoot=comp.y+42;comp.vy=Math.min(16,comp.vy+.65);comp.y+=comp.vy;comp.on=false;
+  if(comp.vy>=0)for(const b of platforms){if(b.gone)continue;const cx=comp.x+17;if(cx>=b.x&&cx<=b.x+b.w&&oldFoot<=b.y+10&&comp.y+42>=b.y){comp.y=b.y-42;comp.vy=0;comp.on=true;break;}}
+  if(comp.y>H+60){compRevive();return;}   // 落ちても 自動で 復活
+  // 向きを かえて すれちがったら 声を かける
+  const rel=Math.sign(fc-pc)||comp.rel;
+  if(rel!==comp.rel&&comp.cool<=0&&Math.abs(fc-pc)<70&&Math.abs(comp.y-p.y)<60){compSay(COMP_CROSS[Math.floor(Math.random()*COMP_CROSS.length)],130);comp.cool=300;}
+  comp.rel=rel;
+}
+function drawCompanion(){if(!comp)return;const cx=comp.x+17,foot=comp.y+42,pose=!comp.on?'jump':comp.walking?'walk':'front';
+  drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,pose,comp.walking?comp.stride:0),true);
+  if(comp.say&&comp.sayT>0)drawSayBubble(cx,comp.say,foot-175);}
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
   score+=1000;sound('treasure');boom(it.x,it.y,30,['#fff3d6','#ffdf50','#d0302a'],6);
   popup(it.x,it.y-40,'機密文書 '+d.got.length+'/3  +1000','#fff3c0',26,120);
@@ -1433,7 +1469,7 @@ function drawDesertWorld(){   // 地面より うしろ（ゲル・岩山・す�
   for(const gx of DESERT_GERS){if(gx+90<camera||gx-90>camera+W)continue;drawGer(gx);}
   for(const cx of DESERT_SIT_CAMELS)if(cx+100>camera-20&&cx-100<camera+W+20)drawCamel(cx,ground,-1,0,true);   // ゲルの よこで ひとやすみ する ラクダ
   drawRockMountain();drawDesertBridges();}
-function drawDesertActors(){if(!desert)return;   // 謎の人物と ふきだし
+function drawDesertActors(){if(!desert)return;drawCompanion();   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
     let say=null;if(s.st==='talk')say=s.lines[s.line];else if(s.st==='block')say='文書が まだ たりない。あと '+(3-desert.got.length)+'まい だ。';
     if(say)drawSayBubble(s.x,say,ground-196);}}
