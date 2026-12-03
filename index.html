@@ -2841,6 +2841,18 @@ function drawGameLogo(ly,t){
 // ===== 表紙（ページを ひらいた さいしょの 画面）：タップで オープニングの ムービー（音楽つき）を はじめる =====
 let coverT=0;
 function startFromCover(){if(mode!=='cover')return;try{unlockAudio()}catch(_){}primeDemoBgm();startOpening();}
+// 表紙の 紙人形：Tomoyaの 絵を 大きく 描いて、白い 紙の ふちと 影を つけた 絵を 作っておく（絵の 読みこみが 終わってから）
+const coverDollCache={};
+function coverPaperDoll(pose){if(coverDollCache[pose])return coverDollCache[pose];if(!heroImgOk(HERO_IMG))return null;
+  try{const sc=3.4,B=12,pad=40,w=34*sc+pad*2+60,h=60*sc+pad*2,src=document.createElement('canvas');src.width=w;src.height=h;
+    const g=src.getContext('2d');g.translate(w/2,h-pad);g.scale(sc,sc);g.translate(-17,-42);drawPlayerAt(0,0,-1,pose,0,g);
+    const sil=document.createElement('canvas');sil.width=w;sil.height=h;const sg=sil.getContext('2d');sg.drawImage(src,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fcf7ec';sg.fillRect(0,0,w,h);
+    const cv=document.createElement('canvas');cv.width=w+16;cv.height=h+16;const o=cv.getContext('2d');
+    o.save();o.shadowColor='#1a102866';o.shadowBlur=10;o.shadowOffsetX=8;o.shadowOffsetY=9;   // 紙の 影
+    for(let a=0;a<32;a++){const r=a*Math.PI/16;o.drawImage(sil,Math.cos(r)*B,Math.sin(r)*B);}o.restore();
+    for(let a=0;a<32;a++){const r=a*Math.PI/16;o.drawImage(sil,Math.cos(r)*B*.6,Math.sin(r)*B*.6);}   // ふちを 白く ぬりつぶす
+    o.drawImage(src,0,0);
+    return coverDollCache[pose]={cv,ax:w/2,ay:h-pad};}catch(_){return null}}
 function drawCover(){const t=Date.now();coverT++;
   // 夜明けの空
   const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1b1f4a');sky.addColorStop(.5,'#6a3f78');sky.addColorStop(.8,'#f08a6a');sky.addColorStop(1,'#ffd08a');x.fillStyle=sky;x.fillRect(0,0,W,H);
@@ -2850,9 +2862,14 @@ function drawCover(){const t=Date.now();coverT++;
   x.fillStyle='#2a1f40';x.beginPath();x.moveTo(0,H);for(let px=0;px<=W;px+=40)x.lineTo(px,450-Math.abs(Math.sin(px*.012+1))*60);x.lineTo(W,H);x.closePath();x.fill();
   x.fillStyle='#3e7a3a';x.fillRect(0,ground+15,W,H-ground-15);x.fillStyle='#57a04a';x.fillRect(0,ground+15,W,8);
   // 今の Tomoya（ゲームと 同じ 絵を 大きく）。ぴょんぴょん はねる
-  {const hop=Math.abs(Math.sin(t*.004))*26,sc=3.4,hx=W/2+250,hy=ground+14-hop;
-    x.fillStyle='#0004';x.beginPath();x.ellipse(hx,ground+16,46-hop*.5,9,0,0,7);x.fill();
-    x.save();x.translate(hx,hy);x.scale(sc,sc);x.translate(-17,-42);try{drawPlayerAt(0,0,-1,hop>4?'jump':'idle',0)}catch(_){}x.restore();}
+  // 紙人形（ペープサート）：白い 紙の ふちと 影、足もとの 棒で 下から 持って ぴょこぴょこ ゆらす（手は 動かさない）
+  {const hop=Math.abs(Math.sin(t*.004))*26,sway=Math.sin(t*.0026)*.09,hx=W/2+250,foot=ground+8-hop,doll=coverPaperDoll('idle');
+    x.fillStyle='#0004';x.beginPath();x.ellipse(hx,ground+16,40-hop*.4,8,0,0,7);x.fill();
+    x.save();x.translate(hx,H+40);x.rotate(sway);x.translate(-hx,-(H+40));
+    const sg=x.createLinearGradient(hx-7,0,hx+7,0);sg.addColorStop(0,'#9a6a3a');sg.addColorStop(.5,'#d9a868');sg.addColorStop(1,'#8a5a2e');   // わりばしの ような 木の棒
+    x.fillStyle=sg;x.fillRect(hx-6,foot-40,12,H+60-foot);x.fillStyle='#0003';x.fillRect(hx+3,foot-40,3,H+60-foot);
+    if(doll)x.drawImage(doll.cv,hx-doll.ax,foot-doll.ay);
+    x.restore();}
   x.textAlign='center';x.lineJoin='round';
   drawGameLogo(150+Math.sin(t*.003)*6,t);
   // タップしてね
