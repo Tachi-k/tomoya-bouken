@@ -1244,12 +1244,12 @@ let jumpRings=[];
 function drawJumpRings(){for(const r of jumpRings){if(r.t<0)continue;const k=r.t/RING_LIFE,rx=16+r.t*4,ry=rx*.3,a=1-k;
   x.save();x.globalAlpha=a;x.lineCap='round';
   x.strokeStyle='#ffffffcc';x.lineWidth=9*(1-k*.6);x.beginPath();x.ellipse(r.x,r.y,rx,ry,0,0,7);x.stroke();   // 白い ふち
-  x.strokeStyle=JUMP_RING_COL;x.lineWidth=5*(1-k*.5);x.beginPath();x.ellipse(r.x,r.y,rx,ry,0,0,7);x.stroke();
+  x.strokeStyle=r.col||JUMP_RING_COL;x.lineWidth=5*(1-k*.5);x.beginPath();x.ellipse(r.x,r.y,rx,ry,0,0,7);x.stroke();
   x.globalAlpha=a*.8;x.strokeStyle='#fff';x.lineWidth=2;for(const sx of[-1,1]){x.beginPath();x.moveTo(r.x+sx*rx*.95,r.y);x.lineTo(r.x+sx*(rx+10+r.t*.8),r.y-2);x.stroke();}   // 横に 走る 風の線
   x.restore();}}
 function drawFlipHero(p){   // drawScaled の 中で よぶ（足もと基準の 座標）
   const k=1-p.flipT/FLIP_FRAMES,e=1-Math.pow(1-k,2.2),ang=e*Math.PI*2*(p.flipDir||1);
-  const im=HERO_POSE.crouch,ch=heroImgOk(im)?HERO_DRAW_H*im.naturalHeight/HERO_SRC_H:HERO_DRAW_H*.7,cx=p.x+17,cy=p.y+42-ch/2;
+  const im=HERO_POSE.crouch,ch=princessRound?PRINCESS_CROUCH_H*1.22:heroImgOk(im)?HERO_DRAW_H*im.naturalHeight/HERO_SRC_H:HERO_DRAW_H*.7,cx=p.x+17,cy=p.y+42-ch/2;   // ソラ姫も しゃがみの 絵で 回る
   x.save();x.translate(cx,cy);x.rotate(ang);x.translate(-cx,-cy);drawHero(p.x,p.y,p.facing,'crouch',0);x.restore();}
 function doubleJumpActive(p){return p.doubleUsed&&p.jumping&&!p.on&&!p.hole&&!p.climb;}
 function die(cause=''){if(state!=='play')return;deathCause=cause;missX=player.x;missFoot=player.y+player.h;state='dying';deathTick=0;player.vx=0;player.vy=-12.5;player.on=false;sound('hurt');}
@@ -3126,8 +3126,8 @@ else if(assist&&jumpPressed&&!p.on&&!p.hole&&(p.standJump||p.runJump)&&!p.double
   p.vy=p.runJump?-12.5:-14;   // 横ジャンプからの二段ジャンプは、少しだけ低め
   p.doubleUsed=true;p.flipT=FLIP_FRAMES;p.flipDir=p.facing<0?-1:1;p.jumpBuf=0;p.jumping=true;tone(720,.12,'square',.06,0,1180);
   if(mode==='game'&&stage===1&&!inBasement&&!westSide&&!cloudUsed&&p.fromPad&&p.standJump){p.vy=-26;p.toCloud=true;sound('boing');popup(p.x+p.w/2,p.y-30,'ビューン！','#fff',24,50);}   // ひみつの場所：空の雲の面へ
-  jumpRings.push({x:p.x+p.w/2,y:p.y+p.h,t:0},{x:p.x+p.w/2,y:p.y+p.h+4,t:-5});   // 足もとに 空気の輪（IKEMENと 同じ 演出）
-  boom(p.x+p.w/2,p.y+p.h,12,['#fff',JUMP_RING_COL,'#ffdf50'],4);popup(p.x+p.w/2,p.y-8,'二段ジャンプ！','#bfe6ff',18,40);}
+  {const col=princessRound?'#ff7eb6':JUMP_RING_COL;jumpRings.push({x:p.x+p.w/2,y:p.y+p.h,t:0,col},{x:p.x+p.w/2,y:p.y+p.h+4,t:-5,col});}   // ソラ姫は ピンクの 輪   // 足もとに 空気の輪（IKEMENと 同じ 演出）
+  boom(p.x+p.w/2,p.y+p.h,12,['#fff',princessRound?'#ff7eb6':JUMP_RING_COL,'#ffdf50'],4);popup(p.x+p.w/2,p.y-8,'二段ジャンプ！','#bfe6ff',18,40);}
 if(!p.on&&p.runJump&&!p.kickT)p.vx*=RUN_JUMP_SPEED;   // 走りジャンプ中は横に速く進む
 p.vy=Math.min(16,p.vy+.65);
 p.x=Math.max(arenaOn?AX:0,Math.min(world-p.w,p.x+p.vx));
@@ -4979,7 +4979,7 @@ function draw(){
   else if(p.seated)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,shop&&shop.phase==='eat'?shop.t*2:0),true);   // カウンターに すわって 食べる（うしろ姿）
   else if(p.climb&&!p.climb.done)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,p.climb.t),true);   // はしごを登るときは うしろ姿
   else if(cafeDancing()&&p.on&&!p.walking&&!(cafe&&cafe.drink)){const m=danceMove(0),cx=p.x+p.w/2,fy=p.y+p.h;x.save();x.translate(cx+m.dx,fy+m.dy);x.rotate(m.rot);x.translate(-cx,-fy);drawScaled(cx,fy,()=>drawHero(p.x,p.y,m.face||p.facing,m.arms?'jump':'front',0),true);x.restore();}   // 喫茶店：曲に あわせて おどる
-  else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on&&!princessRound)drawScaled(cx,fy,()=>drawFlipHero(p),true);else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
+  else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on)drawScaled(cx,fy,()=>drawFlipHero(p),true);else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
   x.globalAlpha=1;
   if(insideHouse&&onsen)drawOnsenFront();
   if(inBasement&&roomKind==='cafe'&&cafe)drawCafeFront();   // お湯と 手前の岩（tomoyaの体を かくす）
