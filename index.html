@@ -2436,10 +2436,11 @@ function cannonHeights(p){
   const nearby=platforms.filter(q=>q.y<ground&&q.h===18&&q.x+q.w>=p.x-120&&q.x<=p.x+W);
   const pad=nearby.sort((a,b)=>Math.abs(a.x+a.w/2-p.x)-Math.abs(b.x+b.w/2-p.x))[0];
   const padH=p.on&&p.y+p.h<ground-2?ground-p.y-p.h:pad?ground-pad.y:ground-(stage===1?310:315);
+  const feetH=heroH-Math.max(60,Math.ceil(heroH)+8)+radius+3;   // 足もとの 弾（ジャンプで よける）
   return [
-    {height:heroH-Math.max(60,Math.ceil(heroH)+8)+radius+3,label:'足もと'},
+    {height:feetH,label:'足もと'},
     {height:lookCrouchH+radius+3,label:'頭の高さ'},   // しゃがめば よけられる
-    {height:padH,label:'台の足もと'},
+    {height:padH+feetH,label:'台の足もと'},   // 台の上でも 地面と 同じ 足もとの 高さ（前は 台に めりこんでいた）
     {height:padH+lookCrouchH+radius+3,label:'台の頭の高さ'},
     {height:padH+lookH+radius+8,label:'台の頭上'}
   ];
