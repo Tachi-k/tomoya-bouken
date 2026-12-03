@@ -3311,7 +3311,13 @@ function drawFootAnchoredSprite(context,sprite,cx,footY,height,facing=1){
   context.restore();
   return true;
 }
-const PRINCESS_IMG={};for(const k of['front','left','right','back','jump-front','jump-left','jump-right','crouch-left','crouch-right']){const im=new Image();im.src='img/princess/'+k+'.png';PRINCESS_IMG[k]=im;}
+const PRINCESS_IMG={};
+// 絵の 読みこみに 失敗したら（スマホの 電波が 弱いとき など）、少し 待って 読みこみ直す
+function loadPrincessImg(k,tries=0){const im=PRINCESS_IMG[k]||new Image();PRINCESS_IMG[k]=im;
+  im.onerror=()=>{if(tries<6)setTimeout(()=>{im.src='img/princess/'+k+'.png?r='+(tries+1);loadPrincessImg(k,tries+1)},1500*(tries+1))};
+  if(!tries)im.src='img/princess/'+k+'.png';}
+for(const k of['front','left','right','back','jump-front','jump-left','jump-right','crouch-left','crouch-right'])loadPrincessImg(k);
+function princessImgOk(im){return !!(im&&im.complete&&im.naturalWidth)}
 const PRINCESS_H=57;
 const PRINCESS_CROUCH_H=40;   // しゃがんだ時の 高さ（頭の 大きさが 立ち絵と そろう高さ）   // 絵の 高さ（ティアラまで）
 const PRINCESS_SIDE_ARM=[[.48,.39],[.58,.39],[.67,.45],[.79,.46],[.84,.51],[.79,.57],[.67,.56],[.54,.53],[.48,.47]];
@@ -3323,8 +3329,9 @@ function drawPrincessImg(px,py,f,X,pose,stride,t){
     if(drawFootAnchoredSprite(X,PRINCESS_IMG['jump-'+direction],px+17,py+46,PRINCESS_H))return true;
     if(drawFootAnchoredSprite(X,PRINCESS_IMG['jump-front'],px+17,py+46,PRINCESS_H))return true;
   }
-  const im=PRINCESS_IMG[pose==='back'?'back':walk||pose==='sideStand'||pose==='dig'||jump?direction:'front'];
-  if(!im||!im.complete||!im.naturalWidth)return false;
+  // その ポーズの 絵が まだ なければ、読みこめている ほかの 姫の 絵で 代わりに 描く
+  const im=[pose==='back'?'back':walk||pose==='sideStand'||pose==='dig'||jump?direction:'front','front',direction,'right','left'].map(k=>PRINCESS_IMG[k]).find(princessImgOk);
+  if(!im)return false;
   const sw=im.naturalWidth,sh=im.naturalHeight,scale=PRINCESS_H/sh,w=sw*scale,h=PRINCESS_H,ph=stride*.19;
   const climb=pose==='back'&&t>0;
   const bob=walk?(1-Math.cos(ph*2))*.48:climb?Math.abs(Math.sin(t*.45))*2:0;
@@ -3355,6 +3362,7 @@ function drawPrincessImg(px,py,f,X,pose,stride,t){
 function drawPartner(px,py,facing,X=x,pose='front',stride=0){X.save();X.translate(px+17,py+46);X.scale(1.22,1.22);X.translate(-(px+17),-(py+46));try{drawPartnerBody(px,py,facing,X,pose,stride)}finally{X.restore()}}   // 主人公の 大きさに つり合うよう 姫を 少し 大きく
 function drawPartnerBody(px,py,facing,X=x,pose='front',stride=0){const f=facing>=0?1:-1,t=state==='ending'?endT:Math.floor(performance.now()/16.7);
   if(drawPrincessImg(px,py,f,X,pose,stride,t))return;   // 絵（img/princess）が 読みこめていれば そちらで 描く
+  return;   // 絵が ひとつも 読みこめていない ときは 描かない（下の 昔の 手描きの 姫は ソラ姫と ちがう姿なので 出さない）
   const hair='#7a4330',hairLight='#a0603f',skin='#ffe4cc',gown='#ff9fcf',gownLight='#ffd6ec',gownShade='#ef77b4';
   const o=(cx,cy,rx,ry,col)=>ell(cx,cy,rx,ry,col,X);
   X.save();X.translate(px+17,py+46);
