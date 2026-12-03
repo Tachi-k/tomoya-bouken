@@ -2058,7 +2058,7 @@ function selectArcadeGame(game){
   arcadeGame=game;arcade.classList.toggle('maze-open',game==='maze');arcade.classList.toggle('slots-open',game==='slots');mazePanel.hidden=game!=='maze';slotsPanel.hidden=game!=='slots';
   document.getElementById('arcadeTitle').textContent=game==='maze'?'きらきら迷路':'はしごの先のあそび場';
   if(game==='maze')resetMaze();
-  else{drawSlots([1,0,3]);slotPayout.hidden=true;slotSpun=false;showSlotRank(null,false);slotStatus.textContent='まわすを押してスタート';}
+  else{drawSlots([1,0,3]);slotPayout.hidden=true;slotSpun=false;slotSpin.disabled=false;showSlotRank(null,false);slotStatus.textContent='まわすを押してスタート';}
 }
 
 function resetMaze(){
