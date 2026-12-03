@@ -3619,7 +3619,7 @@ function drawDemoCredits(){const L=creditsDesert(),sy=H+40-demoCredits.t*.9;
 function chooseEndingSong(){
   if(princessRound)return 'rare';   // 3周目（ソラ姫の冒険）はレアエンディングだけ
   const roll=Math.random();
-  return roll<.1?'rare':roll<.75?'wedding':'ending';
+  return roll<.72?'wedding':'ending';   // レアエンディングは なし（姫との 2人か、1人の エンディング）
 }
 const VICTORY_FLIGHT_FRAMES=54;
 // ===== エンディングのアニメーション（約9秒・タップで飛ばせる）=====
