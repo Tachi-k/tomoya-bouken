@@ -1853,6 +1853,66 @@ function drawBasementBg(){
   for(const rx of[lx,lx+40]){x.fillStyle=rail;x.save();x.translate(rx-lx,0);x.fillRect(lx-3,0,6,ground);x.restore();}
   for(let yy=24;yy<ground;yy+=28){x.fillStyle='#a8743a';x.fillRect(lx,yy-2,40,5);x.fillStyle='#00000040';x.fillRect(lx,yy+3,40,2);}
   x.fillStyle='#ffdf50';x.font='bold 18px system-ui';x.textAlign='center';x.shadowColor='#000a';x.shadowBlur=4;x.fillText('↑ 地上へ',lx+20,ground-150);x.shadowBlur=0;x.textAlign='left';}
+const TEMPLE_GLYPHS=[
+  [[[0,11],[4,1],[8,11]],[[2,7],[6,7]]],
+  [[[0,2],[8,2],[4,7],[8,11],[0,11]]],
+  [[[4,0],[8,5],[4,10],[0,5],[4,0]],[[4,10],[4,13]]],
+  [[[0,1],[0,11],[8,11]],[[0,5],[6,5],[6,1]]],
+  [[[0,3],[8,3]],[[4,0],[4,12]],[[0,10],[4,7],[8,10]]],
+  [[[0,11],[0,1],[4,1],[8,5],[4,9],[0,9]]],
+  [[[0,1],[4,5],[8,1]],[[0,6],[4,10],[8,6]]],
+  [[[0,1],[8,1],[8,7],[3,7],[3,11],[8,11]]]
+];
+const TEMPLE_MURALS=[
+  {glyphs:[2,0,4,7,1,5,3],paint:'#e0ad70',paths:[
+    [[17,47],[33,33],[47,47],[63,29],[84,47]],[[17,47],[84,47]],
+    [[42,19],[39,12],[43,6],[51,6],[55,12],[52,19],[47,22],[42,19]],
+    [[47,1],[47,-3]],[[58,4],[62,1]],[[62,13],[68,13]],[[36,4],[32,1]],[[33,13],[27,13]]
+  ]},
+  {glyphs:[5,1,3,6,0,2,7],paint:'#df9b81',paths:[
+    [[34,49],[34,25],[47,14],[61,25],[61,49]],[[22,49],[22,22],[47,5],[73,22],[73,49]],
+    [[20,49],[75,49]],[[40,48],[40,30],[47,24],[55,30],[55,48]],
+    [[14,31],[8,25],[14,19],[18,25],[14,31]],[[81,31],[77,25],[81,19],[87,25],[81,31]]
+  ]},
+  {glyphs:[0,6,4,2,5,7,1],paint:'#daba77',paths:[
+    [[14,10],[14,49]],[[82,10],[82,49]],[[8,43],[26,43]],[[70,43],[88,43]],
+    [[14,16],[27,25],[39,30],[50,32],[61,30],[72,24],[82,16]],
+    [[14,32],[27,37],[39,42],[50,44],[61,42],[72,37],[82,32]],
+    [[27,25],[27,37]],[[39,30],[39,42]],[[50,32],[50,44]],[[61,30],[61,42]],[[72,24],[72,37]]
+  ]},
+  {glyphs:[7,3,2,1,6,5,4],paint:'#bfc2a5',paths:[
+    [[47,9],[63,23],[47,45],[31,23],[47,9]],[[31,23],[63,23]],[[42,23],[47,45],[53,23],[47,9],[42,23]],
+    [[25,42],[14,42],[20,35],[25,42]],[[69,42],[81,42],[75,35],[69,42]],
+    [[47,1],[47,-3]],[[26,13],[21,9]],[[67,13],[72,9]],[[20,25],[14,25]],[[73,25],[80,25]]
+  ]},
+  {glyphs:[4,0,1,5,7,2,6],paint:'#e2aa78',paths:[
+    [[39,31],[31,22],[30,14],[33,7],[40,2],[54,2],[62,7],[65,14],[64,22],[56,31],[39,31]],
+    [[44,31],[40,17],[42,8],[47,2],[52,8],[54,17],[51,31]],
+    [[39,31],[43,43]],[[56,31],[52,43]],[[41,43],[54,43],[52,50],[43,50],[41,43]],
+    [[14,18],[20,18]],[[17,15],[17,21]],[[75,12],[82,12]],[[78,9],[78,15]],[[68,39],[74,39]]
+  ]}
+];
+function traceTempleCarving(paths){
+  x.beginPath();
+  for(const [first,...rest] of paths){
+    x.moveTo(first[0],first[1]);
+    for(const [px,py] of rest)x.lineTo(px,py);
+  }
+  x.stroke();
+}
+function drawTempleMural(cx,cy,mural){
+  x.save();x.translate(cx-63,cy);
+  x.fillStyle='#221d25bb';x.fillRect(0,0,126,99);
+  x.strokeStyle='#9e806166';x.strokeRect(3,3,120,93);
+  x.strokeStyle=mural.paint;x.lineCap='round';x.lineJoin='round';
+  x.globalAlpha=.54;x.lineWidth=1.2;
+  x.beginPath();x.moveTo(12,27);x.lineTo(114,27);x.moveTo(12,89);x.lineTo(114,89);x.stroke();
+  for(const [i,glyph] of mural.glyphs.entries()){
+    x.save();x.translate(13+i*15,10);traceTempleCarving(TEMPLE_GLYPHS[glyph]);x.restore();
+  }
+  x.translate(15,34);x.lineWidth=2;x.globalAlpha=.76;traceTempleCarving(mural.paths);
+  x.restore();
+}
 function drawTempleBg(){
   x.fillStyle='#201d25';x.fillRect(0,0,W,H);
   const scroll=camera*.52,now=Date.now();
@@ -1874,6 +1934,10 @@ function drawTempleBg(){
     x.fillStyle=glow;x.fillRect(tx-140,27,280,280);
     x.fillStyle='#80624d';x.fillRect(tx-4,171,8,28);
     ell(tx,166,8,12+flame,'#ff792a');ell(tx,170,4,7,'#fff0b0');
+  }
+  for(let cx=350,i=0;cx<=scroll+W+65;cx+=355,i++){
+    if(cx<scroll-65)continue;
+    drawTempleMural(cx,i%2?214:204,TEMPLE_MURALS[i%TEMPLE_MURALS.length]);
   }
   x.restore();
 }
