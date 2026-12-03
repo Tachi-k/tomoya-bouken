@@ -914,7 +914,15 @@ function bus(){
     try{const conv=audioCtx.createConvolver(),len=Math.floor(audioCtx.sampleRate*2.4),ir=audioCtx.createBuffer(2,len,audioCtx.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}conv.buffer=ir;const rg=audioCtx.createGain();rg.gain.value=.3;bgmBus.connect(conv);conv.connect(rg);rg.connect(audioOutput())}catch(_){}}
   return bgmBus}
 function bnote(freq,t,dur,type,vol,endF){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(endF)o.frequency.exponentialRampToValueAtTime(endF,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus());o.start(t);o.stop(t+dur+.02)}
-function hat(t,vol,len=.045){if(!noiseBuf){noiseBuf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.12),audioCtx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=len>.05?2500:7000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(bus());s.start(t);s.stop(t+len+.01)}
+function whiteNoiseBuffer(){
+  if(!noiseBuf){
+    noiseBuf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.12),audioCtx.sampleRate);
+    const d=noiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  return noiseBuf;
+}
+function hat(t,vol,len=.045){const s=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();s.buffer=whiteNoiseBuffer();f.type='highpass';f.frequency.value=len>.05?2500:7000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(bus());s.start(t);s.stop(t+len+.01)}
 // ストリングス風パッド（ノコギリ波2本をデチューン＋ローパス）
 function pad(ms,t,dur,vol){const f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();f.type='lowpass';f.frequency.value=1500;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.25);g.gain.setValueAtTime(vol,t+Math.max(.26,dur-.3));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.3);f.connect(g);g.connect(bus());for(const m of ms)for(const d of[-7,7]){const o=audioCtx.createOscillator();o.type='sawtooth';o.frequency.value=mf(m);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+dur+.35)}}
 // ブラス風リード
@@ -1538,9 +1546,23 @@ function resetTemplePlayer(inv){
   player.jumpLock=!!(keys.jump||padJump);
   camera=followCamera(player.x);state='play';
 }
+function playTemplePlankCrack(index){
+  if(!musicOn||!audioCtx||audioCtx.state!=='running')return;
+  const t=audioCtx.currentTime;
+  const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  source.buffer=whiteNoiseBuffer();filter.type='bandpass';filter.Q.value=.8;
+  filter.frequency.setValueAtTime(1500+(index%4)*180,t);
+  filter.frequency.exponentialRampToValueAtTime(410,t+.075);
+  gain.gain.setValueAtTime(.0001,t);
+  gain.gain.exponentialRampToValueAtTime(.23,t+.004);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.09);
+  source.connect(filter);filter.connect(gain);gain.connect(audioOutput());
+  source.start(t);source.stop(t+.1);
+}
 function moveTemplePlatforms(p){
   roomT++;
   for(const b of platforms){
+    if(b.bridgePlank!==undefined&&templePlankFallAge(b)===0)playTemplePlankCrack(b.bridgePlank);
     if(!b.range)continue;
     const previous=b.x;
     const riding=p.on&&Math.abs(p.y+p.h-b.y)<1&&p.x+p.w>b.x&&p.x<b.x+b.w;
@@ -1563,7 +1585,8 @@ function updateTempleGoal(p){
   if(templeBridgeStarted===null&&p.on&&p.y+p.h===ground&&pc>=TEMPLE_BRIDGE.left&&pc<TEMPLE_BRIDGE.right){
     templeBridgeStarted=roomT;
     popup(pc,ground-92,'橋が くずれる！','#ffe6a1',21,45);
-    tone(130,.24,'triangle',.06,0,55);
+    tone(155,.25,'triangle',.065,0,68);
+    tone(215,.17,'triangle',.038,.12,104);
   }
   const checkpoint=TEMPLE_CHECKPOINTS.find(sx=>sx>templeCheckpoint&&Math.abs(pc-sx)<27);
   if(checkpoint&&p.y+p.h<=ground){
