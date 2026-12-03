@@ -1335,14 +1335,15 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
     if(s.kind==='gate'){
       if(d.got.length<3){if(pc>s.x-70){p.x=Math.min(p.x,s.x-70-p.w/2);p.vx=0;}
         if(near){if(s.st!=='block'){s.st='block';s.lt=0;}s.lt++;}else s.st='wait';continue;}
-      if(s.st==='wait'||s.st==='block'){if(near){s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);}else continue;}}
+      if(s.st==='wait'||s.st==='block'){if(near){s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);   // 3まい そろっていたら すぐに 通す
+          d.gateOpen=true;score+=3000;popup(s.x,ground-230,'ミッション コンプリート！ +3000','#ffdf50',30,150);sound('oneup');}else continue;}}
     else if(s.st==='wait'){if(!near)continue;s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);}
-    if(s.st==='talk'&&s.kind==='gate'&&pc>s.x-70){p.x=Math.min(p.x,s.x-70-p.w/2);p.vx=0;}   // 話し終わるまでは 気球へ 行けない
     if(s.st==='talk'){s.lt++;if(s.lt>(s.kind==='gate'?120:150)){s.lt=0;s.line++;
       if(s.line>=s.lines.length){s.st='vanish';boom(s.x,ground-50,26,['#e8c48a','#c99a5a','#fff3d6'],5);tone(520,.5,'sine',.03,0,180);
-        if(s.kind==='gate'){d.gateOpen=true;score+=3000;popup(s.x,ground-170,'ミッション コンプリート！ +3000','#ffdf50',30,150);sound('oneup');}}}}
+}}}
   }
 }
+function desertSafe(p){if(!desert||!desertOut())return false;const g=desert.strangers.find(s=>s.kind==='gate');return !!g&&p.x+p.w/2>g.x-420;}   // 気球の 手前（謎の人物の まわり）では 敵に やられない
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
   score+=1000;sound('treasure');boom(it.x,it.y,30,['#fff3d6','#ffdf50','#d0302a'],6);
   popup(it.x,it.y-40,'機密文書 '+d.got.length+'/3  +1000','#fff3c0',26,120);
@@ -3913,7 +3914,7 @@ for(const e of enemies){if(!e.alive)continue;
   if(e.y>H+100){const floats=platforms.filter(b=>!b.camel&&b.y<ground-1&&b.x+b.w<=enemyRightEdge&&(stage!==2||b.x+b.w<AX));
     const pl=floats.reduce((best,b)=>!best||Math.abs(b.x+b.w/2-e.spawnX)<Math.abs(best.x+best.w/2-e.spawnX)?b:best,null);
     e.x=pl.x+pl.w/2-e.w/2;e.y=pl.y-e.h-140;e.vy=0;e.respawns++;e.grounded=false;e.dir=e.respawns%2?1:-1;e.home=null;e.perchT=240+Math.floor(Math.random()*180);continue;}
-  if(rect(p,e)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p)&&p.vy<0;   // 二段ジャンプで 上がっている間だけ 敵を はじく（下がっている間は ふつうに ミス）
+  if(rect(p,e)&&!desertSafe(p)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p)&&p.vy<0;   // 二段ジャンプで 上がっている間だけ 敵を はじく（下がっている間は ふつうに ミス）
     if(!spinning&&oldY+p.h<=e.y+14&&p.vy>0){e.alive=false;p.vy=-9;score+=e.type==='boar'?100:e.type==='hop'?80:50;sound('stomp');}
     // 上から降ってきた敵が頭に当たっても、ミスにせず跳ね返す
     else if(spinning?!(e.kick>0):e.vy>1&&e.y+e.h-e.vy<=p.y+12){e.vy=-7;e.dir=(e.x+e.w/2<p.x+p.w/2)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');
