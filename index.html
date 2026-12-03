@@ -541,7 +541,7 @@ function loadStage(n){
   stopStageClearAudio();
   stopBossSounds();
   for(const audio of Object.values(villageSounds))stopJingle(audio);
-  stage=n;stageStartScore=score;stageStartCoinProgress=coinProgress;stageStartDiamonds=diamonds;diamondVaultUsed=false;bonusLoot=null;bonusResult=null;try{if(n===1){mp3Restart('field1');if(mp3Cur!=='princess1')mp3Restart('princess1')}if(n===2)mp3Restart('princess2')}catch(_){}balls=[];cannonWarn=null;cannonShot=null;cannonT=60*8;lastSafeX=stageStartX();bonusUsed[n]=false;rainGapCrossed=false;roomKind='basement';roomT=0;inBasement=false;surface=null;secret={x:n===1?2520:STAGE2_OFFSET+840,used:false};items=[];popups=[];spots=[];holes=[];digCooldown=0;deathTick=0;goalTick=0;camera=0;coins=[];enemies=[];platforms=[];rocks=[];waves=[];parts=[];boss=null;arenaOn=false;shake=0;
+  stage=n;stageStartScore=score;stageStartCoinProgress=coinProgress;stageStartDiamonds=diamonds;diamondVaultUsed=false;bonusLoot=null;bonusResult=null;try{if(n===1){mp3Restart('field1');mp3Restart('desert');if(mp3Cur!=='princess1')mp3Restart('princess1')}if(n===2)mp3Restart('princess2')}catch(_){}balls=[];cannonWarn=null;cannonShot=null;cannonT=60*8;lastSafeX=stageStartX();bonusUsed[n]=false;rainGapCrossed=false;roomKind='basement';roomT=0;inBasement=false;surface=null;secret={x:n===1?2520:STAGE2_OFFSET+840,used:false};items=[];popups=[];spots=[];holes=[];digCooldown=0;deathTick=0;goalTick=0;camera=0;coins=[];enemies=[];platforms=[];rocks=[];waves=[];parts=[];boss=null;arenaOn=false;shake=0;
   westSide=false;westArea=null;eastArea=null;westVisited=false;skyRope=null;camEase=0;if(n===1)cloudUsed=false;
   if(n===1){
     world=4300;
@@ -1114,7 +1114,7 @@ const MP3_BGM={
   princess1:{src:'audio/bgm-princess-waltz.mp3'}, // ソラ姫の周の オープニングと 1面（BGMの設定に かかわらず いつも この曲）
   princess2:{src:'audio/bgm-princess-brave.mp3'}, // ソラ姫の周の 2面
   princessBoss:{src:'audio/bgm-princess-boss.mp3'}, // ソラ姫の周の ボス戦（Princess of Light）
-  desert:{src:'audio/bgm-desert.mp3'} // 3周目 ゴビの砂漠（ファイルが なければ ファミコン風の 砂漠の曲）
+  desert:{src:'audio/bgm-desert.mp3'} // 3周目 ゴビの砂漠（Secrets of the Gobi）
 };
 // ページを開いたときは必ずファミコン風BGMから始める。
 let mp3Enabled=true;   // 最初は 本格サウンド
@@ -1180,6 +1180,7 @@ function bgmTick(){
   }
   const playingArrangement=mp3Tick();
   if(audioCtx&&(princessRound&&mode==='game'||mode==='opening'&&opening&&opening.rescue)){mp3Load(mp3Get('princess1'));mp3Load(mp3Get('princess2'));mp3Load(mp3Get('princessBoss'));}   // ソラ姫の周の 曲を 先読み
+  if(audioCtx&&desertRound&&mode==='game'&&stage===1)mp3Load(mp3Get('desert'));   // 砂漠の 曲を 先読み
   const waitForArrangement=(mp3Enabled&&((s==='field'&&stage===1)||s==='field2'||s==='boss'||state==='ending'))||princessSong(s);   // 読みこみ中も ファミコン風は 鳴らさない
   if(playingArrangement||waitForArrangement){curSong=s;bgmNext=0;return}
   if(!audioCtx||audioCtx.state!=='running')return;
