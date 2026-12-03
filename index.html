@@ -508,6 +508,20 @@ function swapStage1Side(toWest){
   westSide=toWest;parts=[];balls=[];cannonWarn=null;cannonShot=null;
   const p=player;p.hole=null;p.x=toWest?world-p.w-8:8;p.facing=toWest?-1:1;lastSafeX=p.x;camera=followCamera(p.x);
 }
+let cameraLift=0;
+function updateCameraLift(){
+  if(mode!=='game'||state!=='play'||!player||player.climb||bossIntroLong()||
+     (inBasement&&roomKind!=='cloud'&&roomKind!=='sky')){
+    cameraLift=0;return;
+  }
+  // 当たり判定ではなく、描画される頭の位置を基準に高さを調整する。
+  const jumping=player.jumping&&!player.on;
+  const headY=player.y+player.h-heroLookH(false)-12;
+  const target=jumping?Math.min(180,Math.max(0,136-headY)):0;
+  cameraLift+=(target-cameraLift)*(target>cameraLift?.24:.11);
+  if(jumping)cameraLift=Math.max(cameraLift,48-headY);
+  if(cameraLift<.1)cameraLift=0;
+}
 function followCamera(px){
   if(arenaOn)return AX;
   if(westSide&&stage===1&&!inBasement)return Math.max(0,Math.min(world-W,px-(W-280)));
@@ -520,6 +534,7 @@ const VAULT_DIAMONDS=3,VAULT_X=STAGE2_OFFSET+2300+STAGE2_GAP+STAGE2_CAFE_PAD;
 let coinProgress=0,coinEarned=0,stageStartCoinProgress=0,diamonds=0,stageStartDiamonds=0;
 let diamondVaultUsed=false,bonusLoot=null,bonusResult=null;
 function loadStage(n){
+  cameraLift=0;
   victoryFlight=null;
   if(n===1)pickBalloonKind();
   villagers=[];talk=null;insideHouse=null;onsen=null;omikuji=null;if(cafe&&mode==='title')cafe=null;
@@ -5136,7 +5151,7 @@ function draw(){
   if(state==='ending'){drawEnding();return}
   x.save();if(shake>0)x.translate((realRandom()-.5)*shake*.8,(realRandom()-.5)*shake*.8);
   if(inBasement){if(roomKind==='basement')drawBasementBg();else if(roomKind==='village')drawVillageBg();else if(roomKind==='cafe')drawCafeBg();else if(inTemple())drawTempleBg();else drawBonusBg();}else drawSky();
-  x.save();x.translate(-camera,0);
+  x.save();x.translate(-camera,cameraLift);
   if(!inBasement){const hg=x.createLinearGradient(0,ground-70,0,ground);hg.addColorStop(0,WINTER?'#ffffff':stage===2?'#8a6aa4':'#9ad88f');hg.addColorStop(1,WINTER?(stage===2?'#c8bcd8':'#cfdcea'):stage===2?'#5a3f74':'#5fa865');
     for(let i=0;i<world/300;i++){const hx=i*300+90;if(hx+120<camera||hx-120>camera+W)continue;x.fillStyle=hg;x.beginPath();x.arc(hx,ground+50,115,Math.PI,0);x.fill();
       x.fillStyle=stage===2?'#a88ac022':'#ffffff33';x.beginPath();x.arc(hx-20,ground+50,100,Math.PI*1.15,Math.PI*1.55);x.lineTo(hx-20,ground+50);x.closePath();x.fill();
@@ -5604,7 +5619,7 @@ const RUN_JUMP_SPEED=1.35;     // 走りジャンプの横の速さ（ふつう�
 // 1コマの時間は毎回わずかにぶれる。そのままだと「更新0回のコマ」と「2回のコマ」が混ざってカクつくので、
 // 60Hz・120Hz・30Hz の画面に近い時間はちょうどの値にそろえる
 function snapFrameTime(dt){for(const n of[.5,1,2])if(Math.abs(dt-STEP*n)<1.2)return STEP*n;return dt}
-function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();acc-=STEP;}mp3LoopCheck();draw();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();requestAnimationFrame(loop)}
+function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();requestAnimationFrame(loop)}
 mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
 requestAnimationFrame(loop);
 
