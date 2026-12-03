@@ -2427,17 +2427,21 @@ document.addEventListener('keydown',event=>{
 
 // ===== 大砲の弾：ときどき画面の右から飛んでくる =====
 // 弾の高さ。「頭をかすって見えるのに当たらない」高さ（以前の「少し上」）は使わない
+// 見た目の 体の 高さ（大砲の弾は 見た目の 頭で 当たる。当たり判定の 箱より 絵の ほうが 背が高いので）
+function heroLookH(crouch){const sc=CHAR_SCALE*HERO_GROW*1.15;
+  if(princessRound)return (crouch?PRINCESS_CROUCH_H:PRINCESS_H)*1.22*sc;
+  const ci=HERO_POSE.crouch;return (crouch?HERO_DRAW_H*(heroImgOk(ci)?ci.naturalHeight/HERO_SRC_H:.74):HERO_DRAW_H)*sc;}
 function cannonHeights(p){
-  const heroH=p.h*CHAR_SCALE*HERO_GROW*1.15, radius=14*1.4;
+  const heroH=p.h*CHAR_SCALE*HERO_GROW*1.15, radius=14*1.4, lookH=heroLookH(false), lookCrouchH=heroLookH(true);
   const nearby=platforms.filter(q=>q.y<ground&&q.h===18&&q.x+q.w>=p.x-120&&q.x<=p.x+W);
   const pad=nearby.sort((a,b)=>Math.abs(a.x+a.w/2-p.x)-Math.abs(b.x+b.w/2-p.x))[0];
   const padH=p.on&&p.y+p.h<ground-2?ground-p.y-p.h:pad?ground-pad.y:ground-(stage===1?310:315);
   return [
     {height:heroH-Math.max(60,Math.ceil(heroH)+8)+radius+3,label:'足もと'},
-    {height:heroH*.72+radius+3,label:'頭の高さ'},
+    {height:lookCrouchH+radius+3,label:'頭の高さ'},   // しゃがめば よけられる
     {height:padH,label:'台の足もと'},
-    {height:padH+heroH*.72+radius+3,label:'台の頭の高さ'},
-    {height:padH+heroH+radius+8,label:'台の頭上'}
+    {height:padH+lookCrouchH+radius+3,label:'台の頭の高さ'},
+    {height:padH+lookH+radius+8,label:'台の頭上'}
   ];
 }
 let balls=[],cannonWarn=null,cannonT=60*8,cannonShot=null;   // cannonShot: 撃った直後の大砲（反動と発射の炎を描く）
@@ -2455,7 +2459,7 @@ function updateCannon(p,oldY){
   for(const b of balls){
     if(b.dead){b.vy+=.5;b.y+=b.vy;b.x+=b.vx*.3;continue}
     b.x+=b.vx;if(Math.random()<.5)parts.push({x:b.x+b.r,y:b.y+(Math.random()-.5)*8,vx:1+Math.random(),vy:(Math.random()-.5)*.6,life:14,max:14,col:Math.random()<.5?'#ff9a3c':'#888',s:4,g:0});
-    const sc=CHAR_SCALE*HERO_GROW*1.15,cx=p.x+p.w/2,foot=p.y+p.h,hw=p.w*sc/2,top=foot-p.h*sc*(p.crouching?.72:1),br=b.r*1.4;
+    const sc=CHAR_SCALE*HERO_GROW*1.15,cx=p.x+p.w/2,foot=p.y+p.h,hw=p.w*sc/2,top=foot-heroLookH(p.crouching)*.92,br=b.r*1.4;   // 見た目の 頭（かみの 先は すこし おまけ）で 当たる
     const nx=Math.max(cx-hw,Math.min(b.x,cx+hw)),ny=Math.max(top,Math.min(b.y,foot));
     if(Math.hypot(b.x-nx,b.y-ny)<=br){
       if(doubleJumpActive(p)){b.dead=true;b.vx=(b.x<cx?-1:1)*24;b.vy=-8;sound('bounce');boom(b.x,b.y,8,['#fff','#bfe6ff'],4);}
