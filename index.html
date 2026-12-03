@@ -552,7 +552,8 @@ function loadStage(n){
     addPerchEnemies([1,4,7,10]);
     platforms.push({x:CLOUD_SPOT_X-36,y:ground-70,w:72,h:16,cloudPad:true});   // 雲の面へ飛ぶための台
     [[2,'gem'],[4,'coins'],[7,'heart'],[9,'gem'],[13,'chest'],[16,'gem']].forEach(([k,t])=>spots.push({x:k*240+120,type:t,found:false}));
-    banner((NEWYEAR||MERRY)&&mode==='game'?(NEWYEAR?'あけまして おめでとう！':'メリークリスマス！'):'STAGE 1',princessRound&&mode==='game'?'ソラ姫の冒険がはじまる！':(NEWYEAR||MERRY)&&mode==='game'?'STAGE 1　そよかぜの丘':'そよかぜの丘');
+    if(desertRound&&mode==='game')setupDesert();else desert=null;
+    if(desertRound&&mode==='game')banner('STAGE 1','ゴビの砂漠　機密文書を さがせ！');else banner((NEWYEAR||MERRY)&&mode==='game'?(NEWYEAR?'あけまして おめでとう！':'メリークリスマス！'):'STAGE 1',princessRound&&mode==='game'?'ソラ姫の冒険がはじまる！':(NEWYEAR||MERRY)&&mode==='game'?'STAGE 1　そよかぜの丘':'そよかぜの丘');
   }else{
     AX=STAGE2_OFFSET+3840;world=AX+960;
     platforms.push({x:0,y:ground,w:STAGE2_OFFSET,h:75});
@@ -681,10 +682,10 @@ function buryHole(h){const list=inHole(h),n=list.length;if(!n)return;list.forEac
 
 // ===== 宝物：キラキラ光る地面を掘ると出てくる =====
 const ITEM_INFO={coin:{pts:10},gem:{pts:300},chest:{pts:1000},heart:{pts:0}};
-function spawnItem(type,x0){items.push({type,x:x0,y:ground-14,vx:(Math.random()<.5?-1:1)*(1.5+Math.random()*2),vy:-9-Math.random()*2.5,t:720})}
+function spawnItem(type,x0){items.push({type,x:x0,y:ground-14,vx:(Math.random()<.5?-1:1)*(1.5+Math.random()*2),vy:-9-Math.random()*2.5,t:type==='doc'?Infinity:720,docId:type==='doc'?'sand':undefined})}
 function revealTreasure(h){
   const sp=spots.find(s=>!s.found&&s.x>=h.x-6&&s.x<=h.x+h.w+6);
-  if(sp){sp.found=true;sparkleFx(h.x+h.w/2);if(sp.type==='coins')for(let i=0;i<5;i++)spawnItem('coin',h.x+h.w/2);else spawnItem(sp.type==='heart'?heartType():sp.type,h.x+h.w/2);popup(h.x+h.w/2,ground-50,'お宝発見！','#7fe3ff',26);sound('treasure');}
+  if(sp){sp.found=true;sparkleFx(h.x+h.w/2);if(sp.type==='coins')for(let i=0;i<5;i++)spawnItem('coin',h.x+h.w/2);else spawnItem(sp.type==='heart'?heartType():sp.type,h.x+h.w/2);popup(h.x+h.w/2,ground-50,sp.type==='doc'?'何か 埋まっていた！':'お宝発見！','#7fe3ff',26);sound('treasure');}
   else if(arenaOn){if(Math.random()<.08)spawnItem(heartType(),h.x+h.w/2)}
   else if(Math.random()<.18)spawnItem('coin',h.x+h.w/2)}
 function sparkleFx(x0){boom(x0,ground,16,['#fff','#7fe3ff','#ffdf50'],5)}
@@ -718,6 +719,7 @@ function collectItem(it){const cx=it.x;
     sound('treasure');boom(cx,it.y,30,['#ffdf50','#fff','#ff9a3c']);
   }
   else if(it.type==='heart'){addLife(cx,it.y-20);}
+  else if(it.type==='doc'){collectDoc(it);}
   else if(it.type==='signHeart'){addLife(cx,it.y-30,1);score+=SIGN_HEART_BONUS;sound('oneup');boom(cx,it.y,30,['#ff9ad5','#fff','#ffd24a']);popup(cx,it.y-70,'ありがとうの ハート！ +'+SIGN_HEART_BONUS,'#ff9ad5',24,120);}
   else if(it.type==='key'){hasKey=true;keyCelebrate={t:0};sound('treasure');sound('oneup');boom(cx,it.y,40,['#ffdf50','#fff','#ff9ad5'],8);}
   else if(it.type==='goldHeart'){addLife(cx,it.y-30,1);score+=GOLD_HEART_BONUS;sound('treasure');boom(cx,it.y,28,['#ffd24a','#fff','#ff9ad5']);popup(cx,it.y-70,'金のハート！ +'+GOLD_HEART_BONUS,'#ffd24a',24,110);}
@@ -1094,7 +1096,7 @@ function currentSong(){if(endSong.on)return null;   // エンディングの曲�
   if(mode==='opening'||xmasIntro)return null;
   if(mode==='title')return null;   // デモの曲は demoAudio で、場面が変わっても流し続ける
   if(inTemple()&&(state==='play'||state==='goal'))return 'temple';
-  if(inBasement&&state==='play')return roomKind==='basement'?'basement':roomKind==='cafe'?'village':roomKind==='village'?(villageCalm()>.35?'village':'field2'):'bonus';if(state==='ending'||state==='endingCut')return endingRare?'rare':endingPair?'wedding':'ending';if(state!=='play')return null;if(bossIntroLong()||(arenaOn&&boss&&boss.st==='dead'))return null;if(arenaOn&&boss&&boss.st!=='dead')return 'boss';return stage===2?'field2':'field';
+  if(inBasement&&state==='play')return roomKind==='basement'?'basement':roomKind==='cafe'?'village':roomKind==='village'?(villageCalm()>.35?'village':'field2'):'bonus';if(state==='ending'||state==='endingCut')return endingRare?'rare':endingPair?'wedding':'ending';if(state!=='play')return null;if(bossIntroLong()||(arenaOn&&boss&&boss.st==='dead'))return null;if(arenaOn&&boss&&boss.st!=='dead')return 'boss';if(desertOut())return 'desert';return stage===2?'field2':'field';
 }
 // ===== MP3のBGM =====
 // 場面 → MP3ファイル（HTMLからの相対パス）。loopStart/loopEnd でループ区間を指定できる。
@@ -1111,7 +1113,8 @@ const MP3_BGM={
   rare:{src:'audio/bgm-ending-rare.mp3'}, // レアエンディング
   princess1:{src:'audio/bgm-princess-waltz.mp3'}, // ソラ姫の周の オープニングと 1面（BGMの設定に かかわらず いつも この曲）
   princess2:{src:'audio/bgm-princess-brave.mp3'}, // ソラ姫の周の 2面
-  princessBoss:{src:'audio/bgm-princess-boss.mp3'} // ソラ姫の周の ボス戦（Princess of Light）
+  princessBoss:{src:'audio/bgm-princess-boss.mp3'}, // ソラ姫の周の ボス戦（Princess of Light）
+  desert:{src:'audio/bgm-desert.mp3'} // 3周目 ゴビの砂漠（ファイルが なければ ファミコン風の 砂漠の曲）
 };
 // ページを開いたときは必ずファミコン風BGMから始める。
 let mp3Enabled=true;   // 最初は 本格サウンド
@@ -1194,6 +1197,182 @@ function bgmTick(){
 // 1面の音源はタイトル表示中から先読みする（自動再生はしない）。
 mp3Get('field1');
 setInterval(bgmTick,25);
+// ===== 3周目：ゴビの砂漠（モンゴル風）。ゲル・岩山・砂嵐・ラクダ・謎の人物。機密文書を 3まい 集めて 気球へ =====
+const DESERT_TIME=210;   // 探索ミッションなので 1面より 長め（秒）
+const DESERT_GERS=[250,1000,2150,3930];
+const DESERT_ROCK=[[2405,465],[2416,392],[2432,346],[2428,312],[2450,268],[2466,232],[2462,196],[2482,160],[2500,138],[2548,130],[2572,150],[2584,184],[2600,212],[2622,224],[2640,250],[2640,465]];
+const DESERT_LEDGES=[{x:2440,y:340,w:100},{x:2470,y:150,w:96}];   // 岩山の 足場（まん中は もとからある 台 x=2600,y=230 を 使う）
+const DESERT_DOC_IDS=['sand','rock','camel'];
+let desertRound=false,desert=null;
+function desertStage(){return desertRound&&mode==='game'&&stage===1}
+function desertOut(){return desertStage()&&!inBasement}
+function desertDocs(){return desert?desert.got.length:0}
+function stageTimeLimit(n){return n===1&&desertRound&&mode==='game'?DESERT_TIME:TIME_LIMIT[n]}
+function setupDesert(){
+  desert={t:0,storm:0,stormOn:false,warned:false,got:[],gateOpen:false,camelPlat:null,
+    strangers:[{x:470,kind:'intro',st:'wait',line:0,lt:0,fade:1,lines:null},{x:2250,kind:'hint',st:'wait',line:0,lt:0,fade:1,lines:null},{x:4010,kind:'gate',st:'wait',line:0,lt:0,fade:1,lines:null}]};
+  for(const l of DESERT_LEDGES)platforms.push({x:l.x,y:l.y,w:l.w,h:18,rockLedge:true,noEnemies:true});
+  const cp={x:2980,y:ground-84,w:64,h:14,camel:{dir:1,min:2950,max:3440,t:0,rest:0},noEnemies:true};platforms.push(cp);desert.camelPlat=cp;
+  const sp=spots.find(s=>s.x===4*240+120);if(sp)sp.type='doc';   // 1まい目：ゲルの そばの 砂の下
+  items.push({type:'doc',docId:'rock',x:2518,y:108,baseY:108,vx:0,vy:0,t:Infinity,float:true});   // 2まい目：岩山の てっぺん
+  items.push({type:'doc',docId:'camel',x:cp.x+cp.w/2,y:cp.y-34,baseY:cp.y-34,vx:0,vy:0,t:Infinity,float:true,camel:cp});   // 3まい目：ラクダの 背中
+  spots=spots.filter(s=>s.x<2400||s.x>2660);   // 岩山の 下には お宝を 置かない
+}
+function strangerLines(s){
+  if(s.kind==='intro')return ['…旅の者よ、待っていたぞ。','この砂漠に 機密文書が 3まい かくされている。','すべて 見つけて、気球まで 運んでくれ。','砂嵐には 気をつけろ…'];
+  if(s.kind==='hint'){const g=desert.got,L=['また 会ったな。'];
+    if(!g.includes('sand'))L.push('ゲルの そばの 砂の下が 光っていたぞ。');
+    if(!g.includes('rock'))L.push('岩山の てっぺんを 見たか？');
+    if(!g.includes('camel'))L.push('ラクダが 何かを 背負っていたな…');
+    if(L.length===1)L.push('もう そろったか。さすがだ。');
+    return L;}
+  return ['…たしかに 3まい そろったな。その文書を 空の国へ とどけてくれ。','わたしの 正体？ …また いつか 会おう。'];
+}
+function updateDesert(p){const d=desert;if(!d)return;d.t++;
+  // 砂嵐：25秒ほど 静か → 2秒前に 予告 → 11秒 ふきあれる
+  const cyc=d.t%2700,on=cyc>=1500&&cyc<2160;
+  if(cyc===1380){popup(p.x+p.w/2,p.y-40,'風が つよく なってきた…','#ffe2a8',20,100);tone(180,1.2,'sawtooth',.02,0,120);}
+  if(on&&!d.stormOn){banner('すなあらし！','風に 押しもどされるぞ',110);tone(220,1.6,'sawtooth',.03,0,90);}
+  d.stormOn=on;d.storm+=((on?1:0)-d.storm)*.03;
+  if(d.storm>.3&&state==='play'&&!p.hole&&!p.climb&&!p.seated){p.x=Math.max(0,p.x-1.35*d.storm);}
+  // ラクダ：ゆっくり 行ったり来たり（ときどき 立ち止まる）。背中に 乗ると いっしょに 動く
+  const b=d.camelPlat;if(b){const c=b.camel,prev=b.x;
+    if(c.rest>0)c.rest--;else{b.x+=c.dir*.85;c.t++;if(b.x<c.min||b.x>c.max){c.dir*=-1;c.rest=90;}else if(c.t%900===450)c.rest=120;}
+    const riding=p.on&&Math.abs(p.y+p.h-b.y)<1&&p.x+p.w>prev&&p.x<prev+b.w;if(riding)p.x+=b.x-prev;
+    for(const it of items)if(it.camel===b){it.x=b.x+b.w/2;it.baseY=b.y-34;}}
+  // 謎の人物
+  const pc=p.x+p.w/2;
+  for(const s of d.strangers){
+    if(s.st==='gone')continue;
+    if(s.st==='vanish'){s.fade-=.025;if(s.fade<=0){s.st='gone';if(s.kind==='intro')banner('ミッション','機密文書を 3まい さがせ！',150);}continue;}
+    const near=Math.abs(pc-s.x)<240;
+    if(s.kind==='gate'){
+      if(d.got.length<3){if(pc>s.x-70){p.x=Math.min(p.x,s.x-70-p.w/2);p.vx=0;}
+        if(near){if(s.st!=='block'){s.st='block';s.lt=0;}s.lt++;}else s.st='wait';continue;}
+      if(s.st==='wait'||s.st==='block'){if(near){s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);}else continue;}}
+    else if(s.st==='wait'){if(!near)continue;s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);}
+    if(s.st==='talk'&&s.kind==='gate'&&pc>s.x-70){p.x=Math.min(p.x,s.x-70-p.w/2);p.vx=0;}   // 話し終わるまでは 気球へ 行けない
+    if(s.st==='talk'){s.lt++;if(s.lt>(s.kind==='gate'?120:150)){s.lt=0;s.line++;
+      if(s.line>=s.lines.length){s.st='vanish';boom(s.x,ground-50,26,['#e8c48a','#c99a5a','#fff3d6'],5);tone(520,.5,'sine',.03,0,180);
+        if(s.kind==='gate'){d.gateOpen=true;score+=3000;popup(s.x,ground-170,'ミッション コンプリート！ +3000','#ffdf50',30,150);sound('oneup');}}}}
+  }
+}
+function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
+  score+=1000;sound('treasure');boom(it.x,it.y,30,['#fff3d6','#ffdf50','#d0302a'],6);
+  popup(it.x,it.y-40,'機密文書 '+d.got.length+'/3  +1000','#fff3c0',26,120);
+  if(d.got.length>=3)banner('文書が そろった！','ゴールの 気球へ いそげ！',160);}
+// ---- 描画 ----
+function drawDesertSky(){const t=Date.now()*.004;
+  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2f86d6');sky.addColorStop(.45,'#8cc8ee');sky.addColorStop(.78,'#f6dfae');sky.addColorStop(1,'#ffe7b8');
+  x.fillStyle=sky;x.fillRect(0,0,W,H);
+  const sx=780,sy=86,sr=38,glow=x.createRadialGradient(sx,sy,sr*.5,sx,sy,sr*5.5);glow.addColorStop(0,'#fff6d0ee');glow.addColorStop(1,'#fff0');x.fillStyle=glow;x.fillRect(0,0,W,H);
+  ell(sx,sy,sr,sr,'#fff4c8');ell(sx,sy,sr*.8,sr*.8,'#ffffff');
+  for(const c of CLOUD_SET){if(!c.far)continue;const span=W+400,cx=((c.x-camera*.1+t*1.5)%span+span)%span-200;x.globalAlpha=.55;drawCloud(cx,c.y-60,c.s*.6,'#e6d6c0','#ffffff','#ffffff');x.globalAlpha=1;}
+  drawRidge(RIDGE_FAR,camera*.08,'#c9a27c',null);   // 遠くの 岩山（かすんだ 赤茶色）
+  const haze=x.createLinearGradient(0,230,0,430);haze.addColorStop(0,'#ffe7b800');haze.addColorStop(1,'#ffe2b0bb');x.fillStyle=haze;x.fillRect(0,230,W,200);
+  drawRidge(RIDGE_NEAR,camera*.18,'#b8754a',null);
+  // 近くの 岩山の しま模様
+  {const off=((camera*.18)%RIDGE_NEAR.span+RIDGE_NEAR.span)%RIDGE_NEAR.span;x.strokeStyle='#9a5a34';x.lineWidth=2;x.globalAlpha=.5;
+    for(let rep=0;rep*RIDGE_NEAR.span-off<W+RIDGE_NEAR.span;rep++){x.beginPath();RIDGE_NEAR.pts.forEach(([px,py],i)=>{const X=rep*RIDGE_NEAR.span+px-off;if(i===0)x.moveTo(X,py+22);else x.lineTo(X,py+22);});x.stroke();}
+    x.globalAlpha=1;}
+}
+function drawDunes(){
+  const g=x.createLinearGradient(0,ground-80,0,ground);g.addColorStop(0,'#f4cf8a');g.addColorStop(1,'#d39a56');
+  for(let i=0;i<world/320;i++){const hx=i*320+110+(i%2)*60,r=120+(i%3)*30;if(hx+r<camera||hx-r>camera+W)continue;
+    x.fillStyle=g;x.beginPath();x.moveTo(hx-r,ground);x.quadraticCurveTo(hx-r*.25,ground-r*.62,hx+r*.15,ground-r*.5);x.quadraticCurveTo(hx+r*.6,ground-r*.4,hx+r,ground);x.closePath();x.fill();
+    x.fillStyle='#ffffff33';x.beginPath();x.moveTo(hx-r,ground);x.quadraticCurveTo(hx-r*.25,ground-r*.62,hx+r*.15,ground-r*.5);x.quadraticCurveTo(hx-r*.1,ground-r*.3,hx-r*.5,ground);x.closePath();x.fill();
+    if(i%3===1){const sx=hx+r*.45;x.strokeStyle='#7a6a3a';x.lineWidth=2;x.beginPath();for(let k=-3;k<=3;k++){x.moveTo(sx,ground-2);x.lineTo(sx+k*5,ground-12-Math.abs(3-Math.abs(k))*3);}x.stroke();}}   // 枯れ草
+}
+function drawGer(cx){const G=ground;x.save();
+  ell(cx,G+2,86,7,'#0002');
+  const wl=x.createLinearGradient(cx-72,0,cx+72,0);wl.addColorStop(0,'#e6dccb');wl.addColorStop(.4,'#fbf6ec');wl.addColorStop(1,'#d8ccb6');
+  x.fillStyle=wl;x.fillRect(cx-72,G-58,144,58);
+  x.fillStyle='#b8322a';x.fillRect(cx-72,G-44,144,7);x.fillStyle='#2f5fae';for(let k=-70;k<70;k+=12)x.fillRect(cx+k,G-43,6,5);   // 帯の もよう
+  x.strokeStyle='#8a6a4a';x.lineWidth=2;for(const k of[-48,-24,24,48]){x.beginPath();x.moveTo(cx+k,G-58);x.lineTo(cx+k,G-2);x.stroke();}   // 縄
+  const rf=x.createLinearGradient(0,G-104,0,G-56);rf.addColorStop(0,'#fffaf0');rf.addColorStop(1,'#e2d4bc');
+  x.fillStyle=rf;x.beginPath();x.moveTo(cx-80,G-56);x.quadraticCurveTo(cx-50,G-90,cx-18,G-102);x.lineTo(cx+18,G-102);x.quadraticCurveTo(cx+50,G-90,cx+80,G-56);x.closePath();x.fill();
+  x.strokeStyle='#cbb795';x.lineWidth=1.5;for(let k=-4;k<=4;k++){x.beginPath();x.moveTo(cx+k*4,G-100);x.lineTo(cx+k*19,G-58);x.stroke();}
+  x.fillStyle='#b8322a';x.fillRect(cx-80,G-60,160,5);
+  ell(cx,G-102,19,5,'#c0392b');ell(cx,G-103,12,3,'#e8a23a');   // 天窓（トーノ）
+  x.fillStyle='#6a6a6a';x.fillRect(cx+30,G-118,6,26);   // えんとつ
+  const st=Date.now()*.001;for(let k=0;k<3;k++){const a=((st*.4+k/3)%1);x.globalAlpha=(1-a)*.35;ell(cx+33+a*14,G-124-a*40,6+a*10,5+a*8,'#ffffff');}x.globalAlpha=1;
+  x.fillStyle='#c8402a';x.fillRect(cx-15,G-42,30,42);x.strokeStyle='#f2c14a';x.lineWidth=2.5;x.strokeRect(cx-13,G-40,26,38);   // 扉
+  x.beginPath();x.moveTo(cx,G-34);x.lineTo(cx,G-8);x.moveTo(cx-8,G-21);x.lineTo(cx+8,G-21);x.stroke();
+  x.restore();}
+function drawRockMountain(){const L=DESERT_ROCK[0][0],R=DESERT_ROCK[DESERT_ROCK.length-1][0];if(R<camera-20||L>camera+W+20)return;
+  const g=x.createLinearGradient(0,130,0,ground);g.addColorStop(0,'#d7834a');g.addColorStop(.5,'#b5643a');g.addColorStop(1,'#8a4526');
+  x.fillStyle=g;x.beginPath();DESERT_ROCK.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath();x.fill();
+  x.save();x.clip();x.strokeStyle='#7a3c22';x.globalAlpha=.45;x.lineWidth=3;for(let y=170;y<ground;y+=38){x.beginPath();x.moveTo(L-10,y);for(let k=L;k<=R+10;k+=40)x.lineTo(k,y+Math.sin(k*.05+y)*6);x.stroke();}
+  x.globalAlpha=.25;x.fillStyle='#ffe0b0';x.beginPath();x.moveTo(2482,160);x.lineTo(2500,138);x.lineTo(2548,130);x.lineTo(2510,200);x.lineTo(2470,260);x.closePath();x.fill();x.restore();}
+function drawDesertTerrain(b){
+  if(b.rockLedge||b.h<=20){   // 岩の 足場
+    const g=x.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,'#d98a52');g.addColorStop(1,'#8f4a2a');x.fillStyle=g;x.fillRect(b.x,b.y,b.w,b.h);
+    x.fillStyle='#f0b07a';x.fillRect(b.x,b.y,b.w,4);x.fillStyle='#6e3820';x.fillRect(b.x+6,b.y+10,b.w*.3,2);x.fillRect(b.x+b.w*.55,b.y+12,b.w*.3,2);return;}
+  const L=Math.max(b.x,camera-20),R=Math.min(b.x+b.w,camera+W+20);
+  const s=x.createLinearGradient(0,b.y,0,b.y+b.h);s.addColorStop(0,'#e9bb72');s.addColorStop(1,'#a06a36');x.fillStyle=s;x.fillRect(b.x,b.y,b.w,b.h);
+  for(let sx=Math.floor(L/30)*30;sx<R;sx+=30){const k=Math.abs(Math.sin(sx*12.9898)*43758.5)%1,yy=b.y+24+k*Math.max(4,b.h-34);if(yy>b.y+b.h-6||sx<b.x+4||sx>b.x+b.w-10)continue;ell(sx+6,yy,3+k*3,2+k*1.5,'#8a5a30');}
+  x.fillStyle='#f7d898';x.fillRect(b.x,b.y,b.w,9);
+  x.strokeStyle='#d9a860';x.lineWidth=1.5;x.beginPath();for(let gx=Math.max(b.x,Math.floor(L/26)*26);gx<R&&gx<b.x+b.w-14;gx+=26){x.moveTo(gx,b.y+5);x.quadraticCurveTo(gx+7,b.y+2,gx+14,b.y+5);}x.stroke();   // 風紋
+  x.fillStyle='#ffffff30';x.fillRect(b.x,b.y,b.w,2);}
+function drawCamel(cx,G,d,ph,sit){x.save();x.translate(cx,G);x.scale(d,1);
+  const fur='#c08a52',dark='#9a6a3a',low=sit?30:0;
+  if(!sit){const sw=Math.sin(ph)*7;x.strokeStyle=dark;x.lineWidth=8;x.lineCap='round';
+    for(const [lx,o] of [[-34,1],[-22,-1],[24,-1],[36,1]]){x.beginPath();x.moveTo(lx,-50);x.lineTo(lx+sw*o*.5,-24);x.lineTo(lx+sw*o,-3);x.stroke();}
+    x.fillStyle='#5a3a22';for(const [lx,o] of [[-34,1],[-22,-1],[24,-1],[36,1]])ell(lx+sw*o,-2,6,3,'#5a3a22');}
+  else{ell(-28,-6,18,7,dark);ell(28,-6,18,7,dark);}
+  ell(0,-62+low,54,22,fur);ell(0,-56+low,48,14,'#b07a44');
+  ell(-20,-84+low,17,17,fur);ell(18,-84+low,17,17,fur);ell(-20,-94+low,12,7,dark);ell(18,-94+low,12,7,dark);   // 2つの こぶ（フタコブラクダ）
+  x.fillStyle='#c0392b';x.fillRect(-12,-86+low,24,22);x.fillStyle='#f2c14a';x.fillRect(-12,-86+low,24,3);x.fillRect(-12,-67+low,24,3);x.fillStyle='#2f5fae';x.fillRect(-4,-80+low,8,8);   // 鞍の 布
+  x.strokeStyle=fur;x.lineWidth=15;x.lineCap='round';x.beginPath();x.moveTo(44,-66+low);x.quadraticCurveTo(66,-70+low,72,-100+low);x.stroke();
+  x.strokeStyle=dark;x.lineWidth=5;x.beginPath();x.moveTo(50,-60+low);x.quadraticCurveTo(64,-64+low,66,-84+low);x.stroke();   // 首の 毛
+  ell(80,-104+low,15,9,fur);ell(92,-101+low,6,6,'#b07a44');ell(76,-108+low,2.4,2.4,'#2a1a10');ell(70,-112+low,4,6,dark);   // 頭・目・耳
+  x.strokeStyle='#5a3a22';x.lineWidth=2;x.beginPath();x.moveTo(93,-98+low);x.lineTo(97,-97+low);x.stroke();
+  x.strokeStyle=dark;x.lineWidth=4;x.beginPath();x.moveTo(-52,-62+low);x.quadraticCurveTo(-60,-50+low,-56,-38+low);x.stroke();   // しっぽ
+  x.restore();}
+function drawStranger(s){const cx=s.x,G=ground,pc=player.x+player.w/2,f=pc<cx?-1:1,t=Date.now()*.003;x.save();x.globalAlpha=Math.max(0,s.fade);
+  ell(cx,G+1,26,5,'#0003');
+  const sway=Math.sin(t)*3;
+  x.fillStyle='#2b2d5c';x.beginPath();x.moveTo(cx-16,G-98);x.lineTo(cx+16,G-98);x.lineTo(cx+28+sway,G);x.lineTo(cx-28+sway,G);x.closePath();x.fill();   // 長い デール（モンゴルの 服）
+  x.fillStyle='#1d1f44';x.beginPath();x.moveTo(cx+f*2,G-96);x.lineTo(cx+f*18,G-60);x.lineTo(cx+f*24+sway,G);x.lineTo(cx+f*8+sway,G);x.closePath();x.fill();
+  x.strokeStyle='#d8a838';x.lineWidth=3;x.beginPath();x.moveTo(cx-f*10,G-96);x.lineTo(cx+f*12,G-70);x.stroke();   // えりの 金の ふち
+  x.fillStyle='#e0902a';x.fillRect(cx-20,G-62,40,8);x.fillStyle='#b86a18';x.fillRect(cx+f*12,G-62,5,22);   // 帯
+  ell(cx,G-110,17,19,'#22244a');x.fillStyle='#22244a';x.beginPath();x.moveTo(cx-14,G-120);x.lineTo(cx,G-142);x.lineTo(cx+14,G-120);x.closePath();x.fill();   // フード（とがった ぼうし）
+  ell(cx,G-142,4,4,'#d8a838');
+  ell(cx+f*3,G-108,11,11,'#0c0c1c');   // 顔は かげで 見えない
+  const blink=Math.floor(t*2)%9===0?.3:2.4;ell(cx+f*0,G-110,2.4,blink,'#ffe36a');ell(cx+f*8,G-110,2.4,blink,'#ffe36a');   // 光る 目
+  x.fillStyle='#5a4a7a';x.fillRect(cx-9+f*3,G-104,18,8);   // 口もとの 布
+  x.restore();}
+function drawDesertWorld(){   // 地面より うしろ（ゲル・岩山・すわった ラクダ）
+  for(const gx of DESERT_GERS){if(gx+90<camera||gx-90>camera+W)continue;drawGer(gx);}
+  if(1180>camera-120&&1080<camera+W+120)drawCamel(1150,ground,-1,0,true);   // ゲルの よこで ひとやすみ する ラクダ
+  drawRockMountain();}
+function drawDesertActors(){if(!desert)return;   // 謎の人物と ふきだし
+  for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
+    let say=null;if(s.st==='talk')say=s.lines[s.line];else if(s.st==='block')say='文書が まだ たりない。あと '+(3-desert.got.length)+'まい だ。';
+    if(say)drawSayBubble(s.x,say,ground-196);}}
+function drawSandstorm(){if(!desert||desert.storm<.02)return;const a=desert.storm,t=Date.now();
+  x.fillStyle=`rgba(214,164,96,${.42*a})`;x.fillRect(0,0,W,H);
+  for(let k=0;k<90;k++){const sp=8+(k%5)*4,px=((k*197-t*sp*.06)%(W+200)+W+200)%(W+200)-100,py=(k*53+Math.sin(t*.002+k)*30)%H;
+    x.globalAlpha=a*(.35+(k%3)*.2);x.fillStyle=k%4?'#f3d19a':'#c88a48';x.fillRect(px,py,10+(k%4)*10,2);}
+  x.globalAlpha=a*.25;for(let k=0;k<4;k++){const by=((k*140+t*.04)%(H+120))-60;x.fillStyle='#e7b878';x.beginPath();x.ellipse(W/2+Math.sin(t*.001+k)*200,by,W*.8,26,0,0,7);x.fill();}
+  x.globalAlpha=1;}
+function drawDocIcon(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.rotate(-.12);
+  x.fillStyle='#f6ecd2';x.fillRect(-12,-16,24,32);x.strokeStyle='#8a6a3a';x.lineWidth=1.5;x.strokeRect(-12,-16,24,32);
+  x.fillStyle='#b8a888';for(let k=0;k<4;k++)x.fillRect(-8,-10+k*6,16-(k%2)*5,2);
+  x.strokeStyle='#d0302a';x.lineWidth=2;x.strokeRect(-9,4,18,9);x.fillStyle='#d0302a';x.font='900 7px system-ui';x.textAlign='center';x.fillText('極秘',0,11);x.textAlign='left';
+  x.restore();}
+function drawDocItem(ix,iy){const t=Date.now(),g=x.createRadialGradient(ix,iy,3,ix,iy,42);g.addColorStop(0,`rgba(255,240,170,${.5+.2*Math.sin(t*.008)})`);g.addColorStop(1,'rgba(255,240,170,0)');x.fillStyle=g;x.fillRect(ix-42,iy-42,84,84);
+  drawDocIcon(ix,iy+Math.sin(t*.004)*2,1.5);
+  for(let k=0;k<3;k++){const a=t*.004+k*2.1,sx=ix+Math.cos(a)*26,sy=iy+Math.sin(a)*20,len=2+Math.abs(Math.sin(t*.01+k))*4;x.fillStyle='#fff';x.fillRect(sx-.7,sy-len,1.4,len*2);x.fillRect(sx-len,sy-.7,len*2,1.4);}}
+// 砂漠の 曲（ファミコン風）：馬頭琴のような ビブラートの メロディ、ドローンの 低音、馬が かけるような リズム
+const DES_MEL=[74,0,0,0,72,0,69,0, 67,0,69,0,72,0,69,0, 74,0,0,77,79,0,77,74, 72,0,0,0,0,0,0,0,
+               69,0,72,74,77,0,74,72, 69,0,67,0,65,0,67,0, 69,0,0,72,69,0,67,65, 62,0,0,0,0,0,0,0];
+const DES_ROOT=[38,36,38,36,41,36,33,38];
+SONGS.desert={len:64,dur:()=>60/132/2/(stage===1?stage1Rush():1)/hurryMul(),step(i,t,sd){const bar=i>>3,b=i%8,m=DES_MEL[i];
+  if(m){const L=holdLen(DES_MEL,i,8);pulse(mf(m),t,sd*L*.92,.045,.25,true);bnote(mf(m-12),t,sd*L*.8,'sine',.03);}
+  if(b===0){bnote(mf(DES_ROOT[bar]),t,sd*8,'triangle',.1);bnote(mf(DES_ROOT[bar]+7),t,sd*8,'triangle',.05);}
+  if(i%4===0)bnote(150,t,.12,'sine',.2,45);if(i%4===3)bnote(120,t,.08,'sine',.12,60);if(i%4===2)hat(t,.04,.06);}};
+BASE_DUR.desert=60/132/2;
 function gameOverMusic(){if(mode==='title')return;unlockAudio();if(!audioCtx)return;
   if(goKind==='s2'){   // 2面：雷鳴と、低くしずむメロディ
     tone(90,1.4,'sawtooth',.07,0,28);
@@ -2098,9 +2277,9 @@ function respawnHere(){if(inTemple()){resetTemplePlayer(90);return;}if(inBasemen
   rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;cannonT=Math.max(cannonT,180);
   if(deathCause==='時間切れ！'&&!arenaOn){resetTimer();banner('','時間切れ！ 近くから再開',110);}
   camera=followCamera(player.x);keys.jump=false;state='play';}
-function resetTimer(){timeLeft=TIME_LIMIT[stage]*60;hurryShown=false}
+function resetTimer(){timeLeft=stageTimeLimit(stage)*60;hurryShown=false}
 function hurry(){return mode==='game'&&state==='play'&&!arenaOn&&timeLeft<=30*60}
-function stage1Rush(){return mode==='game'&&stage===1&&!inBasement?1+.3*(1-timeLeft/(TIME_LIMIT[1]*60)):1}   // 1面もだんだん速く（最後は1.3倍）
+function stage1Rush(){return mode==='game'&&stage===1&&!inBasement?1+.3*(1-timeLeft/(stageTimeLimit(1)*60)):1}   // 1面もだんだん速く（最後は1.3倍）
 // 残り30秒でグッと速く、残り10秒でさらに速く
 function hurryMul(){if(!hurry())return 1;return timeLeft<=10*60?1.6:1.4}
 function stage2Rush(){
@@ -3010,9 +3189,9 @@ function drawOpening(){const o=opening,t=o.t;
 }
 function toTitle(){loadRanking();
   if(mode==='game'){carry=state==='ending'?{score,lives,coinProgress,diamonds,cafeHearts}:null;}
-  if(mode==='game'&&state==='ending'&&!practice&&clearCount%2===1){stopEndSong();startOpening(true);return;}   // 1周目クリアの あとは デモに しないで、ソラ姫が 主人公の オープニング → そのまま 2周目
+  if(mode==='game'&&state==='ending'&&!practice&&clearCount%3===1){stopEndSong();startOpening(true);return;}   // 1周目クリアの あとは デモに しないで、ソラ姫が 主人公の オープニング → そのまま 2周目
   stopEndSong();const b=document.getElementById('startBtn');if(b)b.style.display='block';startDemo();}
-// clearCount：クリアした回数。2周ごとにくり返す（Tomoya → ソラ姫 → Tomoya …）
+// clearCount：クリアした回数。3周ごとにくり返す（Tomoya → ソラ姫 → 砂漠の Tomoya → …）
 let clearedAdventure=false,secondRound=false,clearCount=0,princessRound=false;
 // クリスマス版：スタートを押すと「メリークリスマス！」と叫ぶ（用意した声の2種類から、毎回どちらかを流す＋鈴の音）
 // 送ってもらった2つの音源（「メリークリスマス」の声 → 鈴の音）をつなげて1つにした音声
@@ -3047,7 +3226,7 @@ function startGame(){stopEndSong();stopOpeningBgm();stopDemoBgm();
     shoutMerryXmas(()=>{xmasIntro=null;beginGame();});return;}
   beginGame();
 }
-function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%2===1;   // Tomoyaとソラ姫を交互にプレイ
+function beginGame(){practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%3===1;desertRound=clearCount%3===2;   // Tomoya → ソラ姫 → 砂漠（3周目）の じゅん
   Math.random=realRandom;
   const b=document.getElementById('startBtn');if(b)b.style.display='none';
   keys={};digHold=false;padJump=false;digBuf=0;
@@ -3062,7 +3241,7 @@ function beginGame(){practice=false;document.body.classList.remove('practice');m
 }
 // ===== れんしゅう（あそびかたから）：よわよわ大王で ボス戦の チュートリアル。ライフは へらない・記録も のこらない =====
 let practice=false;
-function startPractice(){stopEndSong();mode='game';practice=true;princessRound=false;secondRound=false;carry=null;roundBase=null;newRecord=false;Math.random=realRandom;unlockAudio();
+function startPractice(){stopEndSong();mode='game';practice=true;princessRound=false;desertRound=false;secondRound=false;carry=null;roundBase=null;newRecord=false;Math.random=realRandom;unlockAudio();
   const b=document.getElementById('startBtn');if(b)b.style.display='none';document.body.classList.add('practice');keys={};digHold=false;padJump=false;digBuf=0;
   reset();loadStage(2);score=0;lives=3;bannerT=0;enemies=[];balls=[];player.x=AX+70;player.y=ground-player.h;player.facing=1;lastSafeX=player.x;camera=followCamera(player.x);}
 function endPractice(){if(!practice)return;practice=false;document.body.classList.remove('practice');if(paused)setPause(false);clearInput();mode='game';state='play';toTitle();}
@@ -3503,6 +3682,7 @@ if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=k
           openMenu('おしながき',sobaMenu(),it=>{shop.dish=it;shop.phase='order';shop.t=0;},()=>{p.seated=false;shop.seat=-1;shop.phase='';p.y=ground-p.h;p.x+=30;});}}
       p.jumpLock=true;}}}
 if(inTemple())moveTemplePlatforms(p);
+if(desertOut()&&state==='play')updateDesert(p);   // 砂漠：砂嵐・ラクダ・謎の人物
 // 地下室の出口のはしご：重なっただけでは登らない。上（ジャンプ）ボタンを押すと、少し待ってから自動で登る
 {const LADDER_TX=W-72+20-p.w/2,atLadder=inBasement&&roomKind==='basement'&&state==='play'&&p.on&&!p.hole&&p.x+p.w>W-80,upNow=keys.jump||padJump;
   if(p.ladderWait>0){p.ladderWait--;p.vx=0;p.vy=0;p.x+=(LADDER_TX-p.x)*.3;p.walking=false;p.prevJump=upNow;
@@ -3543,7 +3723,7 @@ if(!p.on&&p.runJump&&!p.kickT)p.vx*=RUN_JUMP_SPEED;   // 走りジャンプ中�
 p.vy=Math.min(16,p.vy+.65);
 p.x=Math.max(arenaOn?AX:0,Math.min(world-p.w,p.x+p.vx));
 if(mode==='game'&&stage===1&&!inBasement&&p.on&&!p.hole){
-  if(!westSide&&keys.left&&p.x<=0){swapStage1Side(true);return;}
+  if(!westSide&&!desertRound&&keys.left&&p.x<=0){swapStage1Side(true);return;}   // 砂漠には 西の道は ない
   if(westSide&&keys.right&&p.x>=world-p.w-1){swapStage1Side(false);return;}
   if(westSide&&!westVisited&&p.x<WEST_ROUTE-40){westVisited=true;banner('西のひみつの道','左はしの気球からも 2面へ行ける！',150);}   // 看板を通りすぎたら知らせる
 }
@@ -3605,10 +3785,10 @@ for(const e of enemies){if(!e.alive)continue;
   const trap=e.vy>=0?holes.find(h=>h.stage===3&&(enemyRightEdge===world||h.x+h.w<=enemyRightEdge)&&ecx>h.x+3&&ecx<h.x+h.w-3&&e.y+e.h>=ground-12&&e.y+e.h<=ground+18&&!(boss&&boss.hole===h)&&inHole(h).length<HOLE_MAX):null;
   if(trap){e.trapHole=trap;e.x=trap.x+(trap.w-e.w)/2;e.y=ground+trap.h-e.h;e.vy=0;sound('stomp');{const n=inHole(trap).length;if(n>1){popup(trap.x+trap.w/2,ground-90,n+'匹目！','#ffdf50',26,60);tone(523+n*130,.12,'square',.07)}trap.t=Math.max(trap.t,150);}if(p.hole===trap&&p.inv<=0)die('穴に敵が落ちてきた！');continue;}
   const foot=e.y+e.h;
-  const support=e.vy>=0?platforms.find(b=>e.x+e.w>b.x&&e.x<b.x+b.w&&foot<=b.y+12&&foot>=b.y-18):null;
+  const support=e.vy>=0?platforms.find(b=>!b.camel&&e.x+e.w>b.x&&e.x<b.x+b.w&&foot<=b.y+12&&foot>=b.y-18):null;
   if(support){e.y=support.y-e.h;e.vy=0;e.grounded=true;}else{e.grounded=false;e.vy=Math.min(14,e.vy+.65);e.y+=e.vy;}
   // 崖に落ちた敵は、近くの空の踏み台に降ってきて再登場
-  if(e.y>H+100){const floats=platforms.filter(b=>b.y<ground-1&&b.x+b.w<=enemyRightEdge&&(stage!==2||b.x+b.w<AX));
+  if(e.y>H+100){const floats=platforms.filter(b=>!b.camel&&b.y<ground-1&&b.x+b.w<=enemyRightEdge&&(stage!==2||b.x+b.w<AX));
     const pl=floats.reduce((best,b)=>!best||Math.abs(b.x+b.w/2-e.spawnX)<Math.abs(best.x+best.w/2-e.spawnX)?b:best,null);
     e.x=pl.x+pl.w/2-e.w/2;e.y=pl.y-e.h-140;e.vy=0;e.respawns++;e.grounded=false;e.dir=e.respawns%2?1:-1;e.home=null;e.perchT=240+Math.floor(Math.random()*180);continue;}
   if(rect(p,e)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p)&&p.vy<0;   // 二段ジャンプで 上がっている間だけ 敵を はじく（下がっている間は ふつうに ミス）
@@ -3647,7 +3827,7 @@ if((mode==='game'||demoScene==='rain')&&stage===1&&!inBasement&&!westSide&&!bonu
 if(inTemple()&&state==='play')updateTempleGoal(p);
 updateCannon(p,oldY);if(state!=='play')return;
 if(p.y>H+80)die('落ちてしまった！');
-if(stage===1&&!inBasement&&state==='play'&&(westSide?p.x<158:p.x+p.w>world-158)){state='goal';goalTick=0;goalSX=p.x;goalSY=p.y;balloonLift=0;balloonVy=0;p.vy=0;p.hole=null;p.facing=westSide?-1:1;sound('jump');if(specialBalloon())startEndSong('balloon');}
+if(stage===1&&!inBasement&&state==='play'&&!(desertOut()&&!desert.gateOpen)&&(westSide?p.x<158:p.x+p.w>world-158)){state='goal';goalTick=0;goalSX=p.x;goalSY=p.y;balloonLift=0;balloonVy=0;p.vy=0;p.hole=null;p.facing=westSide?-1:1;sound('jump');if(specialBalloon())startEndSong('balloon');}
 {const target=followCamera(p.x);if(camEase>0)camEase--;camera=stage===2&&!inBasement&&(skyRope||camEase>0)?camera+(target-camera)*.12:target;}}   // ロープが出たら、なめらかに左を見せる
 
 // ===== 描画 =====
@@ -4078,6 +4258,7 @@ function drawKeyDoor(){if(stage!==2||inBasement||arenaOn)return;const dx=KEY_DOO
     if(hasKey){x.globalAlpha=.3+.2*Math.sin(t*.006);ell(dx,ground-40,40,48,'#ffe680');x.globalAlpha=1;}}}
 const PICKUP_SCALE=1.3;   // コイン・宝石・ハートの 見た目の 大きさ（ステージに 置いてある もの）
 function drawItem(it){const ix=it.x,iy=it.y,foot=iy+10;   // 置いてある位置の足もと
+  if(it.type==='doc'){drawDocItem(ix,iy-8);return;}
   if(it.type==='coin')drawCoin(ix,foot-15*PICKUP_SCALE,15*PICKUP_SCALE,Date.now()*.006+ix*.05);
   else if(it.type==='gem')drawGem(ix,foot,34*PICKUP_SCALE);
   else if(it.type==='heart'||it.type==='goldHeart'||it.type==='signHeart'){const bob=Math.sin(Date.now()*.006+ix)*2;{const gold=it.type!=='heart',w=(gold?46:40)*PICKUP_SCALE,cy=foot-w*.47+bob;
@@ -5241,7 +5422,7 @@ function drawTalkBox(){const v=talk.v,L=villageLines(v.kind),txt=L[talk.line%L.l
   x.fillStyle='#ffffffaa';x.font='bold 13px system-ui';x.textAlign='right';x.fillText(done?(more?'⬆ / ⛏ で つづき':'⬆ / ⛏ で もう一度'):'',bx+bw-44,by+bh-16);x.textAlign='left';
   if(done&&more&&Math.floor(Date.now()/300)%2){x.fillStyle='#fff';x.beginPath();x.moveTo(bx+bw-34,by+bh-28);x.lineTo(bx+bw-22,by+bh-28);x.lineTo(bx+bw-28,by+bh-20);x.closePath();x.fill();}   // ▼
   x.restore();}
-function drawSky(){
+function drawSky(){if(desertOut()){drawDesertSky();return;}
   const dusk=stage===2,t=Date.now()*.004;
   const sky=x.createLinearGradient(0,0,0,H);
   if(dusk){sky.addColorStop(0,'#2f2464');sky.addColorStop(.38,'#9b4f8e');sky.addColorStop(.62,'#f2836a');sky.addColorStop(.8,'#ffc27a');sky.addColorStop(1,'#ffe0a0');}
@@ -5270,6 +5451,7 @@ function drawSky(){
 // 地面と足場：土の層・石・草のふさ（画面に見える部分だけ細かく描く）
 function drawTerrain(b){
   if(b.x+b.w<camera-20||b.x>camera+W+20)return;
+  if(desertOut()){drawDesertTerrain(b);return;}
   const dusk=stage===2,L=Math.max(b.x,camera-20),R=Math.min(b.x+b.w,camera+W+20);
   const dirt=x.createLinearGradient(0,b.y,0,b.y+b.h);dirt.addColorStop(0,dusk?'#8a5a3c':'#a96d3d');dirt.addColorStop(1,dusk?'#3f2418':'#5e3719');
   x.fillStyle=dirt;x.fillRect(b.x,b.y,b.w,b.h);
@@ -5322,14 +5504,15 @@ function draw(){
   x.save();if(shake>0)x.translate((realRandom()-.5)*shake*.8,(realRandom()-.5)*shake*.8);
   if(inBasement){if(roomKind==='basement')drawBasementBg();else if(roomKind==='village')drawVillageBg();else if(roomKind==='cafe')drawCafeBg();else if(inTemple())drawTempleBg();else drawBonusBg();}else drawSky();
   x.save();x.translate(-camera,cameraLift);
-  if(!inBasement){const hg=x.createLinearGradient(0,ground-70,0,ground);hg.addColorStop(0,WINTER?'#ffffff':stage===2?'#8a6aa4':'#9ad88f');hg.addColorStop(1,WINTER?(stage===2?'#c8bcd8':'#cfdcea'):stage===2?'#5a3f74':'#5fa865');
+  if(desertOut()){drawDunes();drawDesertWorld();}
+  else if(!inBasement){const hg=x.createLinearGradient(0,ground-70,0,ground);hg.addColorStop(0,WINTER?'#ffffff':stage===2?'#8a6aa4':'#9ad88f');hg.addColorStop(1,WINTER?(stage===2?'#c8bcd8':'#cfdcea'):stage===2?'#5a3f74':'#5fa865');
     for(let i=0;i<world/300;i++){const hx=i*300+90;if(hx+120<camera||hx-120>camera+W)continue;x.fillStyle=hg;x.beginPath();x.arc(hx,ground+50,115,Math.PI,0);x.fill();
       x.fillStyle=stage===2?'#a88ac022':'#ffffff33';x.beginPath();x.arc(hx-20,ground+50,100,Math.PI*1.15,Math.PI*1.55);x.lineTo(hx-20,ground+50);x.closePath();x.fill();
       if(stage===1&&!WINTER)for(const bx of[-60,40]){ell(hx+bx,ground-4,16,10,'#4e9a52');ell(hx+bx+10,ground-8,12,9,'#5fb062');}}
     if(WINTER)for(let i=0;i<world/700;i++){const tx=i*700+380;if(tx+60<camera||tx-60>camera+W||(stage===2&&tx>AX-80))continue;if(i%2)drawSnowman(tx);else if(NEWYEAR)drawKadomatsu(tx);else drawXmasTree(tx);}}   // 丘と茂み（クリスマスはツリーと雪だるま）
   if(stage===2&&!inBasement)drawArenaBg();
   if(inBasement&&roomKind==='village')drawVillageScenery();
-  for(const b of platforms){if(b.bridgePlank!==undefined)continue;if(b.cloudPad&&!inBasement){drawCloudPad(b);continue;}if(!inBasement){drawTerrain(b);continue;}if(roomKind==='village'){drawVillageGround(b);continue;}if(roomKind==='cafe')continue;if(roomKind!=='basement'&&!inTemple()){drawBonusPlatform(b);continue;}if(b.y>=ground-1){drawBasementFloor(b);continue;}if(inTemple()&&b.range)drawMovingTempleLedge(b);else drawStoneLedge(b);continue;x.fillStyle=inBasement?(roomKind==='sky'?'#e8f4ff':roomKind==='rain'?'#5a4a8a':'#4a3a52'):stage===2?'#7a4c35':'#986039';x.fillRect(b.x,b.y,b.w,b.h);x.fillStyle=inBasement?(roomKind==='sky'?'#ffffff':roomKind==='rain'?'#ffdf50':'#6a5876'):stage===2?'#5f9a4c':'#50bb57';x.fillRect(b.x,b.y,b.w,12);x.fillStyle='#ba8150';for(let j=15;j<b.w;j+=38)x.fillRect(b.x+j,b.y+30,13,8);}
+  for(const b of platforms){if(b.bridgePlank!==undefined)continue;if(b.camel){if(!inBasement)drawCamel(b.x+b.w/2,ground,b.camel.dir,b.camel.rest>0?0:b.camel.t*.12,false);continue;}if(b.cloudPad&&!inBasement){drawCloudPad(b);continue;}if(!inBasement){drawTerrain(b);continue;}if(roomKind==='village'){drawVillageGround(b);continue;}if(roomKind==='cafe')continue;if(roomKind!=='basement'&&!inTemple()){drawBonusPlatform(b);continue;}if(b.y>=ground-1){drawBasementFloor(b);continue;}if(inTemple()&&b.range)drawMovingTempleLedge(b);else drawStoneLedge(b);continue;x.fillStyle=inBasement?(roomKind==='sky'?'#e8f4ff':roomKind==='rain'?'#5a4a8a':'#4a3a52'):stage===2?'#7a4c35':'#986039';x.fillRect(b.x,b.y,b.w,b.h);x.fillStyle=inBasement?(roomKind==='sky'?'#ffffff':roomKind==='rain'?'#ffdf50':'#6a5876'):stage===2?'#5f9a4c':'#50bb57';x.fillRect(b.x,b.y,b.w,12);x.fillStyle='#ba8150';for(let j=15;j<b.w;j+=38)x.fillRect(b.x+j,b.y+30,13,8);}
   if(stage===2&&!inBasement&&CAFE_X>camera-200&&CAFE_X<camera+W+200)drawCafeOutside(Date.now());   // 2面の 喫茶店
   if(vaultVisible()){
     const open=diamonds>=VAULT_DIAMONDS,dx=VAULT_X;
@@ -5376,7 +5559,8 @@ function draw(){
     // もうすぐ踏み台から降りる敵は「！」
     if(e.grounded&&e.y+e.h<ground-1&&e.perchT>0&&e.perchT<75){x.fillStyle='#ff4d4d';x.font='bold 22px system-ui';x.fillText('!',e.x+12,e.y-6-Math.abs(Math.sin(e.perchT*.3))*5);}}
   for(const e of enemies){if(!e.alive)continue;if(e.trapHole){x.save();x.beginPath();x.rect(e.trapHole.x,ground,e.trapHole.w,e.trapHole.h);x.clip();}drawScaled(e.x+e.w/2,e.y+e.h,()=>drawEnemy(e));if(e.trapHole)x.restore();}
-  if(stage===1&&!inBasement&&westSide)drawSignpost(WEST_ROUTE,'← 西のひみつの道');   // 何もない地面のあとに出てくる看板
+  if(stage===1&&!inBasement&&westSide)drawSignpost(WEST_ROUTE,'← 西のひみつの道');
+  if(desertOut())drawDesertActors();   // 何もない地面のあとに出てくる看板
   if(skyRope&&stage===2&&!inBasement)drawSkyRope();
   if(stage===1&&!inBasement&&!westSide&&!cloudUsed&&mode==='game'){const t=Date.now(),cy=95+Math.sin(t*.002)*5;   // ひみつの場所の目印：空の雲と、台から空へのびる光
     const beam=x.createLinearGradient(0,cy,0,ground-70);beam.addColorStop(0,'rgba(255,245,180,0)');beam.addColorStop(.5,`rgba(255,245,180,${.18+.08*Math.sin(t*.004)})`);beam.addColorStop(1,'rgba(255,245,180,.35)');
@@ -5419,14 +5603,15 @@ function draw(){
   x.restore();
   if(boss&&boss.st==='dead'&&mode==='game'){const t=boss.t,a=t<36?(1-t/36)*.75:(t>=130&&t<160)?(1-(t-130)/30)*.85:0;if(a>0){x.fillStyle=`rgba(255,255,255,${a})`;x.fillRect(0,0,W,H);}
     if(t>=36&&t<130){x.save();x.translate(W/2,H/2);x.rotate(t*.02);x.globalAlpha=.18;for(let k=0;k<12;k++){x.rotate(Math.PI/6);x.fillStyle='#ffe9a0';x.beginPath();x.moveTo(0,0);x.lineTo(-40,-700);x.lineTo(40,-700);x.closePath();x.fill();}x.restore();}}   // 倒したときの光
-  if(!inBasement)drawSnowfall();   // クリスマス：ときどき雪が降る
+  if(!inBasement&&!desertOut())drawSnowfall();   // クリスマス：ときどき雪が降る
+  if(desertOut())drawSandstorm();
   // HUD
   x.fillStyle='#fff';x.strokeStyle='#0d1830';x.lineJoin='round';x.lineWidth=4.5;const hudT=(t,tx,ty)=>{x.strokeText(t,tx,ty);x.fillText(t,tx,ty);};x.font='800 30px system-ui';
   // 左から順に並べる（数字がふえても重ならない）
   // 見出しは小さな金色、数字は大きな白で、どちらもふちどり＋奥行きのある文字
   {let hx=22;const w=(t,size)=>{x.font='900 '+size+'px system-ui';return x.measureText(t).width;};
     const put=(label,value)=>{if(label){fancyText(label,hx,42,19,'gold');hx+=w(label,19)+6;}fancyText(String(value),hx,42,30,'white');hx+=w(String(value),30)+20;};
-    if(mode!=='title'){put('SCORE',score);drawLifeHeart(hx+16,31,32,false);hx+=36;put('×',lives);put('STAGE',stage);if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}}}   // 画面上のダイヤも絵で描く
+    if(mode!=='title'){put('SCORE',score);drawLifeHeart(hx+16,31,32,false);hx+=36;put('×',lives);put('STAGE',stage);if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}if(desertStage()){drawDocIcon(hx+12,36,1.15);hx+=30;put('',desertDocs()+'/3');}}}   // 画面上のダイヤも絵で描く
   if(mode==='game'){fancyText('コイン',22,72,16,'gold');x.font='900 16px system-ui';{const cx0=22+x.measureText('コイン').width+6,ct=String(coinProgress);fancyText(ct,cx0,72,20,'white');x.font='900 20px system-ui';const hx0=cx0+x.measureText(ct).width+26;fancyText('HI',hx0,72,16,'gold');fancyText(String(hiScore),hx0+28,72,20,newRecord?'gold':'white');}const roomTimer=inBonus()&&!inTemple()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe',sec=Math.ceil((roomTimer?roomT:timeLeft)/60),warn=sec<=30&&!arenaOn&&!inBonus(),blink=warn&&Math.floor(Date.now()/250)%2;
     // タイム表示：大きな箱。ボス戦では「BONUS」（残り時間がボーナスになる）
     const bx0=arenaOn?420:610,by0=6,bw=arenaOn?165:170,bh=52;x.save();x.fillStyle=blink?'#e64040':(arenaOn||inBonus())?'#7a4a00cc':'#20304acc';x.beginPath();if(x.roundRect)x.roundRect(bx0,by0,bw,bh,12);else x.rect(bx0,by0,bw,bh);x.fill();
