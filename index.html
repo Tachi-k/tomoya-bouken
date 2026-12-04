@@ -1239,7 +1239,7 @@ setInterval(bgmTick,25);
 // ===== 3周目：ゴビの砂漠（モンゴル風）。ゲル・岩山・砂嵐・ラクダ・謎の人物。機密文書を 3まい 集めて 気球へ =====
 const DESERT_TIME=270;   // 曲（Secrets of the Gobi・約3分）を 最後まで 聴けるくらいの 長さ（秒）
 const DESERT_WORLD=12600;
-const DESERT_ROAD=[5300,6400];   // まんなかの まっすぐな 長い道（敵・大砲・浮いた 足場 なし）。姫と いっしょに 歩ける
+const DESERT_ROAD=[4330,6400];   // まんなかの まっすぐな 長い道（敵・大砲・浮いた 足場 なし）。姫と いっしょに 歩ける
 function inDesertRoad(px){return !!desert&&desertOut()&&px>DESERT_ROAD[0]-40&&px<DESERT_ROAD[1]+40;}   // 1面（4300）の 約3倍の 長さ
 const DESERT_GERS=[250,1000,2150,3930,5300,7600,9300,11000,12280];
 const DESERT_ROCK=[[6405,465],[6416,392],[6432,346],[6428,312],[6450,268],[6466,232],[6462,196],[6482,160],[6500,138],[6548,130],[6572,150],[6584,184],[6600,212],[6622,224],[6640,250],[6640,465]];   // 岩山（中ほど）
@@ -1259,7 +1259,7 @@ function setupDesert(){
     strangers:[['intro',470],['hint',5460],['hint',9150],['gate',DESERT_WORLD-290]].map(([kind,sx])=>({x:sx,kind,st:'wait',line:0,lt:0,fade:1,lines:null}))};
   // もとの 1面（〜4300）の 先へ、砂漠を のばす
   const X0=4320,old=world;world=DESERT_WORLD;
-  const gapAt=[5040,7920,8160,9840,10080,11280,11520],skip=(x0,a,b)=>x0>a&&x0<b;
+  const gapAt=[7920,8160,9840,10080,11280,11520],skip=(x0,a,b)=>x0>a&&x0<b;
   for(let gx=X0;gx<world;gx+=240)if(!gapAt.includes(gx))platforms.push({x:gx,y:ground,w:Math.min(240,world-gx),h:75});
   for(let k=0,fx=4600;fx<world-500;fx+=285,k++){if(skip(fx,DESERT_ROAD[0]-120,DESERT_ROAD[1]+20)||skip(fx,6300,6800)||skip(fx,6850,7200)||skip(fx,7850,8450)||skip(fx,8550,9000)||skip(fx,9780,10360)||skip(fx,10400,11050)||skip(fx,11230,11800))continue;platforms.push({x:fx,y:310-(k%3)*40,w:115,h:18});}
   for(let k=0,cx=4480;cx<world-400;cx+=130,k++)coins.push({x:cx,y:260+(k%4)*34,taken:false});
