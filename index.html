@@ -1366,8 +1366,8 @@ function compRevive(text){const p=player,side=-(p.facing||1),pf=p.y+p.h;   // �
   boom(comp.x+17,comp.y+20,18,['#ff9ad5','#fff','#ffdf50'],4);compSay(text||'ふっかつ！',90);}
 function compAttack(fc,foot){if(comp.atkCd>0)return;
   const e=enemies.find(e=>e.alive&&!(e.safe>0)&&Math.abs(e.x+e.w/2-fc)>40&&Math.abs(e.x+e.w/2-fc)<170&&Math.abs(e.y+e.h-foot)<50);
-  if(!e){return;}comp.atkCd=45;if(Math.random()>.6)return;   // いつも では なく ときどき
-  const dir=Math.sign(e.x+e.w/2-fc);comp.vy=-14;comp.on=false;comp.jumpCd=20;comp.commit=dir*Math.min(4.6,Math.abs(e.x+e.w/2-fc)/34);comp.facing=dir;comp.atkCd=200+Math.floor(Math.random()*120);
+  if(!e){return;}   // 近くに 敵が いれば できるだけ こうげき
+  const dir=Math.sign(e.x+e.w/2-fc);comp.vy=-14;comp.on=false;comp.jumpCd=20;comp.commit=dir*Math.min(4.6,Math.abs(e.x+e.w/2-fc)/34);comp.facing=dir;comp.atkCd=80+Math.floor(Math.random()*60);
   if(Math.random()<.5)compSay(['えいっ！','まかせて！','やあっ！'][Math.floor(Math.random()*3)],60);}
 function compHits(oldFoot){const box={x:comp.x,y:comp.y,w:34,h:42};
   for(const e of enemies){if(!e.alive||!rect(box,e))continue;
@@ -1376,6 +1376,7 @@ function compHits(oldFoot){const box={x:comp.x,y:comp.y,w:34,h:42};
       comp.vy=-12;comp.on=false;comp.spin=26;comp.commit=comp.commit||comp.facing*2;boom(comp.x+17,comp.y+42,10,['#ff9ad5','#fff'],3);sound('boing');}   // はねて そのまま 二段ジャンプ
     else if(comp.spin>0&&!(e.kick>0)){   // 二段ジャンプで はじく
       e.vy=-7;e.dir=(e.x+e.w/2<comp.x+17)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');const pts=e.type==='boar'?100:e.type==='hop'?80:50;score+=pts;popup(e.x+16,e.y-6,'ひめ ポン！ +'+pts,'#ffb0e0',18,45);}
+    else if(comp.on&&!(e.kick>0)){comp.vy=-12;comp.on=false;comp.spin=26;comp.dj=true;e.vy=-7;e.dir=(e.x+e.w/2<comp.x+17)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');const pts=e.type==='boar'?100:e.type==='hop'?80:50;score+=pts;popup(e.x+16,e.y-6,'ひめ ポン！ +'+pts,'#ffb0e0',18,45);}   // 地上で 重なったら くるっと 二段ジャンプで はじく
     else if(!comp.on&&comp.vy<0&&!comp.spin&&comp.dj!==true){comp.vy=-12;comp.spin=26;comp.dj=true;e.vy=-7;e.dir=(e.x+e.w/2<comp.x+17)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');}}   // 空中で ぶつかったら 二段ジャンプで はじく
   if(comp.on)comp.dj=false;}
 function updateCompanion(p){
@@ -3699,7 +3700,7 @@ function drawTitle(){
 // ===== 3周目（砂漠）の あと：TO BE CONTINUED → デモ画面を うしろに エンドロール → タイトルへ =====
 let tbc=null,demoCredits=null;
 function creditsDesert(){const hero=(CREDITS.find(l=>l.startsWith('HERO'))||'HERO');
-  return ['機密文書を とどけた！','','3まいの 機密文書は','気球に のって 空の国へ','','だが……','謎の人物の 正体は','まだ だれも 知らない','','','STAGE　ゴビの砂漠','','',hero,'PRINCESS　ソラ姫','MYSTERY　謎の人物','','','MUSIC','Secrets of the Gobi','','','— TO BE CONTINUED —','','','THANK YOU FOR PLAYING!'];}
+  return ['機密文書を とどけた！','','3まいの 機密文書は','気球に のって 空の国へ','','だが……','謎の人物の 正体は','まだ だれも 知らない','','','STAGE　ゴビの砂漠','','',hero,'PRINCESS　ソラ姫','MYSTERY　謎の人物','','','MUSIC','Secrets of the Gobi','','','','','THANK YOU FOR PLAYING!'];}
 function startTbc(){const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;try{snap.getContext('2d').drawImage(c,0,0)}catch(_){}
   state='tbc';tbc={t:0,snap};parts=[];keys={};
   try{stopEndSong();if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}unlockAudio();[[62,0],[65,.22],[69,.44],[74,.7]].forEach(([m,at])=>tone(mf(m),at===.7?1.4:.3,'square',.05,at));tone(mf(50),1.8,'triangle',.08,.7);}catch(_){}}   // ジャン・ジャン・ジャン・ジャーン
@@ -3707,17 +3708,12 @@ function clockTick(hi){try{if(!audioCtx)return;const ac=audioCtx,t0=ac.currentTi
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.004));   // カチッと 短い 音
   const src=ac.createBufferSource();src.buffer=buf;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=hi?3200:2300;bp.Q.value=6;const g=ac.createGain();g.gain.value=.55;
   src.connect(bp);bp.connect(g);g.connect(ac.destination);src.start(t0);}catch(_){}}
-function updateTbc(){tbc.t++;if(tbc.t>=150)maybeAskName();if(tbc.t>=360&&!nameOpen)startDemoCredits();}
+function updateTbc(){tbc.t++;if(tbc.t>=60)maybeAskName();if(tbc.t>=160&&!nameOpen)startDemoCredits();}
 function drawTbc(){const t=tbc.t;
   x.save();x.setTransform(1,0,0,1,0,0);if(tbc.snap)x.drawImage(tbc.snap,0,0,c.width,c.height);x.restore();
   x.save();x.globalCompositeOperation='color';x.fillStyle='#7a4a1c';x.fillRect(0,0,W,H);x.restore();   // セピア色の 止め絵
   x.fillStyle=`rgba(40,20,6,${Math.min(.35,t/60)})`;x.fillRect(0,0,W,H);
-  const k=Math.min(1,Math.max(0,(t-25)/30)),ease=1-Math.pow(1-k,3),ax=-520+ease*(520+W-560);   // 左から すべりこむ 矢印
-  x.save();x.translate(ax,H-110);
-  x.fillStyle='#2a1a0a';x.beginPath();x.moveTo(0,-30);x.lineTo(470,-30);x.lineTo(470,-46);x.lineTo(540,0);x.lineTo(470,46);x.lineTo(470,30);x.lineTo(0,30);x.closePath();x.fill();
-  x.strokeStyle='#f3e2b8';x.lineWidth=4;x.stroke();
-  x.fillStyle='#f3e2b8';x.font='italic 900 34px system-ui';x.textAlign='left';x.fillText('TO BE CONTINUED',26,12);x.restore();
-  if(t>70){x.globalAlpha=Math.min(1,(t-70)/40);x.textAlign='center';fancyText('つづく……',W/2,H/2-60,48,'gold');x.globalAlpha=1;x.textAlign='left';}}
+  if(t>90){x.fillStyle=`rgba(0,0,0,${Math.min(1,(t-90)/60)})`;x.fillRect(0,0,W,H);}}   // 文字は 出さずに、セピアの 止め絵から まっ黒へ
 // エンドロールの 最後：まっ黒な 画面に 白い 文字で 一行だけ
 const LEGEND_TEXT='THE TOMOYA LEGEND STILL CONTINUES.',LEGEND_HOLD=420;
 function drawLegendCard(t){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=Math.min(1,t/45);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.restore();
