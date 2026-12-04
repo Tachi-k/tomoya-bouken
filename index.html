@@ -1343,19 +1343,26 @@ function drawDesertIntroCard(){const t=desertIntro.t,a=Math.min(1,t/40)*Math.min
 function drawCamelSil(cx,gy){x.beginPath();x.ellipse(cx,gy-30,32,13,0,0,7);x.fill();x.beginPath();x.ellipse(cx-12,gy-44,10,10,0,0,7);x.ellipse(cx+12,gy-44,10,10,0,0,7);x.fill();
   x.fillRect(cx-22,gy-30,4,30);x.fillRect(cx-12,gy-30,4,30);x.fillRect(cx+12,gy-30,4,30);x.fillRect(cx+20,gy-30,4,30);
   x.lineWidth=8;x.strokeStyle=x.fillStyle;x.beginPath();x.moveTo(cx+28,gy-34);x.quadraticCurveTo(40+cx,gy-36,cx+44,gy-56);x.stroke();x.beginPath();x.ellipse(cx+50,gy-58,9,5,0,0,7);x.fill();}
-function strangerLines(s){
-  if(s.kind==='intro')return ['…旅の者よ、待っていたぞ。','この砂漠に 機密文書が 3まい かくされている。','すべて 見つけて、気球まで 運んでくれ。','わたしが 何者か？ …それは まだ 言えぬ。'];
+function strangerLines(s){const pick=A=>A[Math.floor(Math.random()*A.length)];   // 会うたびに ちがう セリフ（毎回 えらびなおす）
+  if(s.kind==='intro')return pick([
+    ['…旅の者よ、待っていたぞ。','この砂漠に 機密文書が 3まい かくされている。','すべて 見つけて、気球まで 運んでくれ。','わたしが 何者か？ …それは まだ 言えぬ。'],
+    ['…ようやく 来たか。','風に 乗って うわさは とどいている。 おまえなら できる と。','砂漠の どこかに 機密文書が 3まい ある。','見つけたら 気球へ。 …わたしの ことは 気にするな。'],
+    ['止まれ。 …敵では ない。','この ゴビには 3まいの 機密文書が ねむっている。','空の国の 運命が かかっている。 たのんだぞ。','名前？ …砂に 聞いてみるが いい。'],
+    ['砂嵐の 中を よく ここまで 来た。','たのみが ある。 機密文書を 3まい 集めてくれ。','ゲル、岩山、そして ラクダ…… 目を こらせ。','わたしは 影。 …また どこかで 会おう。']]);
   if(s.kind==='hint'){const g=desert.got;
     const miss=DESERT_DOC_IDS.filter(id=>!g.includes(id)&&items.some(it=>it.type==='doc'&&it.docId===id&&it.x<s.x));   // ここまでに 取れるはずの 文書
-    if(miss.length){const H={sand:'ゲルの 屋根の 上を 見てこい。',rock:'岩山の てっぺんを 見たか？',camel:'ラクダの 背中を よく 見ろ。'};
-      return ['待て！ 機密文書を 取り忘れているぞ。','ここまでに あと '+miss.length+'まい あったはずだ。 引き返せ！',...miss.map(id=>H[id])];}
-    const L=['また 会ったな。 …わたしの 顔を 見ようと するな。'];
-    if(!g.includes('sand'))L.push('ゲルの 屋根の 上に 何か のっていたぞ。');
-    if(!g.includes('rock'))L.push('岩山の てっぺんを 見たか？');
-    if(!g.includes('camel'))L.push('ずっと 先の ラクダが 何かを 背負っていたな…');
-    if(L.length===1)L.push('もう そろったか。さすがだ。');
+    const H={sand:['ゲルの 屋根の 上を 見てこい。','大きな ゲルの てっぺんが あやしいぞ。','白い テントの 屋根に 何か あったはずだ。'],
+             rock:['岩山の てっぺんを 見たか？','高い 岩の 上まで のぼってみろ。','岩山の いちばん 上…… 光って いなかったか？'],
+             camel:['ラクダの 背中を よく 見ろ。','ずっと 先の ラクダが 何かを 背負っていたな…','ゆっくり 歩く ラクダに 注意しろ。']};
+    if(miss.length)return [pick(['待て！ 機密文書を 取り忘れているぞ。','おい、急ぎすぎだ。 文書を 忘れているぞ。','…足りないな。 取り忘れが ある。','止まれ！ そのまま 進んでは ならん。']),
+      pick(['ここまでに あと '+miss.length+'まい あったはずだ。 引き返せ！','あと '+miss.length+'まい、うしろに 残っている。 もどれ！','引き返して、あと '+miss.length+'まい さがしてこい。']),...miss.map(id=>pick(H[id]))];
+    const L=[pick(['また 会ったな。 …わたしの 顔を 見ようと するな。','…ここまで 来たか。 なかなか やるな。','ふっ、まだ 生きていたか。','風が 変わった。 …気を ぬくな。','わたしを 追うな。 文書を 追え。'])];
+    for(const id of DESERT_DOC_IDS)if(!g.includes(id))L.push(pick(H[id]));
+    if(L.length===1)L.push(pick(['もう そろったか。さすがだ。','3まい そろったな。 あとは 気球だ。','見事だ。 …先を 急げ。']));
     return L;}
-  return ['…たしかに 3まい そろったな。その文書を 空の国へ とどけてくれ。','わたしの 正体？ …また いつか 会おう。'];
+  return pick([['…たしかに 3まい そろったな。その文書を 空の国へ とどけてくれ。','わたしの 正体？ …また いつか 会おう。'],
+    ['よく やった。 3まいとも 本物だ。','気球に 乗れ。 …わたしの 役目は ここまでだ。'],
+    ['…約束どおり だな。 空の国が 待っている。','正体は 明かせぬ。 だが、礼は 言おう。']]);
 }
 function updateDesert(p){const d=desert;if(!d)return;d.t++;
   // 砂嵐：25秒ほど 静か → 2秒前に 予告 → 11秒 ふきあれる
@@ -1382,7 +1389,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
     const near=Math.abs(pc-s.x)<240;
     if(s.kind==='gate'){
       if(d.got.length<3){if(pc>s.x-70){p.x=Math.min(p.x,s.x-70-p.w/2);p.vx=0;}
-        if(near){if(s.st!=='block'){s.st='block';s.lt=0;}s.lt++;}else s.st='wait';continue;}
+        if(near){if(s.st!=='block'){s.st='block';s.lt=0;s.v=Math.floor(Math.random()*3);}s.lt++;}else s.st='wait';continue;}
       if(s.st==='wait'||s.st==='block'){if(near){s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);strangerAppear(s);   // 3まい そろっていたら すぐに 通す
           d.gateOpen=true;score+=3000;popup(s.x,ground-230,'ミッション コンプリート！ +3000','#ffdf50',30,150);sound('oneup');}else continue;}}
     else if(s.st==='wait'){if(!near)continue;s.st='talk';s.line=0;s.lt=0;s.lines=strangerLines(s);strangerAppear(s);}
@@ -1646,7 +1653,7 @@ function drawDesertWorld(){drawDesertPits();   // 地面より うしろ（ゲ�
   drawRockMountain();drawDesertBridges();}
 function drawDesertActors(){if(!desert)return;desert.strangerSay=null;drawCompanion();   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
-    let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block'){const g=desert.got,n=3-g.length,B=['待て！ 機密文書を 取り忘れているぞ。','あと '+n+'まい だ。 引き返して さがせ！'];   // 取り忘れが あると、引き返せと 言う
+    let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block'){const g=desert.got,n=3-g.length,v=s.v||0,B=[['待て！ 機密文書を 取り忘れているぞ。','おい、まだ 通すわけには いかん。','…文書が 足りないな。'][v],['あと '+n+'まい だ。 引き返して さがせ！','あと '+n+'まい 持ってこい。 引き返せ！','引き返せ。 あと '+n+'まい だ。'][v]];   // 取り忘れが あると、引き返せと 言う
       if(!g.includes('sand'))B.push('ゲルの 屋根の 上を 見てこい。');if(!g.includes('rock'))B.push('岩山の てっぺんを 見たか？');if(!g.includes('camel'))B.push('ラクダの 背中を よく 見ろ。');
       say=B[Math.floor(s.lt/150)%B.length];}
     if(say){desert.strangerSay=say;if(!talkWinUsable())drawStrangerBubble(s.x,say,ground-312);}}}   // 謎の人物の セリフは セリフ窓へ（横画面は ふきだし）
