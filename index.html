@@ -1468,25 +1468,58 @@ function drawStrangerAura(s){const cx=s.x,G=ground,t=Date.now()*.003,a=Math.max(
   const g=x.createRadialGradient(cx,G-80,10,cx,G-80,130);g.addColorStop(0,`rgba(150,90,255,${.38*a})`);g.addColorStop(1,'rgba(150,90,255,0)');x.fillStyle=g;x.fillRect(cx-140,G-220,280,230);
   for(let k=0;k<10;k++){const ang=t*.8+k*.63,r=46+(k%3)*12,px=cx+Math.cos(ang)*r,py=G-70+Math.sin(ang)*r*.5-(k%4)*10;x.globalAlpha=a*(.5+.4*Math.sin(t*2+k));x.fillStyle=k%2?'#e8c48a':'#c9a8ff';x.fillRect(px-2,py-2,4,4);}   // まわりを まう 砂と 光
   x.globalAlpha=1;}
-function drawStrangerTag(s){const cx=s.x,ty=ground-218+Math.sin(Date.now()*.004)*4;x.globalAlpha=Math.max(0,s.fade);x.textAlign='center';fancyText('？？？',cx,ty,26,'gold');x.textAlign='left';x.globalAlpha=1;}
+function drawStrangerTag(s){const cx=s.x,ty=ground-282+Math.sin(Date.now()*.004)*4;x.globalAlpha=Math.max(0,s.fade);x.textAlign='center';fancyText('？？？',cx,ty,26,'gold');x.textAlign='left';x.globalAlpha=1;}
 function drawStrangerBubble(cx,say,by){x.save();x.font='bold 17px system-ui,sans-serif';const w=Math.min(W-40,x.measureText(say).width+36),h=40,bx=Math.max(camera+10,Math.min(camera+W-w-10,cx-w/2));
   x.fillStyle='rgba(26,20,58,.94)';x.strokeStyle='#d8b04a';x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(bx,by,w,h,10);else x.rect(bx,by,w,h);x.fill();x.stroke();
   x.beginPath();x.moveTo(cx-8,by+h);x.lineTo(cx,by+h+12);x.lineTo(cx+8,by+h);x.closePath();x.fill();
   x.fillStyle='#d8b04a';x.fillRect(bx+12,by-12,54,18);x.fillStyle='#1a143a';x.font='900 13px system-ui';x.fillText('？？？',bx+19,by+2);
   x.fillStyle='#f4ecff';x.font='bold 17px system-ui,sans-serif';x.fillText(say,bx+18,by+27);x.restore();}
 function drawStranger(s){drawStrangerAura(s);x.save();x.translate(s.x,ground);x.scale(1.3,1.3);x.translate(-s.x,-ground);drawStrangerBody(s);x.restore();if(s.st!=='talk'&&s.st!=='block')drawStrangerTag(s);}
-function drawStrangerBody(s){const cx=s.x,G=ground,pc=player.x+player.w/2,f=pc<cx?-1:1,t=Date.now()*.003;x.save();x.globalAlpha=Math.max(0,s.fade);
-  ell(cx,G+1,26,5,'#0003');
-  const sway=Math.sin(t)*3;
-  x.fillStyle='#2b2d5c';x.beginPath();x.moveTo(cx-16,G-98);x.lineTo(cx+16,G-98);x.lineTo(cx+28+sway,G);x.lineTo(cx-28+sway,G);x.closePath();x.fill();   // 長い デール（モンゴルの 服）
-  x.fillStyle='#1d1f44';x.beginPath();x.moveTo(cx+f*2,G-96);x.lineTo(cx+f*18,G-60);x.lineTo(cx+f*24+sway,G);x.lineTo(cx+f*8+sway,G);x.closePath();x.fill();
-  x.strokeStyle='#d8a838';x.lineWidth=3;x.beginPath();x.moveTo(cx-f*10,G-96);x.lineTo(cx+f*12,G-70);x.stroke();   // えりの 金の ふち
-  x.fillStyle='#e0902a';x.fillRect(cx-20,G-62,40,8);x.fillStyle='#b86a18';x.fillRect(cx+f*12,G-62,5,22);   // 帯
-  ell(cx,G-110,17,19,'#22244a');x.fillStyle='#22244a';x.beginPath();x.moveTo(cx-14,G-120);x.lineTo(cx,G-142);x.lineTo(cx+14,G-120);x.closePath();x.fill();   // フード（とがった ぼうし）
-  ell(cx,G-142,4,4,'#d8a838');
-  ell(cx+f*3,G-108,11,11,'#0c0c1c');   // 顔は かげで 見えない
-  const blink=Math.floor(t*2)%9===0?.3:2.4;ell(cx+f*0,G-110,2.4,blink,'#ffe36a');ell(cx+f*8,G-110,2.4,blink,'#ffe36a');   // 光る 目
-  x.fillStyle='#5a4a7a';x.fillRect(cx-9+f*3,G-104,18,8);   // 口もとの 布
+function drawStrangerBody(s){const pc=player.x+player.w/2,f=pc<s.x?-1:1,t=Date.now()*.003;x.save();x.globalAlpha=Math.max(0,s.fade);
+  x.translate(s.x,ground);x.scale(f,1);   // 右向きで 描いて、主人公の ほうを 向く
+  ell(0,1,30,5,'#0004');
+  const w1=Math.sin(t*1.3)*6,w2=Math.sin(t*1.3+1.2)*8,w3=Math.sin(t*1.7+2)*5;
+  const P=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();};
+  // うしろに なびく マント（内がわは 深い 赤）
+  P([[-12,-104],[-30,-90],[-48+w1,-60],[-60+w2,-24],[-52+w2,-8],[-44+w3,-16],[-36+w2,-4],[-26+w3,-14],[-14,-30]],'#5e0f1e');
+  P([[-10,-106],[-26,-92],[-42+w1,-62],[-54+w2,-28],[-46+w2,-14],[-38+w3,-22],[-30+w2,-10],[-20+w3,-20],[-8,-40]],'#14162e');
+  // あし・ブーツ
+  x.fillStyle='#1b1b26';x.fillRect(-12,-34,9,30);x.fillRect(4,-34,9,30);
+  x.fillStyle='#0d0d14';x.beginPath();if(x.roundRect){x.roundRect(-15,-10,14,10,3);x.roundRect(3,-10,17,10,3);}else{x.rect(-15,-10,14,10);x.rect(3,-10,17,10);}x.fill();
+  x.fillStyle='#c9a040';x.fillRect(-13,-14,10,2);x.fillRect(5,-14,10,2);
+  // デール（モンゴルの 長い 上着）
+  const g=x.createLinearGradient(0,-108,0,-28);g.addColorStop(0,'#2e3470');g.addColorStop(1,'#151832');
+  x.fillStyle=g;x.beginPath();x.moveTo(-17,-106);x.lineTo(17,-106);x.lineTo(24,-30);x.quadraticCurveTo(0,-24,-24,-30);x.closePath();x.fill();
+  x.strokeStyle='#e2b850';x.lineWidth=2.5;x.beginPath();x.moveTo(-8,-104);x.quadraticCurveTo(6,-80,16,-64);x.lineTo(20,-30);x.stroke();   // 金の ふち（えりから すそへ）
+  x.lineWidth=1.5;x.beginPath();x.moveTo(-24,-31);x.quadraticCurveTo(0,-25,24,-31);x.stroke();
+  x.fillStyle='#9a1a2c';x.fillRect(-21,-66,42,9);x.fillStyle='#e2b850';x.fillRect(-4,-67,9,11);x.fillStyle='#7ff6ff';x.fillRect(-1,-64,3,5);   // 帯と 青く 光る バックル
+  x.fillStyle='#9a1a2c';x.beginPath();x.moveTo(-14,-63);x.lineTo(-30+w3,-40);x.lineTo(-24+w3,-38);x.lineTo(-10,-58);x.closePath();x.fill();   // 帯の はし
+  // 杖：先に 三日月と 光る 宝石
+  const glow=.55+.35*Math.sin(t*2.2);
+  x.strokeStyle='#3a2616';x.lineWidth=4;x.beginPath();x.moveTo(30,-2);x.lineTo(30,-168);x.stroke();
+  x.strokeStyle='#e2b850';x.lineWidth=3;x.beginPath();x.arc(30,-176,11,Math.PI*.15,Math.PI*1.85,false);x.stroke();
+  const gg=x.createRadialGradient(30,-176,1,30,-176,26);gg.addColorStop(0,`rgba(140,250,255,${glow})`);gg.addColorStop(1,'rgba(140,250,255,0)');x.fillStyle=gg;x.fillRect(4,-202,52,52);
+  ell(30,-176,5,6,'#bffcff');
+  // うで（杖を にぎる）
+  x.strokeStyle='#22274f';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(12,-98);x.quadraticCurveTo(24,-88,28,-78);x.stroke();
+  ell(29,-78,5,5,'#0d0d14');
+  // 首の スカーフ（風に なびく）
+  x.fillStyle='#b01e32';x.beginPath();x.moveTo(-12,-108);x.lineTo(12,-108);x.lineTo(10,-100);x.lineTo(-12,-100);x.closePath();x.fill();
+  x.beginPath();x.moveTo(-10,-106);x.quadraticCurveTo(-30,-108+w1*.5,-50+w2,-100+w3);x.lineTo(-46+w2,-94+w3);x.quadraticCurveTo(-28,-100,-8,-100);x.closePath();x.fill();
+  // 頭：毛皮の ふちの とがった ぼうし
+  ell(0,-118,15,15,'#0a0a16');
+  x.fillStyle='#1c2050';x.beginPath();x.moveTo(-15,-126);x.quadraticCurveTo(-4,-150,6,-160);x.quadraticCurveTo(10,-140,16,-126);x.closePath();x.fill();
+  ell(6,-160,3.5,3.5,'#e2b850');
+  x.strokeStyle='#b01e32';x.lineWidth=3;x.beginPath();x.moveTo(6,-160);x.quadraticCurveTo(-8,-164+w3,-20+w2,-156+w1*.6);x.stroke();   // ぼうしの ふさ
+  x.fillStyle='#6a5236';x.beginPath();if(x.roundRect)x.roundRect(-18,-130,36,9,4);else x.rect(-18,-130,36,9);x.fill();x.fillStyle='#8a6e4a';for(let k=-15;k<16;k+=5)x.fillRect(k,-129,2,6);   // 毛皮
+  x.fillStyle='#262638';x.beginPath();x.moveTo(-12,-114);x.lineTo(14,-114);x.lineTo(12,-104);x.lineTo(-10,-104);x.closePath();x.fill();   // 口もとを かくす 布
+  // 光る するどい 目
+  const open=Math.floor(t*2)%11===0?.2:1;
+  x.save();x.shadowColor='#7ff6ff';x.shadowBlur=10;x.fillStyle='#bffcff';
+  for(const ex of[1,9]){x.beginPath();x.moveTo(ex-4,-119);x.lineTo(ex+4,-121-1.6*open);x.lineTo(ex+3,-118);x.closePath();x.fill();}
+  x.restore();
+  // 主人公がわの ふちに 光（りんかくを 立たせる）
+  x.strokeStyle='rgba(200,170,255,.55)';x.lineWidth=1.5;x.beginPath();x.moveTo(17,-106);x.lineTo(24,-30);x.stroke();
   x.restore();}
 function drawDesertWorld(){   // 地面より うしろ（ゲル・岩山・すわった ラクダ）
   for(const gx of DESERT_GERS){if(gx+90<camera||gx-90>camera+W)continue;drawGer(gx);}
@@ -1495,7 +1528,7 @@ function drawDesertWorld(){   // 地面より うしろ（ゲル・岩山・す�
 function drawDesertActors(){if(!desert)return;drawCompanion();   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
     let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block')say='文書が まだ たりない。あと '+(3-desert.got.length)+'まい だ。';
-    if(say)drawStrangerBubble(s.x,say,ground-250);}}
+    if(say)drawStrangerBubble(s.x,say,ground-312);}}
 function drawStrangerFlash(){if(!desert||!desert.flash)return;desert.flash--;const a=desert.flash/50;const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);g.addColorStop(0,'rgba(60,20,120,0)');g.addColorStop(1,`rgba(40,10,90,${.55*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);}
 function drawSandstorm(){drawStrangerFlash();if(!desert||desert.storm<.02)return;const a=desert.storm,t=Date.now();
   x.fillStyle=`rgba(214,164,96,${.42*a})`;x.fillRect(0,0,W,H);
