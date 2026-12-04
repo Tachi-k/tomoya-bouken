@@ -3398,6 +3398,7 @@ function updateCannon(p,oldY){
       cannonWarn={y:ground-shot.height,label:shot.label,t:60};sound('whistle');
     }
     if(cannonT<=0){const w=cannonWarn||{y:ground-18};balls.push({x:camera+W+30,y:w.y,vx:-6.5,vy:0,r:14,dead:false});cannonShot={y:w.y,t:40};cannonWarn=null;sound('cannon');cannonT=60*(7+Math.floor(Math.random()*8));}}
+  if(!cannonOn()&&cannonWarn&&mode==='game'){cannonWarn=null;cannonT=Math.max(cannonT,60*3);}   // 予告の あとで 大砲が 止まる 場所（まっすぐな 道など）に 入ったら、予告を けして やりなおす（弾が 出ないまま 予告だけ 残らないように）
   if(cannonWarn)cannonWarn.t--;
   if(cannonShot&&--cannonShot.t<=0)cannonShot=null;
   const hb=hitBox(p);
