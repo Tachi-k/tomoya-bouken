@@ -3632,7 +3632,7 @@ function shoutMerryXmas(done){
   setTimeout(()=>{if(!started)viaElement();},3500);   // 読みこみがおそいときだけ
 }
 // クリスマス版：スタートを押したら「メリークリスマス！」と鈴が鳴りおわってから、ゲームを始める
-function startGame(){if(demoCredits){endDemoCredits();return;}   // エンドロール中の タップは タイトルへ
+function startGame(){if(demoCredits)return;   // エンドロール中は タップしても 終わらない
   stopEndSong();stopOpeningBgm();stopDemoBgm();
   if(MERRY&&mode!=='game'){if(xmasIntro)return;xmasIntro={t:0};
     const b=document.getElementById('startBtn');if(b)b.style.display='none';unlockAudio();
