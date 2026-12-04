@@ -3608,7 +3608,12 @@ function creditsDesert(){const hero=(CREDITS.find(l=>l.startsWith('HERO'))||'HER
 function startTbc(){const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;try{snap.getContext('2d').drawImage(c,0,0)}catch(_){}
   state='tbc';tbc={t:0,snap};parts=[];keys={};
   try{unlockAudio();[[62,0],[65,.22],[69,.44],[74,.7]].forEach(([m,at])=>tone(mf(m),at===.7?1.4:.3,'square',.05,at));tone(mf(50),1.8,'triangle',.08,.7);}catch(_){}}   // ジャン・ジャン・ジャン・ジャーン
-function updateTbc(){tbc.t++;if(tbc.t>=150)maybeAskName();if(tbc.t>=360&&!nameOpen)startDemoCredits();}
+function clockTick(hi){try{if(!audioCtx)return;const ac=audioCtx,t0=ac.currentTime,n=Math.floor(ac.sampleRate*.035),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.004));   // カチッと 短い 音
+  const src=ac.createBufferSource();src.buffer=buf;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=hi?3200:2300;bp.Q.value=6;const g=ac.createGain();g.gain.value=.55;
+  src.connect(bp);bp.connect(g);g.connect(ac.destination);src.start(t0);}catch(_){}}
+function updateTbc(){tbc.t++;if(tbc.t>=30&&(tbc.t-30)%60===0)clockTick(((tbc.t-30)/60)%2===0);   // アナログ時計の 秒針の 音（チッ・タッ）
+if(tbc.t>=150)maybeAskName();if(tbc.t>=360&&!nameOpen)startDemoCredits();}
 function drawTbc(){const t=tbc.t;
   x.save();x.setTransform(1,0,0,1,0,0);if(tbc.snap)x.drawImage(tbc.snap,0,0,c.width,c.height);x.restore();
   x.save();x.globalCompositeOperation='color';x.fillStyle='#7a4a1c';x.fillRect(0,0,W,H);x.restore();   // セピア色の 止め絵
