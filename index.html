@@ -3789,7 +3789,8 @@ function drawLegendCard(t){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=Ma
   const chars=[...LEGEND_TEXT],sp=4,widths=chars.map(ch=>x.measureText(ch).width),tot=widths.reduce((u,v)=>u+v,0)+sp*(chars.length-1);   // 字の あいだを 少し あけて
   let cx=W/2-tot/2;x.textAlign='left';chars.forEach((ch,i)=>{x.fillText(ch,cx,H/2);cx+=widths[i]+sp;});x.restore();}
 function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};try{demoAudio.currentTime=0}catch(_){}const b=document.getElementById('startBtn');if(b)b.style.display='none';}
-function endDemoCredits(){demoCredits=null;if(window.legendQuiet){window.legendQuiet=false;try{demoAudio.currentTime=0}catch(_){}}   // タイトルに もどったら 曲を 最初から
+function endDemoCredits(){demoCredits=null;try{demoIdx=0;startDemo();const b=document.getElementById('startBtn');if(b)b.style.display='block';}catch(_){}   // エンドロールの あとは タイトル画面（ロゴと スタートボタン）へ
+  if(window.legendQuiet){window.legendQuiet=false;try{demoAudio.currentTime=0}catch(_){}}   // タイトルに もどったら 曲を 最初から
   const b=document.getElementById('startBtn');if(b)b.style.display='block';}
 function updateDemoCredits(){if(mode!=='title'){demoCredits=null;return;}demoCredits.t++;window.legendQuiet=!!demoCredits.end;if(demoCredits.end>=30&&(demoCredits.end-30)%60===0)clockTick(((demoCredits.end-30)/60)%2===0);   // まっ黒な 画面では 音楽を 止めて、アナログ時計の 秒針の 音（チッ・タッ）だけ
   const L=creditsDesert().length;if(H+40-demoCredits.t*.9+L*46<-40&&demoCredits.t>0){demoCredits.end=(demoCredits.end||0)+1;if(demoCredits.end>LEGEND_HOLD)endDemoCredits();}}
