@@ -906,11 +906,11 @@ function unlockAudio(){try{if(mp3Cur){const m=mp3[mp3Cur];if(m&&musicOn&&!paused
   if(!navigator.audioSession&&!silentEl&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){silentEl=new Audio(silentWavUrl());silentEl.loop=true;silentEl.setAttribute('playsinline','');const pr=silentEl.play();if(pr&&pr.catch)pr.catch(()=>{silentEl=null})}
 }catch(e){}}
 ['touchstart','pointerdown','touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-function tone(hz,duration,type='square',volume=.09,delay=0,endHz=null){if(mode==='title'&&!xmasIntro)return;unlockAudio();if(!audioCtx)return;try{let t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(1,hz),t);if(endHz)o.frequency.exponentialRampToValueAtTime(Math.max(1,endHz),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioOutput());o.start(t);o.stop(t+duration+.02);}catch(e){}}
+function tone(hz,duration,type='square',volume=.09,delay=0,endHz=null){if(mode==='title'&&!xmasIntro||mode==='cover')return;unlockAudio();if(!audioCtx)return;try{let t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(1,hz),t);if(endHz)o.frequency.exponentialRampToValueAtTime(Math.max(1,endHz),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioOutput());o.start(t);o.stop(t+duration+.02);}catch(e){}}
 const vib={dig:12,stomp:30,bury:45,chain:[40,30,40,30,80],treasure:30,oneup:[30,30,30],hurt:[70,40,140],slam:40,bosshit:[60,30,90],boom:80};
 function buzz(kind){try{if(vib[kind]&&navigator.vibrate)navigator.vibrate(vib[kind])}catch(e){}}
 function pinSound(n){if(mode==='title')return;tone(420+n*55,.1,'square',.07,0,900+n*70);tone(1600+n*40,.05,'triangle',.04,.03);buzz('stomp');}
-function sound(kind){if(mode==='title')return;unlockAudio();buzz(kind);
+function sound(kind){if(mode==='title'||mode==='cover')return;unlockAudio();buzz(kind);
   if(kind==='coin'){tone(988,.085,'sine',.12);tone(1480,.22,'sine',.12,.085);}
   if(kind==='jump'){tone(270,.17,'square',.055,0,540);}
   if(kind==='stomp'){tone(190,.11,'triangle',.18,0,75);tone(95,.1,'square',.045,.035,50);}
@@ -1129,7 +1129,7 @@ for(const id of['videoBtn','videoClose','videoBox'])document.getElementById(id).
 document.getElementById('videoBtn').addEventListener('click',e=>{e.stopPropagation();openVideo();});
 document.getElementById('videoClose').addEventListener('click',e=>{e.stopPropagation();closeVideo();});
 document.getElementById('videoBox').addEventListener('click',e=>{if(e.target.id==='videoBox')closeVideo();});
-function currentSong(){if(endSong.on)return null;   // エンディングの曲が流れている間は、ほかのBGMを止める
+function currentSong(){if(endSong.on||mode==='cover')return null;   // エンディングの曲が流れている間は、ほかのBGMを止める
   if(mode==='opening'&&opening&&opening.rescue&&!xmasIntro)return 'princessOpening';   // ソラ姫の周の オープニング
   if(mode==='opening'||xmasIntro)return null;
   if(mode==='title')return null;   // デモと エンドロールは demoAudio の 曲（黒い画面の 秒針の ときだけ 止める）   // デモの曲は demoAudio で、場面が変わっても流し続ける
