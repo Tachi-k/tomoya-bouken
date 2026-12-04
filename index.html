@@ -288,8 +288,8 @@ body.credits .topbtns{display:none!important}
 @media (orientation:portrait){body.attract #startBtn{top:calc(50dvh + 5.6vw - 26px)!important}}   /* 全画面の ゲーム画面に あわせて スタートの 表示を まん中へ */
 html:has(body.attract),body.attract,body.credits,body.attract #stage,body.attract #stage > canvas{background:#000!important}
 @media (orientation:portrait){body.attract:not(.credits){overflow:hidden}body.attract:not(.credits) #stage{overflow:hidden!important}
-  body.attract:not(.credits) #stage > canvas{width:135vw!important;max-width:none!important;margin-left:-17.5vw!important;flex:none!important}
-  body.attract:not(.credits) #startBtn{top:calc(50dvh + 7.6vw - 26px)!important}}   /* 縦向きの デモは 左右を すこし 切って 大きく */
+  body.attract:not(.credits) #stage > canvas{width:100vw!important;max-width:none!important;margin-left:0!important;flex:none!important}
+  body.attract:not(.credits) #startBtn{top:calc(50dvh + 5.6vw - 26px)!important}}   /* 縦向きの デモは 横幅いっぱい（左右が 切れない 大きさ） */
 #credCv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:4;display:none;pointer-events:none;background:#000}
 body.credfull #credCv{display:block}
 </style></head><body>
