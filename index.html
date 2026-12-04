@@ -286,6 +286,12 @@ body.attract .topbtns{position:fixed!important;top:calc(env(safe-area-inset-top)
 body.attract .topbtns > *{position:static!important;transform:none!important;height:38px!important;min-width:38px;font-size:15px!important}
 body.credits .topbtns{display:none!important}
 @media (orientation:portrait){body.attract #startBtn{top:calc(50dvh + 5.6vw - 26px)!important}}   /* 全画面の ゲーム画面に あわせて スタートの 表示を まん中へ */
+html:has(body.attract),body.attract,body.credits,body.attract #stage,body.attract #stage > canvas{background:#000!important}
+@media (orientation:portrait){body.attract:not(.credits){overflow:hidden}body.attract:not(.credits) #stage{overflow:hidden!important}
+  body.attract:not(.credits) #stage > canvas{width:135vw!important;max-width:none!important;margin-left:-17.5vw!important;flex:none!important}
+  body.attract:not(.credits) #startBtn{top:calc(50dvh + 7.6vw - 26px)!important}}   /* 縦向きの デモは 左右を すこし 切って 大きく */
+#credCv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:4;display:none;pointer-events:none;background:#000}
+body.credfull #credCv{display:block}
 </style></head><body>
 <div id="stage">
 <canvas id="game" width="960" height="540"></canvas>
@@ -1599,7 +1605,7 @@ const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xm
 let talkLast='';
 function gameRect(){const r=c.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),w=W*k,h=H*k;return {left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h,right:r.left+(r.width+w)/2,bottom:r.top+(r.height+h)/2}}   // キャンバスの 中で じっさいに ゲームが 映っている ところ
 function talkWinUsable(){try{const r=gameRect();return window.innerHeight>window.innerWidth?window.innerHeight-r.bottom>110:r.top>=34}catch(_){return false}}   // たて画面：下の すきま／横画面：上の すきま（BGMの ボタンが なくなった ところ）   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
-setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc');b.classList.toggle('credits',!!demoCredits||state==='tbc');}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
+setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc');b.classList.toggle('credits',!!demoCredits||state==='tbc');b.classList.toggle('credfull',!!demoCredits);}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
 function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)return;
   let who=null,text=null;
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
@@ -3767,7 +3773,21 @@ function drawDemoCredits(){const L=creditsDesert(),sy=H+40-demoCredits.t*.9;
   L.forEach((l,i)=>{const y=sy+i*46;if(!l||y<-40||y>H+40)return;const head=i===0||l.startsWith('—');x.globalAlpha=Math.max(0,Math.min(1,(y+30)/90,(H+20-y)/90));
     x.fillStyle=head?'#f3d27a':/^(HERO|PRINCESS|MYSTERY|MUSIC|STAGE)/.test(l)?'#a9c8ff':'#f2f2f2';x.font=(head?'700 26px ':'500 20px ')+'Georgia,"Hiragino Mincho ProN","Yu Mincho",serif';x.fillText(l,cx0,y);x.globalAlpha=1;});
   if(demoCredits.end)drawLegendCard(demoCredits.end);
-  x.textAlign='left';}
+  x.textAlign='left';
+  try{drawCredFull(bf,m,L,demoCredits.end)}catch(_){}}
+// エンドロールは 画面いっぱいの 別の キャンバスに 描く（横向きは 全画面・縦向きは デモを 上に 大きく、文字は 下に）
+function drawCredFull(bf,m,L,end){const cv=document.getElementById('credCv');if(!cv)return;const dpr=Math.min(3,window.devicePixelRatio||1),vw=window.innerWidth,vh=window.innerHeight;
+  if(cv.width!==Math.round(vw*dpr)||cv.height!==Math.round(vh*dpr)){cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,vw,vh);
+  if(end){const k=Math.min(vw/c.width,vh/c.height);g.drawImage(c,(vw-c.width*k)/2,(vh-c.height*k)/2,c.width*k,c.height*k);return;}   // 最後の 一文は もとの 画面を そのまま 大きく
+  const port=vh>vw*1.1;let tx,ty,tw,th,cx0,top,bot,sc;
+  if(port){tw=vw*.96;th=tw*H/W;tx=(vw-tw)/2;ty=Math.max(vh*.08,(vh*.5-th)/2+vh*.04);cx0=vw/2;top=ty+th+18;bot=vh;sc=Math.min(vw/520,1.25);}
+  else{tw=Math.min(vw*.5,vh*.78*W/H);th=tw*H/W;tx=vw*.97-tw;ty=(vh-th)/2;cx0=tx/2;top=0;bot=vh;sc=Math.min(vh/H*1.15,(tx*.92)/380,1.4);}
+  g.drawImage(bf,m.e,m.f,m.a*W,m.d*H,tx,ty,tw,th);g.strokeStyle='#ffffff55';g.lineWidth=1.5;g.strokeRect(tx,ty,tw,th);
+  const gap=46*sc,sy=bot+40*sc-demoCredits.t*.9*sc;g.textAlign='center';g.textBaseline='alphabetic';
+  L.forEach((l,i)=>{const y=sy+i*gap;if(!l||y<top-40||y>bot+40)return;const head=i===0||l.startsWith('—');g.globalAlpha=Math.max(0,Math.min(1,(y-top+20*sc)/(80*sc),(bot+10-y)/(80*sc)));
+    g.fillStyle=head?'#f3d27a':/^(HERO|PRINCESS|MYSTERY|MUSIC|STAGE)/.test(l)?'#a9c8ff':'#f2f2f2';let fs=(head?26:20)*sc;const fam='Georgia,"Hiragino Mincho ProN","Yu Mincho",serif',wt=head?'700 ':'500 ';g.font=wt+fs+'px '+fam;
+    const maxW=port?vw*.92:tx*.92,w=g.measureText(l).width;if(w>maxW){fs*=maxW/w;g.font=wt+fs+'px '+fam;}g.fillText(l,cx0,y);g.globalAlpha=1;});}
 // ボス撃破後、Tomoyaが画面上へ飛び去ってからエンディングへ。
 function chooseEndingSong(){
   if(princessRound)return 'rare';   // 3周目（ソラ姫の冒険）はレアエンディングだけ
@@ -6448,4 +6468,4 @@ updateBgmButton();
 // 全画面ボタン（対応端末のみ：主にAndroid）
 const fs=document.getElementById('fs'),root=document.documentElement;
 if(root.requestFullscreen&&document.fullscreenEnabled){fs.style.display='block';fs.addEventListener('click',async()=>{try{await root.requestFullscreen();await screen.orientation?.lock?.('landscape')}catch(_){}});document.addEventListener('fullscreenchange',()=>fs.style.display=document.fullscreenElement?'none':'block')}
-</script></body></html>
+</script><canvas id="credCv"></canvas></body></html>
