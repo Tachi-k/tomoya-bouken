@@ -383,7 +383,7 @@ function boarSpeed(e,p){
   return e.speed*(e.chasing?1.45:1);
 }
 function onSurface(px,y){return platforms.some(b=>Math.abs(b.y-y)<2&&px>=b.x&&px<=b.x+b.w)}
-function groundAt(px){return platforms.some(b=>b.y===ground&&px>=b.x&&px<=b.x+b.w)}
+function groundAt(px){return platforms.some(b=>b.y===ground&&!b.gone&&!b.dz&&px>=b.x&&px<=b.x+b.w)}
 function spreadStageEnemies(){
   const placed=[];
   const rightEdge=stage===2?AX:world;
@@ -1412,7 +1412,7 @@ function drawCompanion(){if(!comp)return;const cx=comp.x+17,foot=comp.y+42,pose=
   if(comp.spin>0){x.save();const cy=foot-40;x.translate(cx,cy);x.rotate(comp.facing*(26-comp.spin)/26*Math.PI*2);x.translate(-cx,-cy);}   // 二段ジャンプの くるっと 回転
   drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,pose,comp.walking?comp.stride:0),true);
   if(comp.spin>0){x.restore();x.globalAlpha=.7;for(let k=0;k<3;k++){const a=Date.now()*.02+k*2.1;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(cx+Math.cos(a)*30-2,foot-40+Math.sin(a)*30-2,4,4);}x.globalAlpha=1;}
-  if(comp.say&&comp.sayT>0&&!comp.sayWin)drawSayBubble(cx,comp.say,foot-175);}
+  if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable()))drawSayBubble(cx,comp.say,foot-175);}
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
   score+=1000;sound('treasure');boom(it.x,it.y,30,['#fff3d6','#ffdf50','#d0302a'],6);
   popup(it.x,it.y-40,'機密文書 '+d.got.length+'/3  +1000','#fff3c0',26,120);
@@ -1550,8 +1550,9 @@ function drawStrangerBody(s){const pc=player.x+player.w/2,f=pc<s.x?-1:1,t=Date.n
 function drawDesertPits(){   // 崖（地面の きれめ）を 暗い 谷に して わかりやすく
   const gr=platforms.filter(b=>b.y===ground&&b.h>=60&&!b.dz).sort((a,b)=>a.x-b.x);
   for(let i=0;i<gr.length-1;i++){const L=gr[i].x+gr[i].w,R=gr[i+1].x;if(R-L<8||R<camera-20||L>camera+W+20)continue;
-    const g=x.createLinearGradient(0,ground-30,0,H);g.addColorStop(0,'#7a4a26');g.addColorStop(.25,'#3a200e');g.addColorStop(1,'#0c0603');
-    x.fillStyle=g;x.beginPath();x.moveTo(L,ground-6);for(let k=L;k<=R;k+=12)x.lineTo(k,ground+18+Math.sin(k*.7)*6);x.lineTo(R,ground-6);x.lineTo(R,H);x.lineTo(L,H);x.closePath();x.fill();
+    const g=x.createLinearGradient(0,ground,0,H);g.addColorStop(0,'#1c0e05');g.addColorStop(1,'#000');
+    x.fillStyle=g;x.fillRect(L,ground-2,R-L,H-ground+2);   // まっ暗な 谷（地面と はっきり ちがう 色）
+    const tt=Date.now()*.06;x.fillStyle='#d9a86088';for(const ex of[L+3,R-5])for(let k=0;k<5;k++){const yy=ground+((tt+k*17)%60);x.fillRect(ex+((k*7)%3),yy,2,5);}   // ふちから こぼれる 砂
     x.fillStyle='rgba(0,0,0,.35)';x.fillRect(L,ground,R-L,H-ground);   // 谷の おく
     // 両がわの がけの かべ
     for(const [ex,d] of [[L,1],[R,-1]]){const wg=x.createLinearGradient(ex,0,ex+d*16,0);wg.addColorStop(0,'#5a3418');wg.addColorStop(1,'rgba(40,20,8,0)');x.fillStyle=wg;x.fillRect(Math.min(ex,ex+d*16),ground,16,H-ground);
@@ -1566,12 +1567,13 @@ const TALK_PRINCESS='ソラ姫';
   const d=document.createElement('div');d.id='talkWin';d.innerHTML='<div class="tw-face"></div><div class="tw-body"><div class="tw-name"></div><div class="tw-text"></div></div>';document.body.appendChild(d);})();
 const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54"><rect width="54" height="54" fill="#140f30"/><path d="M8 54 Q10 22 27 8 Q44 22 46 54Z" fill="#1c2050"/><ellipse cx="27" cy="30" rx="12" ry="12" fill="#06050f"/><path d="M17 29 L25 27 L24 30Z M37 29 L29 27 L30 30Z" fill="#bffcff"/><rect x="16" y="34" width="22" height="8" fill="#262638"/><circle cx="34" cy="7" r="3" fill="#e2b850"/></svg>')+"\")";
 let talkLast='';
+function talkWinUsable(){try{const r=c.getBoundingClientRect();return window.innerHeight>window.innerWidth&&window.innerHeight-r.bottom>110}catch(_){return false}}   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
 function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)return;
   let who=null,text=null;
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
     if(desert.strangerSay){who='？？？';text=desert.strangerSay;}
     else if(comp&&comp.say&&comp.sayT>0&&comp.sayWin){who=TALK_PRINCESS;text=comp.say;}}
-  if(!text){if(el.style.display!=='none')el.style.display='none';talkLast='';return;}
+  if(!text||!talkWinUsable()){if(el.style.display!=='none')el.style.display='none';talkLast='';return;}
   const key=who+'|'+text;if(key!==talkLast){talkLast=key;el.querySelector('.tw-name').textContent=who;el.querySelector('.tw-text').textContent=text;
     el.querySelector('.tw-face').style.backgroundImage=who==='？？？'?TALK_FACE_STRANGER:"url('img/princess/front.png')";}
   const r=c.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,portrait=vh>vw;
@@ -1586,7 +1588,7 @@ function drawDesertWorld(){drawDesertPits();   // 地面より うしろ（ゲ�
 function drawDesertActors(){if(!desert)return;desert.strangerSay=null;drawCompanion();   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
     let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block')say='文書が まだ たりない。あと '+(3-desert.got.length)+'まい だ。';
-    if(say)desert.strangerSay=say;}}   // 謎の人物の セリフは セリフ窓へ
+    if(say){desert.strangerSay=say;if(!talkWinUsable())drawStrangerBubble(s.x,say,ground-312);}}}   // 謎の人物の セリフは セリフ窓へ（横画面は ふきだし）
 function drawStrangerFlash(){if(!desert||!desert.flash)return;desert.flash--;const a=desert.flash/50;const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);g.addColorStop(0,'rgba(60,20,120,0)');g.addColorStop(1,`rgba(40,10,90,${.55*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);}
 function drawSandstorm(){drawStrangerFlash();if(!desert||desert.storm<.02)return;const a=desert.storm,t=Date.now();
   x.fillStyle=`rgba(214,164,96,${.42*a})`;x.fillRect(0,0,W,H);
@@ -2491,7 +2493,7 @@ function nearRespawnX(dx){const ok=x=>x>=0&&x<=world-34&&groundAt(x+2)&&groundAt
 let missX=60,missFoot=0;
 function nearestRespawn(p){
   let best=null,bestCost=Infinity;
-  for(const floor of platforms){
+  for(const floor of platforms){if(floor.gone||floor.dz||floor.camel)continue;   // くずれる 土台・吊り橋・動く 土台・ラクダの 上には 復活しない
     const left=Math.max(floor.x+6,arenaOn?AX+10:0);
     const right=Math.min(world,floor.x+floor.w)-p.w-6;
     if(right<left)continue;
