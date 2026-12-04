@@ -569,6 +569,7 @@ const VAULT_DIAMONDS=3,VAULT_X=STAGE2_OFFSET+2300+STAGE2_GAP+STAGE2_CAFE_PAD;
 let coinProgress=0,coinEarned=0,stageStartCoinProgress=0,diamonds=0,stageStartDiamonds=0;
 let diamondVaultUsed=false,bonusLoot=null,bonusResult=null;
 function loadStage(n){
+  cameo=n===1?{kind:'guest',x:CAMEO_X,home:CAMEO_X,f:-1,t:0,line:0,lt:0,idle:60,tx:null}:null;
   if(mode==='game')startLoadGate();
   cameraLift=0;templeLandingClear=false;
   victoryFlight=null;
@@ -4074,6 +4075,7 @@ if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=k
           openMenu('おしながき',sobaMenu(),it=>{shop.dish=it;shop.phase='order';shop.t=0;},()=>{p.seated=false;shop.seat=-1;shop.phase='';p.y=ground-p.h;p.x+=30;});}}
       p.jumpLock=true;}}}
 if(inTemple())moveTemplePlatforms(p);
+if(cameoActive()&&state==='play')updateCameo(p);
 if(desertOut()&&state==='play')updateDesert(p);   // 砂漠：砂嵐・ラクダ・謎の人物
 // 地下室の出口のはしご：重なっただけでは登らない。上（ジャンプ）ボタンを押すと、少し待ってから自動で登る
 {const LADDER_TX=W-72+20-p.w/2,atLadder=inBasement&&roomKind==='basement'&&state==='play'&&p.on&&!p.hole&&p.x+p.w>W-80,upNow=keys.jump||padJump;
@@ -5734,6 +5736,18 @@ function drawDog(v){const run=v.run,ph=v.t*(run?.38:.08),wag=Math.sin(v.t*(run?.
   x.restore();}
 // 村人の絵（いただいたイラストから切り出した画像）。読みこめないときは 下の手描きの絵を使う
 const VILLAGER_IMG={},VILLAGER_IMG_SCALE=.5;
+// 1面に 出てくる ゲスト（トモヤ版：よし太くん／よし太くん版：トモヤ）。うろうろ 歩いて、近づくと 話しかけてくる
+let cameo=null;const CAMEO_X=760;
+function cameoActive(){return !!cameo&&mode==='game'&&stage===1&&!inBasement&&!desertRound&&!arenaOn;}
+function cameoLines(){return [`あっ、${princessRound?'ソラ姫さま':'Tomoyaくん'}！ やっほ〜！`,'ぼく、よし太くん。 ここで ひとやすみ 中なんだ。','モグラ大王の 谷は この 先だよ。 気をつけてね！','ひだまり村にも あそびに 行こうかな〜'];}
+function updateCameo(p){const v=cameo,pc=p.x+p.w/2,d=Math.abs(pc-v.x);v.t++;v.walk=false;if(v.sayT>0)v.sayT--;
+  if(d<150){v.f=pc<v.x?-1:1;v.tx=null;if(v.lt%170===0){const L=cameoLines();v.say=L[v.line%L.length];v.sayT=160;v.line++;tone(700,.05,'square',.03);}v.lt++;return;}
+  v.lt=0;
+  if(v.tx==null){if(v.idle>0){v.idle--;return;}v.tx=v.home+(Math.random()*2-1)*170;}
+  const dx=v.tx-v.x,nx=v.x+Math.sign(dx)*1.1;
+  if(Math.abs(dx)<2||!groundAt(nx+Math.sign(dx)*22)){v.tx=null;v.idle=50+Math.floor(Math.random()*120);return;}   // 穴や 崖の 手前では 引き返す
+  v.x=nx;v.f=Math.sign(dx);v.walk=true;}
+function drawCameo(){const v=cameo;if(v.x<camera-80||v.x>camera+W+80)return;drawVillagerImg(v);if(v.sayT>0&&v.say)drawSayBubble(v.x,v.say,ground-190);}
 // ひだまり村を うろうろ している ゲスト（トモヤ版：よし太くん／よし太くん版：トモヤ／IKEMEN：幻の戦士グリーン）
 const GUEST={front:'img/villagers/yoshita-front.png',walk:['img/villagers/yoshita-walk-1.png','img/villagers/yoshita-walk-2.png','img/villagers/yoshita-walk-3.png','img/villagers/yoshita-walk-4.png'],seq:[0,1,2,3],lines:['やあ！ ぼく、よし太くん！','となりの 村から あそびに きたんだ〜','ここ、いい 村だね。 ついつい うろうろ しちゃう。','Tomoyaくんの 大冒険、おうえん してるよ！'],fx:false};
 const GUEST_IMG={front:new Image(),walk:[]};GUEST_IMG.front.src=GUEST.front;for(const src of GUEST.walk){const im=new Image();im.src=src;GUEST_IMG.walk.push(im);}
@@ -5961,6 +5975,7 @@ function draw(){
     if(e.grounded&&e.y+e.h<ground-1&&e.perchT>0&&e.perchT<75){x.fillStyle='#ff4d4d';x.font='bold 22px system-ui';x.fillText('!',e.x+12,e.y-6-Math.abs(Math.sin(e.perchT*.3))*5);}}
   for(const e of enemies){if(!e.alive)continue;if(e.trapHole){x.save();x.beginPath();x.rect(e.trapHole.x,ground,e.trapHole.w,e.trapHole.h);x.clip();}drawScaled(e.x+e.w/2,e.y+e.h,()=>drawEnemy(e));if(e.trapHole)x.restore();}
   if(stage===1&&!inBasement&&westSide)drawSignpost(WEST_ROUTE,'← 西のひみつの道');
+  if(cameoActive())drawCameo();
   if(desertOut())drawDesertActors();   // 何もない地面のあとに出てくる看板
   if(skyRope&&stage===2&&!inBasement)drawSkyRope();
   if(stage===1&&!inBasement&&!westSide&&!cloudUsed&&mode==='game'){const t=Date.now(),cy=95+Math.sin(t*.002)*5;   // ひみつの場所の目印：空の雲と、台から空へのびる光
