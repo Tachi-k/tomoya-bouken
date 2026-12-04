@@ -1361,6 +1361,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
   d.stormOn=on;d.storm+=((on?1:0)-d.storm)*.03;
   if(d.storm>.3&&state==='play'&&!p.hole&&!p.climb&&!p.seated){p.x=Math.max(0,p.x-1.35*d.storm);}
   updateDesertGimmicks(p);
+  desertEnemyClear();
   updateCompanion(p);
   // ラクダ：ゆっくり 行ったり来たり（ときどき 立ち止まる）。背中に 乗ると いっしょに 動く
   for(const b of d.camels){const c=b.camel,prev=b.x;
@@ -1386,6 +1387,10 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
 }}}
   }
 }
+function desertEnemyClear(){const d=desert;if(!d||!desertOut())return;   // 謎の人物の まわりには 敵を 出さない（画面の 外なら 消す・見えていたら 押しかえす）
+  for(const e of enemies){if(!e.alive||e.trapHole||e===boss)continue;const ec=e.x+e.w/2;
+    for(const st of d.strangers){if(st.st==='gone')continue;const dd=ec-st.x;if(Math.abs(dd)>=330)continue;
+      if(e.x+e.w<camera-20||e.x>camera+W+20){e.alive=false;}else{const sg=dd<0?-1:1;e.dir=sg;e.x+=sg*2.5;}break;}}}
 function desertSafe(p){if(!desert||!desertOut())return false;const g=desert.strangers.find(s=>s.kind==='gate');return !!g&&p.x+p.w/2>g.x-420;}   // 気球の 手前（謎の人物の まわり）では 敵に やられない
 // ---- 砂漠の 周：ときどき ソラ姫が「いっしょに 行く！」と ついてくる（コイン・ハートは とらない／穴は 掘らない／敵には 当たらない／落ちても 自動で 復活）----
 const COMP_CALL='トモヤ',COMP_CHANCE=1;   // 姫は 必ず ついてくる
@@ -1625,7 +1630,9 @@ function drawDesertWorld(){drawDesertPits();   // 地面より うしろ（ゲ�
   drawRockMountain();drawDesertBridges();}
 function drawDesertActors(){if(!desert)return;desert.strangerSay=null;drawCompanion();   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
-    let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block')say='文書が まだ たりない。あと '+(3-desert.got.length)+'まい だ。';
+    let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block'){const g=desert.got,n=3-g.length,B=['待て！ 機密文書を 取り忘れているぞ。','あと '+n+'まい だ。 引き返して さがせ！'];   // 取り忘れが あると、引き返せと 言う
+      if(!g.includes('sand'))B.push('ゲルの 屋根の 上を 見てこい。');if(!g.includes('rock'))B.push('岩山の てっぺんを 見たか？');if(!g.includes('camel'))B.push('ラクダの 背中を よく 見ろ。');
+      say=B[Math.floor(s.lt/150)%B.length];}
     if(say){desert.strangerSay=say;if(!talkWinUsable())drawStrangerBubble(s.x,say,ground-312);}}}   // 謎の人物の セリフは セリフ窓へ（横画面は ふきだし）
 function drawStrangerFlash(){if(!desert||!desert.flash)return;desert.flash--;const a=desert.flash/50;const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);g.addColorStop(0,'rgba(60,20,120,0)');g.addColorStop(1,`rgba(40,10,90,${.55*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);}
 function drawSandstorm(){drawStrangerFlash();if(!desert||desert.storm<.02)return;const a=desert.storm,t=Date.now();
@@ -2529,7 +2536,8 @@ function nearRespawnX(dx){const ok=x=>x>=0&&x<=world-34&&groundAt(x+2)&&groundAt
   if(groundAt(dx+17)){for(let d=4;d<=200;d+=4){if(ok(dx-d))return dx-d;if(ok(dx+d))return dx+d;}return lastSafeX;}   // 地面の はしっこ：左右の 近いほう
   const dir=lastSafeX<dx?-1:1;for(let d=4;d<=1600;d+=4){const x=dx+dir*d;if(ok(x)){const y=x+dir*16;return ok(y)?y:x;}if(dir<0?x<lastSafeX:x>lastSafeX)break;}return lastSafeX}   // 空中・崖：来た方（さいごに 立っていた 地面の がわ）へ さがす
 let missX=60,missFoot=0;
-function nearestRespawn(p){
+function nearestRespawn(p){const back=mode==='game'&&stage===1&&!inBasement&&!arenaOn;return (back&&nearestRespawn0(p,true))||nearestRespawn0(p,false);}   // 復活は かならず ミスした ところより ゴールから 遠く
+function nearestRespawn0(p,back){
   let best=null,bestCost=Infinity;
   for(const floor of platforms){if(floor.gone||floor.dz||floor.camel)continue;   // くずれる 土台・吊り橋・動く 土台・ラクダの 上には 復活しない
     const left=Math.max(floor.x+6,arenaOn?AX+10:0);
@@ -2537,6 +2545,7 @@ function nearestRespawn(p){
     if(right<left)continue;
     function consider(x){
       const foot=floor.y,cx=x+p.w/2;
+      if(back&&(westSide?x<missX+24:x>missX-24))return;
       if(foot===ground&&holes.some(h=>x+p.w>h.x-6&&x<h.x+h.w+6))return;
       if(arenaOn&&boss&&Math.abs(cx-boss.x-boss.w/2)<180)return;
       const danger=enemies.some(e=>e.alive&&!e.trapHole&&Math.abs(cx-e.x-e.w/2)<84&&Math.abs(foot-e.y-e.h)<70);
