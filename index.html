@@ -3729,6 +3729,13 @@ if(state==='dying'){deathTick++;player.vy+=.52;player.y+=player.vy;if(deathTick>
 if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_RIDER_FOOT_OFFSET-p.h;
   if(goalTick<=28){const k=goalTick/28;p.x=goalSX+(bx-p.w/2-goalSX)*k;p.y=goalSY+(riderY-goalSY)*k-Math.sin(k*Math.PI)*70;}   // ゴンドラに飛び乗る
   else{if(goalTick>45){balloonVy=Math.min(4.2,balloonVy+.045);balloonLift+=balloonVy;}if(goalTick===32||goalTick%26===0)sound('burner');p.x=bx-p.w/2;p.y=riderY-balloonLift;}
+  if(desertOut()&&comp){   // 砂漠の 周：ついてきた 姫も いっしょに 気球に 乗る
+    const p=player,bx=goalBX(),rf=(ground-BALLOON_RIDER_FOOT_OFFSET)-balloonLift,tx=bx-17-16,k=Math.min(1,goalTick/36);
+    if(goalTick===1){comp.gsx=comp.x;comp.gsy=comp.y;comp.walking=false;}
+    if(goalTick>28)p.x=bx-p.w/2+14;comp.facing=1;
+    if(goalTick<=36){comp.x=comp.gsx+(tx-comp.gsx)*k;comp.y=comp.gsy+(rf-42-comp.gsy)*k-Math.sin(k*Math.PI)*90;comp.on=false;}
+    else{comp.x=tx;comp.y=rf-42;comp.on=true;}
+    if(goalTick===40)compSay('空の国へ しゅっぱーつ！',140);if(comp.sayT>0)comp.sayT--;}
   if(inTemple()&&goalTick>152){
     surface.returnX=AX+24;
     surface.enemies=surface.enemies.filter(e=>e.x+e.w<=AX-TEMPLE_LANDING_CLEARANCE);
