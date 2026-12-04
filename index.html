@@ -3640,7 +3640,7 @@ function creditsDesert(){const hero=(CREDITS.find(l=>l.startsWith('HERO'))||'HER
   return ['機密文書を とどけた！','','3まいの 機密文書は','気球に のって 空の国へ','','だが……','謎の人物の 正体は','まだ だれも 知らない','','','STAGE　ゴビの砂漠','','',hero,'PRINCESS　ソラ姫','MYSTERY　謎の人物','','','MUSIC','Secrets of the Gobi','','','— TO BE CONTINUED —','','','THANK YOU FOR PLAYING!'];}
 function startTbc(){const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;try{snap.getContext('2d').drawImage(c,0,0)}catch(_){}
   state='tbc';tbc={t:0,snap};parts=[];keys={};
-  try{unlockAudio();[[62,0],[65,.22],[69,.44],[74,.7]].forEach(([m,at])=>tone(mf(m),at===.7?1.4:.3,'square',.05,at));tone(mf(50),1.8,'triangle',.08,.7);}catch(_){}}   // ジャン・ジャン・ジャン・ジャーン
+  try{stopEndSong();if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}}catch(_){}}   // 秒針の 音だけに する（音楽は 止める。エンドロールで また 流れる）
 function clockTick(hi){try{if(!audioCtx)return;const ac=audioCtx,t0=ac.currentTime,n=Math.floor(ac.sampleRate*.035),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.004));   // カチッと 短い 音
   const src=ac.createBufferSource();src.buffer=buf;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=hi?3200:2300;bp.Q.value=6;const g=ac.createGain();g.gain.value=.55;
