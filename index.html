@@ -543,7 +543,7 @@ function swapStage1Side(toWest){
   const p=player;p.hole=null;p.x=toWest?world-p.w-8:8;p.facing=toWest?-1:1;lastSafeX=p.x;camera=followCamera(p.x);
 }
 let cameraLift=0;
-function updateCameraLift(){
+function updateCameraLift(){cameraLift=0;return;   // 空の ほうへの 上スクロールは 全体で やめる
   if(mode!=='game'||state!=='play'||!player||player.climb||bossIntroLong()||
      (inBasement&&roomKind!=='cloud'&&roomKind!=='sky')){
     cameraLift=0;return;
