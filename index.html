@@ -278,6 +278,14 @@ body.practice .topbtns #pracExit{display:flex;align-items:center;gap:6px;width:a
 .controls .pad:last-child #jump{grid-column:2;grid-row:2;justify-self:end}
 @media (orientation:landscape){.controls .pad:last-child{grid-template-columns:30px auto}.controls .pad:last-child #dig{margin-bottom:0}}   /* 横画面：ゲーム画面を せまく しないよう 幅を つめる */
 @media (orientation:portrait){.controls .pad:last-child{padding-right:6px}.controls{align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 118px)}}   /* たて画面：親指が とどきやすいよう 下へ（BGMボタンの 上） */
+/* デモ・タイトル・オープニング・エンドロール中は 操作ボタンを かくして、ゲーム画面を 全画面に */
+body.attract .controls,body.attract .hint,body.attract .help{display:none!important}
+body.attract #stage{display:flex!important;align-items:center;justify-content:center;padding:0!important}
+body.attract #stage > canvas{width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;aspect-ratio:auto!important;object-fit:contain}
+body.attract .topbtns{position:fixed!important;top:calc(env(safe-area-inset-top) + 6px)!important;right:calc(env(safe-area-inset-right) + 6px)!important;bottom:auto!important;left:auto!important;width:auto!important;flex-wrap:nowrap!important;gap:6px!important;opacity:.85}
+body.attract .topbtns > *{position:static!important;transform:none!important;height:38px!important;min-width:38px;font-size:15px!important}
+body.credits .topbtns{display:none!important}
+@media (orientation:portrait){body.attract #startBtn{top:calc(50dvh + 5.6vw - 26px)!important}}   /* 全画面の ゲーム画面に あわせて スタートの 表示を まん中へ */
 </style></head><body>
 <div id="stage">
 <canvas id="game" width="960" height="540"></canvas>
@@ -1571,6 +1579,7 @@ const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xm
 let talkLast='';
 function gameRect(){const r=c.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),w=W*k,h=H*k;return {left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h,right:r.left+(r.width+w)/2,bottom:r.top+(r.height+h)/2}}   // キャンバスの 中で じっさいに ゲームが 映っている ところ
 function talkWinUsable(){try{const r=gameRect();return window.innerHeight>window.innerWidth?window.innerHeight-r.bottom>110:r.top>=34}catch(_){return false}}   // たて画面：下の すきま／横画面：上の すきま（BGMの ボタンが なくなった ところ）   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
+setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc');b.classList.toggle('credits',!!demoCredits||state==='tbc');}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
 function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)return;
   let who=null,text=null;
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
