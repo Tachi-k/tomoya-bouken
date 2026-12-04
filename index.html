@@ -1363,8 +1363,22 @@ function compRevive(text){const p=player,side=-(p.facing||1),pf=p.y+p.h;   // �
   let spot=null;for(const off of[side*55,side*95,-side*55,side*140,0,-side*110]){const cx=p.x+p.w/2+off;if(cx<20||cx>world-20)continue;if(compSupport(cx,pf)){spot=[cx,pf];break;}const gy=compGroundAt(cx);if(gy!==null&&spot===null)spot=[cx,gy];}
   if(!spot)spot=[p.x+p.w/2,pf];comp.x=spot[0]-17;comp.y=spot[1]-42;comp.vy=0;comp.on=true;comp.commit=0;comp.rel=Math.sign(comp.x-p.x)||side;
   boom(comp.x+17,comp.y+20,18,['#ff9ad5','#fff','#ffdf50'],4);compSay(text||'ふっかつ！',90);}
+function compAttack(fc,foot){if(comp.atkCd>0)return;
+  const e=enemies.find(e=>e.alive&&!(e.safe>0)&&Math.abs(e.x+e.w/2-fc)>40&&Math.abs(e.x+e.w/2-fc)<170&&Math.abs(e.y+e.h-foot)<50);
+  if(!e){return;}comp.atkCd=45;if(Math.random()>.6)return;   // いつも では なく ときどき
+  const dir=Math.sign(e.x+e.w/2-fc);comp.vy=-14;comp.on=false;comp.jumpCd=20;comp.commit=dir*Math.min(4.6,Math.abs(e.x+e.w/2-fc)/34);comp.facing=dir;comp.atkCd=200+Math.floor(Math.random()*120);
+  if(Math.random()<.5)compSay(['えいっ！','まかせて！','やあっ！'][Math.floor(Math.random()*3)],60);}
+function compHits(oldFoot){const box={x:comp.x,y:comp.y,w:34,h:42};
+  for(const e of enemies){if(!e.alive||!rect(box,e))continue;
+    if(comp.vy>0&&oldFoot<=e.y+14&&!comp.spin){   // ふみつけ
+      e.alive=false;const pts=e.type==='boar'?100:e.type==='hop'?80:50;score+=pts;sound('stomp');popup(e.x+16,e.y-6,'ひめ ふみつけ！ +'+pts,'#ffb0e0',18,50);
+      comp.vy=-12;comp.on=false;comp.spin=26;comp.commit=comp.commit||comp.facing*2;boom(comp.x+17,comp.y+42,10,['#ff9ad5','#fff'],3);sound('boing');}   // はねて そのまま 二段ジャンプ
+    else if(comp.spin>0&&!(e.kick>0)){   // 二段ジャンプで はじく
+      e.vy=-7;e.dir=(e.x+e.w/2<comp.x+17)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');const pts=e.type==='boar'?100:e.type==='hop'?80:50;score+=pts;popup(e.x+16,e.y-6,'ひめ ポン！ +'+pts,'#ffb0e0',18,45);}
+    else if(!comp.on&&comp.vy<0&&!comp.spin&&comp.dj!==true){comp.vy=-12;comp.spin=26;comp.dj=true;e.vy=-7;e.dir=(e.x+e.w/2<comp.x+17)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');}}   // 空中で ぶつかったら 二段ジャンプで はじく
+  if(comp.on)comp.dj=false;}
 function updateCompanion(p){
-  if(!comp){if(desert.compPlan&&desert.t>=desert.compPlan){desert.compPlan=0;comp={x:Math.max(10,p.x-260),y:ground-42,vy:0,on:true,facing:1,stride:0,walking:false,say:null,sayT:0,rel:-1,cool:0,jumpCd:0,commit:0,wait:0};compSay('まって〜！ いっしょに 行く！',170);sound('boing');}return;}
+  if(!comp){if(desert.compPlan&&desert.t>=desert.compPlan){desert.compPlan=0;comp={x:Math.max(10,p.x-260),y:ground-42,vy:0,on:true,facing:1,stride:0,walking:false,say:null,sayT:0,rel:-1,cool:0,jumpCd:0,commit:0,wait:0,spin:0,atkCd:180};compSay('まって〜！ いっしょに 行く！',170);sound('boing');}return;}
   if(comp.sayT>0)comp.sayT--;if(comp.cool>0)comp.cool--;if(comp.jumpCd>0)comp.jumpCd--;
   const pc=p.x+p.w/2,fc=comp.x+17,far=Math.abs(fc-pc)>W*.8||Math.abs(comp.y-p.y)>360;
   if(far&&p.on){compRevive('おいついた！');return;}
@@ -1378,12 +1392,15 @@ function updateCompanion(p){
       if(land&&comp.jumpCd<=0){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;comp.commit=dir*4.6;}else vx=0;}
     else{const up=p.on&&p.y+p.h<foot-40&&p.y+p.h>foot-210&&Math.abs(pc-fc)<150;if(up&&comp.jumpCd<=0){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;}}
     if(!vx&&Math.abs(dx)>10){comp.wait++;if(comp.wait>40&&Math.abs(pc-fc)>260&&p.on){comp.wait=0;compRevive('おいついた！');return;}}else comp.wait=0;}   // 崖で 待っていて はなれたら、主人公の そばの 地面へ
+  if(comp.on&&comp.jumpCd<=0)compAttack(fc,foot);   // ときどき 敵に とびかかる
+  if(comp.spin>0)comp.spin--;if(comp.atkCd>0)comp.atkCd--;
   if(!comp.on&&comp.commit)vx=comp.commit;
   comp.walking=Math.abs(vx)>.5;if(comp.walking){comp.facing=Math.sign(vx);comp.stride+=Math.abs(vx);}else{comp.facing=pc>=fc?1:-1;comp.stride=0;}
   comp.x=Math.max(0,Math.min(world-34,comp.x+vx));
   const oldFoot=comp.y+42;comp.vy=Math.min(16,comp.vy+.65);comp.y+=comp.vy;comp.on=false;
   if(comp.vy>=0)for(const b of platforms){if(b.gone)continue;const cx=comp.x+17;if(cx>=b.x&&cx<=b.x+b.w&&oldFoot<=b.y+10&&comp.y+42>=b.y){comp.y=b.y-42;comp.vy=0;comp.on=true;break;}}
   comp.hover=false;
+  compHits(oldFoot);
   if(comp.y>ground+40){compRevive();return;}   // 崖に 落ちたら すぐ 主人公の そばの 地面で 復活
   // 向きを かえて すれちがったら 声を かける
   const rel=Math.sign(fc-pc)||comp.rel;
@@ -1392,7 +1409,9 @@ function updateCompanion(p){
 }
 function drawCompanion(){if(!comp)return;const cx=comp.x+17,foot=comp.y+42,pose=!comp.on?'jump':comp.walking?'walk':'front';
   if(comp.hover){const t=Date.now()*.01;x.globalAlpha=.8;for(let k=0;k<4;k++){const sx=cx+Math.sin(t+k*1.7)*16,sy=foot+4+Math.abs(Math.sin(t*.7+k))*8;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(sx-1,sy-4,2,8);x.fillRect(sx-4,sy-1,8,2);}x.globalAlpha=1;}   // 浮いている ときの キラキラ
+  if(comp.spin>0){x.save();const cy=foot-40;x.translate(cx,cy);x.rotate(comp.facing*(26-comp.spin)/26*Math.PI*2);x.translate(-cx,-cy);}   // 二段ジャンプの くるっと 回転
   drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,pose,comp.walking?comp.stride:0),true);
+  if(comp.spin>0){x.restore();x.globalAlpha=.7;for(let k=0;k<3;k++){const a=Date.now()*.02+k*2.1;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(cx+Math.cos(a)*30-2,foot-40+Math.sin(a)*30-2,4,4);}x.globalAlpha=1;}
   if(comp.say&&comp.sayT>0)drawSayBubble(cx,comp.say,foot-175);}
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
   score+=1000;sound('treasure');boom(it.x,it.y,30,['#fff3d6','#ffdf50','#d0302a'],6);
