@@ -1237,7 +1237,9 @@ mp3Get('field1');
 setInterval(bgmTick,25);
 // ===== 3周目：ゴビの砂漠（モンゴル風）。ゲル・岩山・砂嵐・ラクダ・謎の人物。機密文書を 3まい 集めて 気球へ =====
 const DESERT_TIME=270;   // 曲（Secrets of the Gobi・約3分）を 最後まで 聴けるくらいの 長さ（秒）
-const DESERT_WORLD=12600;   // 1面（4300）の 約3倍の 長さ
+const DESERT_WORLD=12600;
+const DESERT_ROAD=[5300,6400];   // まんなかの まっすぐな 長い道（敵・大砲・浮いた 足場 なし）。姫と いっしょに 歩ける
+function inDesertRoad(px){return !!desert&&desertOut()&&px>DESERT_ROAD[0]-40&&px<DESERT_ROAD[1]+40;}   // 1面（4300）の 約3倍の 長さ
 const DESERT_GERS=[250,1000,2150,3930,5300,7600,9300,11000,12280];
 const DESERT_ROCK=[[6405,465],[6416,392],[6432,346],[6428,312],[6450,268],[6466,232],[6462,196],[6482,160],[6500,138],[6548,130],[6572,150],[6584,184],[6600,212],[6622,224],[6640,250],[6640,465]];   // 岩山（中ほど）
 const DESERT_ROCK_DX=4000;
@@ -1258,10 +1260,10 @@ function setupDesert(){
   const X0=4320,old=world;world=DESERT_WORLD;
   const gapAt=[5040,7920,8160,9840,10080,11280,11520],skip=(x0,a,b)=>x0>a&&x0<b;
   for(let gx=X0;gx<world;gx+=240)if(!gapAt.includes(gx))platforms.push({x:gx,y:ground,w:Math.min(240,world-gx),h:75});
-  for(let k=0,fx=4600;fx<world-500;fx+=285,k++){if(skip(fx,6300,6800)||skip(fx,6850,7200)||skip(fx,7850,8450)||skip(fx,8550,9000)||skip(fx,9780,10360)||skip(fx,10400,11050)||skip(fx,11230,11800))continue;platforms.push({x:fx,y:310-(k%3)*40,w:115,h:18});}
+  for(let k=0,fx=4600;fx<world-500;fx+=285,k++){if(skip(fx,DESERT_ROAD[0]-120,DESERT_ROAD[1]+20)||skip(fx,6300,6800)||skip(fx,6850,7200)||skip(fx,7850,8450)||skip(fx,8550,9000)||skip(fx,9780,10360)||skip(fx,10400,11050)||skip(fx,11230,11800))continue;platforms.push({x:fx,y:310-(k%3)*40,w:115,h:18});}
   for(let k=0,cx=4480;cx<world-400;cx+=130,k++)coins.push({x:cx,y:260+(k%4)*34,taken:false});
   const kinds=['walk','hop','walk','boar','hop','walk'];
-  for(let k=0,ex=4700;ex<world-700;ex+=330,k++){if(skip(ex,5260,5660)||skip(ex,7880,8420)||skip(ex,9800,10340)||skip(ex,11240,11780)||skip(ex,8950,9350)||skip(ex,6380,6680))continue;enemies.push(makeEnemy(ex,kinds[k%kinds.length],100+k));}
+  for(let k=0,ex=4700;ex<world-700;ex+=330,k++){if(skip(ex,DESERT_ROAD[0]-200,DESERT_ROAD[1]+200)||skip(ex,5260,5660)||skip(ex,7880,8420)||skip(ex,9800,10340)||skip(ex,11240,11780)||skip(ex,8950,9350)||skip(ex,6380,6680))continue;enemies.push(makeEnemy(ex,kinds[k%kinds.length],100+k));}
   [[4800,'gem'],[5760,'coins'],[6960,'heart'],[7440,'chest'],[8520,'gem'],[8880,'coins'],[9600,'heart'],[10920,'gem'],[11880,'chest'],[12120,'heart']].forEach(([sx,t])=>spots.push({x:sx,type:t,found:false}));
   for(const l of DESERT_LEDGES)platforms.push({x:l.x,y:l.y,w:l.w,h:18,rockLedge:true,noEnemies:true});
   const camel=(cx,min,max)=>{const b={x:cx,y:ground-84,w:64,h:14,camel:{dir:1,min,max,t:0,rest:0},noEnemies:true};platforms.push(b);desert.camels.push(b);return b;};
@@ -1400,6 +1402,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
 }
 function desertEnemyClear(){const d=desert;if(!d||!desertOut())return;   // 謎の人物の まわりには 敵を 出さない（画面の 外なら 消す・見えていたら 押しかえす）
   for(const e of enemies){if(!e.alive||e.trapHole||e===boss)continue;const ec=e.x+e.w/2;
+    if(ec>DESERT_ROAD[0]-60&&ec<DESERT_ROAD[1]+60){if(e.x+e.w<camera-20||e.x>camera+W+20)e.alive=false;else{const sg=ec<(DESERT_ROAD[0]+DESERT_ROAD[1])/2?-1:1;e.dir=sg;e.x+=sg*2.5;}continue;}   // まっすぐな 道にも 入れない
     for(const st of d.strangers){if(st.st==='gone')continue;const dd=ec-st.x;if(Math.abs(dd)>=330)continue;
       if(e.x+e.w<camera-20||e.x>camera+W+20){e.alive=false;}else{const sg=dd<0?-1:1;e.dir=sg;e.x+=sg*2.5;}break;}}}
 function desertSafe(p){if(!desert||!desertOut())return false;const g=desert.strangers.find(s=>s.kind==='gate');return !!g&&p.x+p.w/2>g.x-420;}   // 気球の 手前（謎の人物の まわり）では 敵に やられない
@@ -1465,6 +1468,9 @@ function updateCompanion(p){
   comp.hover=false;
   compHits(oldFoot);
   if(comp.y>ground+40){compRevive();return;}   // 崖に 落ちたら すぐ 主人公の そばの 地面で 復活
+  if(inDesertRoad(pc)&&inDesertRoad(fc)){if(!comp.roadT)comp.roadT=0;comp.roadT++;   // まっすぐな 道では ときどき おしゃべり
+    const R=['いい 道だね。 のんびり 行こう！','風が きもちいい〜',COMP_CALL+'と 歩くの、たのしいな。','ずーっと まっすぐ だね！','あの 岩山、大きいね……','砂が キラキラ してる！'];
+    if(comp.roadT>=(comp.roadNext||30)&&comp.sayT<=0){comp.roadI=comp.roadI||0;compSay(R[comp.roadI%R.length],150);comp.roadI++;comp.roadNext=comp.roadT+250;}}
   // 向きを かえて すれちがったら 声を かける
   const rel=Math.sign(fc-pc)||comp.rel;
   if(rel!==comp.rel&&comp.cool<=0&&Math.abs(fc-pc)<70&&Math.abs(comp.y-p.y)<60){compSay(COMP_CROSS[Math.floor(Math.random()*COMP_CROSS.length)],130);comp.cool=300;}
@@ -3290,7 +3296,7 @@ function cannonHeights(p){
   ];
 }
 let balls=[],cannonWarn=null,cannonT=60*8,cannonShot=null;   // cannonShot: 撃った直後の大砲（反動と発射の炎を描く）
-function cannonOn(){return (mode==='game'||demoScene==='cannon')&&state==='play'&&!inBasement&&!arenaOn&&!bossIntroLong()&&player.x>500&&!westSide}
+function cannonOn(){return (mode==='game'||demoScene==='cannon')&&state==='play'&&!(typeof inDesertRoad==='function'&&inDesertRoad(player.x+600))&&!(typeof inDesertRoad==='function'&&inDesertRoad(player.x))&&!inBasement&&!arenaOn&&!bossIntroLong()&&player.x>500&&!westSide}
 function updateCannon(p,oldY){
   if(cannonOn()){cannonT--;
     if(cannonT===60){
