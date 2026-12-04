@@ -1263,7 +1263,8 @@ function setupDesert(){
   for(let gx=X0;gx<world;gx+=240)if(!gapAt.includes(gx))platforms.push({x:gx,y:ground,w:Math.min(240,world-gx),h:75});
   for(let k=0,fx=4600;fx<world-500;fx+=285,k++){if(skip(fx,DESERT_ROAD[0]-120,DESERT_ROAD[1]+20)||skip(fx,6300,6800)||skip(fx,6850,7200)||skip(fx,7850,8450)||skip(fx,8550,9000)||skip(fx,9780,10360)||skip(fx,10400,11050)||skip(fx,11230,11800))continue;platforms.push({x:fx,y:310-(k%3)*40,w:115,h:18});}
   for(let k=0,cx=4480;cx<world-400;cx+=130,k++)coins.push({x:cx,y:260+(k%4)*34,taken:false});
-  const kinds=['walk','hop','walk','boar','hop','walk'];
+  const kinds=['scorpion','cobra','hop','scorpion','boar','cobra'];   // 砂漠は サソリと コブラが 多い
+  {let k=0;for(const e of enemies)if(e.type==='walk'){e.type=k++%2?'cobra':'scorpion';}}   // もとの 1面の 敵も サソリと コブラに
   for(let k=0,ex=4700;ex<world-700;ex+=330,k++){if(skip(ex,DESERT_ROAD[0]-200,DESERT_ROAD[1]+200)||skip(ex,5260,5660)||skip(ex,7880,8420)||skip(ex,9800,10340)||skip(ex,11240,11780)||skip(ex,8950,9350)||skip(ex,6380,6680))continue;enemies.push(makeEnemy(ex,kinds[k%kinds.length],100+k));}
   [[4800,'gem'],[5760,'coins'],[6960,'heart'],[7440,'chest'],[8520,'gem'],[8880,'coins'],[9600,'heart'],[10920,'gem'],[11880,'chest'],[12120,'heart']].forEach(([sx,t])=>spots.push({x:sx,type:t,found:false}));
   for(const l of DESERT_LEDGES)platforms.push({x:l.x,y:l.y,w:l.w,h:18,rockLedge:true,noEnemies:true});
@@ -1489,26 +1490,40 @@ function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if
   popup(it.x,it.y-40,'機密文書 '+d.got.length+'/3  +1000','#fff3c0',26,120);
   if(d.got.length>=3)banner('文書が そろった！','ゴールの 気球へ いそげ！',160);}
 // ---- 描画 ----
-function drawDesertSky(){const t=Date.now()*.004;
-  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2f86d6');sky.addColorStop(.45,'#8cc8ee');sky.addColorStop(.78,'#f6dfae');sky.addColorStop(1,'#ffe7b8');
+function drawDesertSky(){const t=Date.now()*.001;
+  // 乾いた 空：上は 深い 青、地平線へ むかって かすんだ 砂色
+  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2f6aa8');sky.addColorStop(.32,'#6e9fcb');sky.addColorStop(.58,'#bccfd6');sky.addColorStop(.72,'#e6d4b0');sky.addColorStop(1,'#efcf9c');
   x.fillStyle=sky;x.fillRect(0,0,W,H);
-  const sx=780,sy=86,sr=38,glow=x.createRadialGradient(sx,sy,sr*.5,sx,sy,sr*5.5);glow.addColorStop(0,'#fff6d0ee');glow.addColorStop(1,'#fff0');x.fillStyle=glow;x.fillRect(0,0,W,H);
-  ell(sx,sy,sr,sr,'#fff4c8');ell(sx,sy,sr*.8,sr*.8,'#ffffff');
-  for(const c of CLOUD_SET){if(!c.far)continue;const span=W+400,cx=((c.x-camera*.1+t*1.5)%span+span)%span-200;x.globalAlpha=.55;drawCloud(cx,c.y-60,c.s*.6,'#e6d6c0','#ffffff','#ffffff');x.globalAlpha=1;}
-  drawRidge(RIDGE_FAR,camera*.08,'#c9a27c',null);   // 遠くの 岩山（かすんだ 赤茶色）
-  const haze=x.createLinearGradient(0,230,0,430);haze.addColorStop(0,'#ffe7b800');haze.addColorStop(1,'#ffe2b0bb');x.fillStyle=haze;x.fillRect(0,230,W,200);
-  drawRidge(RIDGE_NEAR,camera*.18,'#b8754a',null);
-  // 近くの 岩山の しま模様
-  {const off=((camera*.18)%RIDGE_NEAR.span+RIDGE_NEAR.span)%RIDGE_NEAR.span;x.strokeStyle='#9a5a34';x.lineWidth=2;x.globalAlpha=.5;
-    for(let rep=0;rep*RIDGE_NEAR.span-off<W+RIDGE_NEAR.span;rep++){x.beginPath();RIDGE_NEAR.pts.forEach(([px,py],i)=>{const X=rep*RIDGE_NEAR.span+px-off;if(i===0)x.moveTo(X,py+22);else x.lineTo(X,py+22);});x.stroke();}
-    x.globalAlpha=1;}
+  // 太陽（まぶしい 白い 光）
+  const sx=780,sy=84,glow=x.createRadialGradient(sx,sy,6,sx,sy,240);glow.addColorStop(0,'#ffffffff');glow.addColorStop(.08,'#fffbe8ee');glow.addColorStop(.3,'#fff3d055');glow.addColorStop(1,'#fff3d000');
+  x.fillStyle=glow;x.fillRect(0,0,W,H);ell(sx,sy,22,22,'#fffef6');
+  // うすい すじ雲
+  x.save();for(let k=0;k<7;k++){const span=W+500,cx=((k*263-camera*.05+t*5)%span+span)%span-250,cy=48+(k*53)%120,w=110+(k%3)*60;
+    const g=x.createLinearGradient(cx-w,0,cx+w,0);g.addColorStop(0,'#ffffff00');g.addColorStop(.5,'#ffffff55');g.addColorStop(1,'#ffffff00');x.fillStyle=g;
+    x.beginPath();x.ellipse(cx,cy,w,3.5+(k%2)*2,-.04,0,7);x.fill();x.beginPath();x.ellipse(cx+w*.3,cy+7,w*.6,2.4,-.04,0,7);x.fill();}x.restore();
+  // とおくの 山なみ（空気で 青く かすむ）
+  {const g=x.createLinearGradient(0,200,0,360);g.addColorStop(0,'#9aa2b4');g.addColorStop(1,'#c4bcae');drawRidge(RIDGE_FAR,camera*.06,g,null);}
+  const haze=x.createLinearGradient(0,250,0,420);haze.addColorStop(0,'#ead8b400');haze.addColorStop(1,'#ecd6b0cc');x.fillStyle=haze;x.fillRect(0,250,W,170);
+  // 中くらいの 岩の 台地（赤茶色・上が 明るく 下が 影）
+  {const g=x.createLinearGradient(0,280,0,430);g.addColorStop(0,'#c58a5e');g.addColorStop(.5,'#a8694a');g.addColorStop(1,'#8a5440');drawRidge(RIDGE_NEAR,camera*.16,g,null);
+   const off=((camera*.16)%RIDGE_NEAR.span+RIDGE_NEAR.span)%RIDGE_NEAR.span;x.save();x.globalAlpha=.35;x.strokeStyle='#7a4632';x.lineWidth=1.5;
+   for(const dy of[18,34,52]){x.beginPath();for(let rep=0;rep*RIDGE_NEAR.span-off<W+RIDGE_NEAR.span;rep++)RIDGE_NEAR.pts.forEach(([px,py],i)=>{const X=rep*RIDGE_NEAR.span+px-off;(i===0&&rep===0)?x.moveTo(X,py+dy):x.lineTo(X,py+dy+Math.sin(px*.07)*2);});x.stroke();}   // 地層の しま
+   x.restore();}
+  // かげろう（地平線の ゆらぎ）
+  x.save();x.globalAlpha=.18;x.fillStyle='#fff6e0';for(let k=0;k<5;k++){const yy=392+k*7+Math.sin(t*2+k)*1.5;x.fillRect(0,yy,W,2);}x.restore();
 }
 function drawDunes(){
-  const g=x.createLinearGradient(0,ground-80,0,ground);g.addColorStop(0,'#f4cf8a');g.addColorStop(1,'#d39a56');
-  for(let i=0;i<world/320;i++){const hx=i*320+110+(i%2)*60,r=120+(i%3)*30;if(hx+r<camera||hx-r>camera+W)continue;
-    x.fillStyle=g;x.beginPath();x.moveTo(hx-r,ground);x.quadraticCurveTo(hx-r*.25,ground-r*.62,hx+r*.15,ground-r*.5);x.quadraticCurveTo(hx+r*.6,ground-r*.4,hx+r,ground);x.closePath();x.fill();
-    x.fillStyle='#ffffff33';x.beginPath();x.moveTo(hx-r,ground);x.quadraticCurveTo(hx-r*.25,ground-r*.62,hx+r*.15,ground-r*.5);x.quadraticCurveTo(hx-r*.1,ground-r*.3,hx-r*.5,ground);x.closePath();x.fill();
-    if(i%3===1){const sx=hx+r*.45;x.strokeStyle='#7a6a3a';x.lineWidth=2;x.beginPath();for(let k=-3;k<=3;k++){x.moveTo(sx,ground-2);x.lineTo(sx+k*5,ground-12-Math.abs(3-Math.abs(k))*3);}x.stroke();}}   // 枯れ草
+  // 手前の 砂丘：日の あたる 面と 影の 面、てっぺんの すじ、風紋
+  for(let i=0;i<world/300;i++){const hx=i*300+90+(i%2)*70,r=130+(i%3)*36,hgt=r*(.42+(i%4)*.05);if(hx+r<camera-20||hx-r>camera+W+20)continue;
+    const top=ground-hgt,crest=hx+r*.18;
+    const lit=x.createLinearGradient(hx-r,top,hx,ground);lit.addColorStop(0,'#f6d9a0');lit.addColorStop(1,'#e2b474');
+    x.fillStyle=lit;x.beginPath();x.moveTo(hx-r,ground);x.quadraticCurveTo(hx-r*.35,top+hgt*.1,crest,top);x.quadraticCurveTo(hx+r*.55,top+hgt*.35,hx+r,ground);x.closePath();x.fill();
+    const sh=x.createLinearGradient(crest,top,hx+r,ground);sh.addColorStop(0,'#c99258');sh.addColorStop(1,'#b47c46');
+    x.fillStyle=sh;x.beginPath();x.moveTo(crest,top);x.quadraticCurveTo(hx+r*.55,top+hgt*.35,hx+r,ground);x.lineTo(hx+r*.3,ground);x.quadraticCurveTo(hx+r*.25,top+hgt*.5,crest,top);x.closePath();x.fill();   // 影の 面
+    x.strokeStyle='#fff0cc';x.lineWidth=1.4;x.globalAlpha=.7;x.beginPath();x.moveTo(hx-r*.25,top+hgt*.3);x.quadraticCurveTo(hx-r*.05,top+hgt*.05,crest,top);x.stroke();x.globalAlpha=1;   // 稜線の ハイライト
+    x.strokeStyle='#c9965a';x.lineWidth=1;x.globalAlpha=.45;for(let k=1;k<5;k++){const yy=top+hgt*k/5;x.beginPath();x.moveTo(hx-r*(.9-k*.12),yy+hgt*.12);x.quadraticCurveTo(hx-r*.3,yy-4,hx+r*.05-k*4,yy+2);x.stroke();}x.globalAlpha=1;   // 風紋
+    if(i%3===1){const bx=hx+r*.5;x.strokeStyle='#6e5e34';x.lineWidth=1.4;x.beginPath();for(let k=-4;k<=4;k++){x.moveTo(bx,ground-1);x.quadraticCurveTo(bx+k*3,ground-8,bx+k*5.5,ground-12-Math.abs(4-Math.abs(k))*2.6);}x.stroke();}   // 枯れ草
+    if(i%5===3){const rx=hx-r*.6;ell(rx,ground-4,11,6,'#8a6a4a');ell(rx-3,ground-7,7,4,'#a8886a');ell(rx+9,ground-2,6,3,'#7a5a3e');}}   // 小石
 }
 function drawGer(cx){const G=ground;x.save();
   ell(cx,G+2,86,7,'#0002');
@@ -1544,20 +1559,98 @@ function drawDesertTerrain(b){
     if(!hasR&&b.x+b.w<world){x.fillStyle='#8a5228';x.fillRect(b.x+b.w-7,b.y,7,b.h);x.fillStyle='#c98a4a';x.fillRect(b.x+b.w-7,b.y,7,9);}}
   x.strokeStyle='#d9a860';x.lineWidth=1.5;x.beginPath();for(let gx=Math.max(b.x,Math.floor(L/26)*26);gx<R&&gx<b.x+b.w-14;gx+=26){x.moveTo(gx,b.y+5);x.quadraticCurveTo(gx+7,b.y+2,gx+14,b.y+5);}x.stroke();   // 風紋
   x.fillStyle='#ffffff30';x.fillRect(b.x,b.y,b.w,2);}
+// ===== 砂漠の 敵：サソリ・コブラ（リアルより） =====
+function drawScorpion(e){const cx=e.x+16,G=e.y+e.h,d=e.dir||1,t=(Date.now()*.006)+e.spawnX*.01,walk=e.grounded?t*2.2:0;
+  x.save();x.translate(cx,G);x.scale(d*1.2,1.2);
+  ell(0,0,19,3,'#0000002a');
+  // 脚（4対）
+  x.strokeStyle='#4a2e16';x.lineWidth=1.6;x.lineCap='round';x.lineJoin='round';
+  for(let k=0;k<4;k++){const lx=-6+k*4.2,ph=Math.sin(walk+k*1.4)*2.2;
+    for(const s of[-1,1]){x.beginPath();x.moveTo(lx,-6);x.lineTo(lx+s*1.5+ph*s*.4,-10.5);x.lineTo(lx+s*5+ph,-.5);x.stroke();}}
+  // 胴（前体＋腹の 節）
+  const body=x.createLinearGradient(0,-14,0,-3);body.addColorStop(0,'#8a5e30');body.addColorStop(.5,'#5e3c1c');body.addColorStop(1,'#3a2410');
+  x.fillStyle=body;x.beginPath();x.ellipse(1,-7,11,5,0,0,7);x.fill();
+  x.strokeStyle='#2a180a';x.lineWidth=.9;for(let k=-1;k<4;k++){x.beginPath();x.moveTo(-6+k*3.4,-11.5);x.quadraticCurveTo(-5.2+k*3.4,-7,-6+k*3.4,-3);x.stroke();}   // 節の すじ
+  x.fillStyle='#ffffff28';x.beginPath();x.ellipse(1,-10,8,1.6,0,0,7);x.fill();
+  // ハサミ（触肢）
+  const pn=Math.sin(t*1.3)*1.2;
+  for(const [s,dy] of[[1,-1],[-1,1]]){x.strokeStyle='#4e3218';x.lineWidth=2.4;x.beginPath();x.moveTo(9,-7+dy);x.quadraticCurveTo(14,-10+dy*2,17+pn,-6+dy*2.4);x.stroke();
+    const cg=x.createLinearGradient(17,-10,24,-2);cg.addColorStop(0,'#7a5028');cg.addColorStop(1,'#3a2410');x.fillStyle=cg;
+    x.beginPath();x.ellipse(20+pn,-5.5+dy*2.4,4.2,2.6,.15*s,0,7);x.fill();
+    x.strokeStyle='#2a180a';x.lineWidth=1.3;x.beginPath();x.moveTo(22.5+pn,-6.5+dy*2.4);x.lineTo(26+pn,-7.8+dy*2.4);x.moveTo(22.5+pn,-4.6+dy*2.4);x.lineTo(25.5+pn,-3.4+dy*2.4);x.stroke();}
+  // しっぽ（5節＋毒針）：せなかの 上に 丸まる
+  const sw=Math.sin(t*.9)*.12;let px=-9,py=-8,a=Math.PI*.95+sw;
+  for(let k=0;k<5;k++){const r=3.6-k*.25;a+=.6+sw*.3;const nx=px+Math.cos(a)*5.2,ny=py+Math.sin(a)*5.2-1.4;
+    const tg=x.createRadialGradient(nx-1,ny-1,.5,nx,ny,r);tg.addColorStop(0,'#9a6a38');tg.addColorStop(1,'#43280f');x.fillStyle=tg;x.beginPath();x.ellipse(nx,ny,r,r*.86,a,0,7);x.fill();px=nx;py=ny;}
+  ell(px+2.4,py+1.6,2.8,2.2,'#6a2a14');x.strokeStyle='#1a0e06';x.lineWidth=1.5;x.beginPath();x.moveTo(px+4.6,py+2.4);x.quadraticCurveTo(px+7.4,py+4,px+6.4,py+7);x.stroke();   // 毒針
+  ell(8.5,-9.6,.9,.9,'#110804');ell(7,-10.2,.7,.7,'#110804');   // 目
+  x.restore();}
+function drawCobra(e){const cx=e.x+16,G=e.y+e.h,d=e.dir||1,t=(Date.now()*.004)+e.spawnX*.013,moving=e.grounded;
+  x.save();x.translate(cx,G);x.scale(d*1.15,1.15);
+  ell(-2,0,18,3,'#0000002a');
+  const sk='#7d6a3c',sk2='#5a4a26',belly='#d9c28a';
+  // 地面の とぐろ（ゆるい S 字が うねる）
+  const wv=moving?Math.sin(t*3):0;
+  x.strokeStyle=sk2;x.lineWidth=7.4;x.lineCap='round';x.beginPath();x.moveTo(-18,-3);x.bezierCurveTo(-12,-8-wv*2,-6,2+wv*2,2,-4);x.stroke();
+  x.strokeStyle=sk;x.lineWidth=5.6;x.beginPath();x.moveTo(-18,-3);x.bezierCurveTo(-12,-8-wv*2,-6,2+wv*2,2,-4);x.stroke();
+  x.strokeStyle='#3e3218';x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(-18,-4);x.bezierCurveTo(-12,-9-wv*2,-6,1+wv*2,2,-5);x.stroke();x.setLineDash([]);   // うろこの もよう
+  x.strokeStyle=sk;x.lineWidth=3;x.beginPath();x.moveTo(-18,-3);x.quadraticCurveTo(-23,-1,-24,-4);x.stroke();   // しっぽの 先
+  // 立ちあがった 首
+  const sway=Math.sin(t*1.6)*1.6,hx=5+sway,hy=-27;
+  x.strokeStyle=sk2;x.lineWidth=7;x.beginPath();x.moveTo(1,-4);x.quadraticCurveTo(8,-12,hx,hy+6);x.stroke();
+  x.strokeStyle=sk;x.lineWidth=5.2;x.beginPath();x.moveTo(1,-4);x.quadraticCurveTo(8,-12,hx,hy+6);x.stroke();
+  x.strokeStyle=belly;x.lineWidth=2;x.beginPath();x.moveTo(3.4,-5);x.quadraticCurveTo(10,-12,hx+2,hy+7);x.stroke();   // 腹の 白い すじ
+  // フード（横から 見た ひろがり）
+  const hg=x.createLinearGradient(hx-7,0,hx+7,0);hg.addColorStop(0,sk2);hg.addColorStop(.55,sk);hg.addColorStop(1,'#a8925a');
+  x.fillStyle=hg;x.beginPath();x.moveTo(hx-1,hy-4);x.quadraticCurveTo(hx-9,hy+2,hx-4,hy+13);x.quadraticCurveTo(hx+1,hy+8,hx+3,hy+12);x.quadraticCurveTo(hx+8,hy+3,hx+3,hy-4);x.closePath();x.fill();
+  x.strokeStyle='#2e2410';x.lineWidth=.8;x.beginPath();x.moveTo(hx-5,hy+3);x.quadraticCurveTo(hx-1,hy+5,hx+3,hy+2);x.stroke();
+  ell(hx-3,hy+4,1.5,2.2,'#2e2410');   // フードの もよう
+  // 頭
+  const hdg=x.createLinearGradient(0,hy-8,0,hy+1);hdg.addColorStop(0,'#8e7a44');hdg.addColorStop(1,'#5e4c26');x.fillStyle=hdg;
+  x.beginPath();x.ellipse(hx+5,hy-4.5,6.4,3.8,.08,0,7);x.fill();
+  ell(hx+6.6,hy-6,1.3,1.3,'#f0d040');ell(hx+6.9,hy-6,.55,1.1,'#111');   // 目
+  x.fillStyle='#ffffff30';x.beginPath();x.ellipse(hx+4,hy-7,3.4,1,.08,0,7);x.fill();
+  if(Math.sin(t*2.3)>.55){x.strokeStyle='#c0303a';x.lineWidth=1;x.beginPath();x.moveTo(hx+11,hy-3.6);x.lineTo(hx+15,hy-3.6);x.lineTo(hx+17,hy-5.2);x.moveTo(hx+15,hy-3.6);x.lineTo(hx+17,hy-2.2);x.stroke();}   // 舌を ちろちろ
+  x.restore();}
+// ===== ラクダ（フタコブラクダ・リアルより） =====
 function drawCamel(cx,G,d,ph,sit){x.save();x.translate(cx,G);x.scale(d,1);
-  const fur='#c08a52',dark='#9a6a3a',low=sit?30:0;
-  if(!sit){const sw=Math.sin(ph)*7;x.strokeStyle=dark;x.lineWidth=8;x.lineCap='round';
-    for(const [lx,o] of [[-34,1],[-22,-1],[24,-1],[36,1]]){x.beginPath();x.moveTo(lx,-50);x.lineTo(lx+sw*o*.5,-24);x.lineTo(lx+sw*o,-3);x.stroke();}
-    x.fillStyle='#5a3a22';for(const [lx,o] of [[-34,1],[-22,-1],[24,-1],[36,1]])ell(lx+sw*o,-2,6,3,'#5a3a22');}
-  else{ell(-28,-6,18,7,dark);ell(28,-6,18,7,dark);}
-  ell(0,-62+low,54,22,fur);ell(0,-56+low,48,14,'#b07a44');
-  ell(-20,-84+low,17,17,fur);ell(18,-84+low,17,17,fur);ell(-20,-94+low,12,7,dark);ell(18,-94+low,12,7,dark);   // 2つの こぶ（フタコブラクダ）
-  x.fillStyle='#c0392b';x.fillRect(-12,-86+low,24,22);x.fillStyle='#f2c14a';x.fillRect(-12,-86+low,24,3);x.fillRect(-12,-67+low,24,3);x.fillStyle='#2f5fae';x.fillRect(-4,-80+low,8,8);   // 鞍の 布
-  x.strokeStyle=fur;x.lineWidth=15;x.lineCap='round';x.beginPath();x.moveTo(44,-66+low);x.quadraticCurveTo(66,-70+low,72,-100+low);x.stroke();
-  x.strokeStyle=dark;x.lineWidth=5;x.beginPath();x.moveTo(50,-60+low);x.quadraticCurveTo(64,-64+low,66,-84+low);x.stroke();   // 首の 毛
-  ell(80,-104+low,15,9,fur);ell(92,-101+low,6,6,'#b07a44');ell(76,-108+low,2.4,2.4,'#2a1a10');ell(70,-112+low,4,6,dark);   // 頭・目・耳
-  x.strokeStyle='#5a3a22';x.lineWidth=2;x.beginPath();x.moveTo(93,-98+low);x.lineTo(97,-97+low);x.stroke();
-  x.strokeStyle=dark;x.lineWidth=4;x.beginPath();x.moveTo(-52,-62+low);x.quadraticCurveTo(-60,-50+low,-56,-38+low);x.stroke();   // しっぽ
+  const fur='#b98a58',furD='#8e6238',shag='#6e4a2a',low=sit?34:0,sw=sit?0:Math.sin(ph)*6;
+  ell(0,1,58,6,'#00000024');
+  const leg=(lx,o,back)=>{const kx=lx+sw*o*.45,fx=lx+sw*o;x.strokeStyle=back?'#8a5e36':furD;x.lineWidth=7;x.lineCap='round';x.lineJoin='round';
+    x.beginPath();x.moveTo(lx,-56);x.lineTo(kx+(o>0?1.5:-1.5),-27);x.lineTo(fx,-5);x.stroke();
+    x.strokeStyle=back?'#7a522e':shag;x.lineWidth=9;x.beginPath();x.moveTo(lx,-58);x.lineTo(lx+sw*o*.2,-46);x.stroke();   // ももの 毛
+    ell(kx+(o>0?1.5:-1.5),-27,4.6,4,back?'#7a522e':'#8a5e36');ell(fx+1,-2.4,7.5,3.4,'#4a3220');};
+  if(!sit){leg(-30,-1,true);leg(28,1,true);}
+  else{ell(-30,-6,20,7,'#8a5e36');ell(26,-6,20,7,'#8a5e36');ell(44,-3,9,4,'#4a3220');ell(-46,-3,9,4,'#4a3220');}
+  // 胴体
+  const bg=x.createLinearGradient(0,-104+low,0,-44+low);bg.addColorStop(0,'#d0a26c');bg.addColorStop(.55,fur);bg.addColorStop(1,'#93663c');
+  x.fillStyle=bg;x.beginPath();x.moveTo(-54,-66+low);x.quadraticCurveTo(-56,-84+low,-40,-86+low);
+  x.quadraticCurveTo(-30,-112+low,-14,-92+low);   // うしろの こぶ
+  x.quadraticCurveTo(-2,-84+low,8,-90+low);
+  x.quadraticCurveTo(22,-114+low,34,-88+low);   // まえの こぶ
+  x.quadraticCurveTo(46,-80+low,50,-68+low);x.quadraticCurveTo(48,-50+low,30,-48+low);x.quadraticCurveTo(0,-42+low,-34,-48+low);x.quadraticCurveTo(-54,-52+low,-54,-66+low);x.closePath();x.fill();
+  // こぶの 上の もじゃもじゃの 毛
+  x.fillStyle=shag;for(const [hx,top] of[[-24,-104],[22,-106]]){x.beginPath();x.moveTo(hx-10,top+12+low);for(let k=0;k<7;k++){const ax=hx-10+k*3.4;x.lineTo(ax+1.7,top-2+(k%2?3:0)-Math.sin(k*.9)*2+low);x.lineTo(ax+3.4,top+6+low);}x.lineTo(hx+12,top+14+low);x.quadraticCurveTo(hx,top+8+low,hx-10,top+12+low);x.fill();}
+  x.fillStyle='#ffffff1c';x.beginPath();x.ellipse(-6,-78+low,34,7,-.05,0,7);x.fill();   // つや
+  x.fillStyle='#00000018';x.beginPath();x.ellipse(0,-52+low,42,6,0,0,7);x.fill();   // おなかの 影
+  // こぶの あいだの 鞍布（くすんだ 織物）
+  x.fillStyle='#8a3a2a';x.beginPath();x.moveTo(-12,-92+low);x.quadraticCurveTo(-2,-85+low,8,-90+low);x.lineTo(12,-70+low);x.quadraticCurveTo(-2,-66+low,-16,-70+low);x.closePath();x.fill();
+  x.strokeStyle='#d8b070';x.lineWidth=1.4;x.beginPath();x.moveTo(-15,-74+low);x.quadraticCurveTo(-2,-70+low,11,-74+low);x.stroke();x.fillStyle='#2e4a6a';x.fillRect(-4,-82+low,6,5);
+  // 手前の 脚
+  if(!sit){leg(-22,1,false);leg(36,-1,false);}
+  // 首（いったん 下がって から 上がる）と 首の 下の 毛
+  x.strokeStyle=fur;x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(44,-70+low);x.quadraticCurveTo(66,-64+low,72,-96+low);x.stroke();
+  x.fillStyle=shag;x.beginPath();x.moveTo(50,-60+low);for(let k=0;k<6;k++){x.lineTo(54+k*3,-52-k*4.5+low+(k%2?3:0));x.lineTo(57+k*3,-58-k*4.5+low);}x.lineTo(70,-88+low);x.quadraticCurveTo(60,-68+low,50,-60+low);x.fill();
+  // 頭（長い 顔・たれた くちびる）
+  const hg=x.createLinearGradient(66,-116+low,66,-92+low);hg.addColorStop(0,'#cfa06a');hg.addColorStop(1,'#a2744a');x.fillStyle=hg;
+  x.beginPath();x.moveTo(64,-104+low);x.quadraticCurveTo(68,-118+low,80,-114+low);x.quadraticCurveTo(96,-110+low,98,-101+low);x.quadraticCurveTo(99,-94+low,92,-93+low);x.quadraticCurveTo(80,-92+low,70,-94+low);x.quadraticCurveTo(62,-96+low,64,-104+low);x.closePath();x.fill();
+  x.strokeStyle='#6a4628';x.lineWidth=1.4;x.beginPath();x.moveTo(90,-95+low);x.quadraticCurveTo(94,-92+low,97,-95+low);x.stroke();   // くちびる
+  ell(95,-103+low,1.3,1,'#3a2414');   // 鼻の あな
+  x.fillStyle='#6a4628';x.beginPath();x.ellipse(79,-107+low,3,2,0,0,7);x.fill();ell(79.5,-106.6+low,1.5,1.4,'#140a04');x.strokeStyle='#5a3a20';x.lineWidth=1.2;x.beginPath();x.moveTo(75.5,-109+low);x.quadraticCurveTo(79,-111+low,82.5,-108.5+low);x.stroke();   // ねむそうな 目と まぶた
+  x.fillStyle=furD;x.beginPath();x.ellipse(69,-113+low,2.6,4.4,-.5,0,7);x.fill();   // 耳
+  x.fillStyle=shag;x.beginPath();x.ellipse(70,-116+low,6,3,-.3,0,7);x.fill();   // 頭の 上の 毛
+  // しっぽ
+  x.strokeStyle=furD;x.lineWidth=3;x.beginPath();x.moveTo(-53,-70+low);x.quadraticCurveTo(-60,-58+low,-57,-44+low);x.stroke();ell(-57,-43+low,2.6,4,shag);
   x.restore();}
 function strangerAppear(s){desert.flash=50;tone(110,1.1,'sawtooth',.035,0,70);tone(165,1.1,'triangle',.03,.05,90);   // あらわれた ときの あやしい 音と 光
   if(!desert.metStranger){desert.metStranger=true;banner('？？？','謎の人物が あらわれた！',100);s.lt=-100;}}   // はじめて 会う ときは 名前の 表示が 消えてから 話しはじめる
@@ -4770,6 +4863,7 @@ const BOAR_SCALE=1.3;   // イノシシは ほかの敵より大きく描く
 function drawEnemy(e){
   const rg=(cx,cy,r,c0,c1,c2)=>{const g=x.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,c0);g.addColorStop(.6,c1);g.addColorStop(1,c2);return g;};
   const shine=(ex,ey,r)=>{ell(ex+r*.35,ey-r*.4,r*.32,r*.32,'#fff');ell(ex-r*.3,ey+r*.35,r*.15,r*.15,'#ffffffcc');};
+  if(e.type==='scorpion'){drawScorpion(e);return;}if(e.type==='cobra'){drawCobra(e);return;}
   if(e.grounded&&!e.trapHole)ell(e.x+16,e.y+e.h+1,15,3.5,'#0000002e');   // 足もとの影
   if(e.type==='boar'){
     const cx=e.x+16,cy=e.y+20;
