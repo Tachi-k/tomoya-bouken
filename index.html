@@ -3823,7 +3823,7 @@ function drawCover(){const t=Date.now();coverT++;
   x.textAlign='center';x.lineJoin='round';
   drawGameLogo(150+Math.sin(t*.003)*6,t);
   // タップしてね
-  x.globalAlpha=.6+.4*Math.sin(t*.004);x.font='800 22px system-ui';x.fillStyle='#fff';x.shadowColor='#000a';x.shadowBlur=6;x.fillText('🔊 音が出ます',W/2,380);x.shadowBlur=0;x.globalAlpha=1;   // 「画面をタップしてスタート」は 下の 文字（#startBtn）
+  x.globalAlpha=.6+.4*Math.sin(t*.004);x.font='800 22px system-ui';x.fillStyle='#fff';x.shadowColor='#000a';x.shadowBlur=6;x.fillText('🔊 音が出ます',W/2,372);x.font='800 16px system-ui';x.fillText('消すときは 右上の 🎵 を タップ',W/2,398);x.shadowBlur=0;x.globalAlpha=1;   // 「画面をタップしてスタート」は 下の 文字（#startBtn）
   x.textAlign='left';}
 function drawTitle(){
   if(xmasIntro){drawXmasIntro();return;}
