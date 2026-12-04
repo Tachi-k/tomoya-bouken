@@ -346,6 +346,25 @@ body.credits .topbtns{display:none!important}
   </section>
 </dialog>
 <script>
+// ===== 読みこみ待ち：絵と音楽がそろうまで「ロード中」でゲームを止める =====
+const ALL_IMG=[];
+(function(){const _I=window.Image;function GImage(w,h){const im=arguments.length?new _I(w,h):new _I();ALL_IMG.push(im);
+  im.addEventListener('error',()=>{const src=im.getAttribute('src')||'';if(!src||src.startsWith('data:')){im._failed=true;return;}
+    im._tries=(im._tries||0)+1;if(im._tries>3){im._failed=true;return;}   // 読みこめないときは 3回まで やりなおす
+    const base=src.replace(/[?&]retry=\d+$/,'');setTimeout(()=>{im.src=base+(base.includes('?')?'&':'?')+'retry='+im._tries},600*im._tries);});
+  im.addEventListener('load',()=>{im._failed=false});return im;}
+  GImage.prototype=_I.prototype;window.Image=GImage;})();
+function imgSettled(im){const src=im.getAttribute('src');if(!src)return true;return im._failed||(im.complete&&im.naturalWidth>0);}
+let loadGate=null;
+function startLoadGate(){loadGate={t:0};}
+function musicSettled(){try{if(!musicOn||!audioCtx)return true;const key=mp3Key(currentSong());if(!key)return true;const m=mp3Get(key);if(!m)return true;
+  return !!(m.buf||(m.el&&!m.elBad&&m.el.readyState>=3)||(m.bufBad&&(m.elBad||!m.el)));}catch(_){return true}}
+function loadProgress(){const n=ALL_IMG.filter(im=>im.getAttribute('src')).length||1,ok=ALL_IMG.filter(imgSettled).length-(ALL_IMG.length-n);const mus=musicSettled();return {img:Math.min(1,ok/n),mus,done:ok>=n&&mus};}
+function updateLoadGate(){loadGate.t++;const pr=loadProgress();if(pr.done&&loadGate.t>=2||loadGate.t>60*25)loadGate=null;}   // 25秒たっても そろわなければ そのまま進める
+function drawLoadGate(){const t=loadGate?loadGate.t:0,pr=loadProgress();x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.restore();
+  x.save();x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ロード中'+'.'.repeat(1+Math.floor(t/20)%3),W/2,H/2-30);
+  const bw=Math.min(420,W*.6),bx=W/2-bw/2,by=H/2+12,v=(pr.img+(pr.mus?1:0))/2;x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(bx,by,bw,14);x.fillStyle='#ffd34d';x.fillRect(bx+2,by+2,(bw-4)*v,10);
+  x.font='16px sans-serif';x.fillStyle='#bbb';x.fillText((pr.img<1?'キャラクターを 読みこみ中':'')+(pr.img<1&&!pr.mus?'・':'')+(!pr.mus?'音楽を 読みこみ中':''),W/2,by+40);x.restore();}
 const c=document.querySelector('canvas'),x=c.getContext('2d'),W=960,H=540,ground=465;
 let world=4300,stage=1,AX=0,arenaOn=false,boss=null,rocks=[],waves=[],parts=[],shake=0,bannerText='',bannerSub='',bannerT=0,clearT=0,endT=0,stageStartScore=0;
 let keys={},player,coins=[],enemies=[],platforms=[],camera=0,score=0,state='play',goalTick=0,audioCtx,deathTick=0,lives=3,holes=[],digCooldown=0,digHold=false,padJump=false,bgmStep=0,curSong=null,digBuf=0,digBufT=0,failMark=null,items=[],popups=[],spots=[];
@@ -544,6 +563,7 @@ const VAULT_DIAMONDS=3,VAULT_X=STAGE2_OFFSET+2300+STAGE2_GAP+STAGE2_CAFE_PAD;
 let coinProgress=0,coinEarned=0,stageStartCoinProgress=0,diamonds=0,stageStartDiamonds=0;
 let diamondVaultUsed=false,bonusLoot=null,bonusResult=null;
 function loadStage(n){
+  if(mode==='game')startLoadGate();
   cameraLift=0;templeLandingClear=false;
   victoryFlight=null;
   if(n===1)pickBalloonKind();
@@ -1892,11 +1912,11 @@ function enterCloudWorld(){const p=player;
   const clouds=[[40,380,200],[300,330,130],[500,260,120],[700,330,110],[880,250,130],[1090,190,120],[1300,280,140],[1500,150,110],[1520,380,130],[1750,300,120],[1960,230,120],[2170,320,130],[2380,260,120],[2590,330,250]];
   for(const [cx,cy,cw] of clouds){platforms.push({x:cx,y:cy,w:cw,h:18});for(let k=cx+18;k<=cx+cw-18;k+=28)coins.push({x:k,y:cy-30,taken:false});}
   coins=coins.filter(c=>!(c.y<150&&Math.abs(c.x-1555)<45));   // カギのまわりのコインはどけて、カギを目立たせる
-  items.push({type:'key',x:1555,y:150-10,vx:0,vy:0,t:1e9});   // 🔑は高い雲の上（二段ジャンプでとどく）
+  if(desertRound)items.push({type:'heart',x:1555,y:150-30,baseY:150-30,vx:0,vy:0,t:Infinity,float:true});else items.push({type:'key',x:1555,y:150-10,vx:0,vy:0,t:1e9});   // 砂漠の周は 2面（カギのドア）が ないので、カギの かわりに ハート   // 🔑は高い雲の上（二段ジャンプでとどく）
   items.push({type:'chest',x:1140,y:190-10,vx:0,vy:0,t:1e9},{type:'gem',x:2010,y:230-10,vx:0,vy:0,t:1e9});
   for(const [ex,k] of[[720,0],[1320,1],[1780,2],[2190,3]]){const b=platforms.find(q=>q.x===ex-20||q.x===ex);if(b)enemies.push(makeEnemy(b.x+b.w/2-16,k%2?'hop':'walk',k+60,b));}
   p.x=110;p.y=H+10;p.vy=-18;p.vx=0;p.on=false;p.hole=null;p.kickT=0;p.toCloud=false;
-  banner('雲の上の世界','宝物庫のカギ 🔑 を見つけよう！',170);sound('oneup');}
+  banner('雲の上の世界',desertRound?'タイムが止まる！ ❤とゴールをめざせ':'宝物庫のカギ 🔑 を見つけよう！',170);sound('oneup');}
 function enterBasement(h,returnX=VAULT_X+45,title=''){
   const p=player;
   roomKind='basement';roomT=0;
@@ -3825,6 +3845,8 @@ if(endSong.on&&(endSong.where==='ending'?state!=='ending':endSong.where==='cafe'
   if(quiet&&audioCtx&&!keepAlive)startKeepAlive();else if(!quiet&&keepAlive)stopKeepAlive();}   // iPhoneは無音が続くと音が眠るので、聞こえない音を流しておく   // エンディング／デモ画面から出たら止める
 if(mode==='cover')return;
 if(mode==='opening'){updateOpening();return;}
+if(loadGate&&mode!=='game')loadGate=null;
+if(loadGate&&mode==='game'){updateLoadGate();return;}
 if(state==='tbc'&&mode==='game'&&tbc){updateTbc();return;}
 if(demoCredits)updateDemoCredits();
 if(desertIntro&&mode==='game'){desertIntro.t++;if(desertIntro.t>=240)desertIntro=null;return;}
@@ -5808,6 +5830,7 @@ function drawLadderCrack(sx){
   x.lineTo(sx+13,ground+12);x.moveTo(sx+3,ground+20);x.lineTo(sx+10,ground+25);x.stroke();
 }
 function draw(){
+  if(loadGate&&mode==='game'&&loadGate.t>=10){drawLoadGate();return;}
   if(mode==='cover'){drawCover();return;}
   if(mode==='opening'){drawOpening();return;}
   if(state==='tbc'&&mode==='game'&&tbc){drawTbc();return;}
