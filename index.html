@@ -5837,7 +5837,7 @@ function cameoActive(){return !!cameo&&mode==='game'&&stage===1&&!inBasement&&!d
 function cameoLines(){return [`あっ、${princessRound?'ソラ姫さま':'Tomoyaくん'}！ やっほ〜！`,'ぼく、よし太くん。 ここで ひとやすみ 中なんだ。','モグラ大王の 谷は この 先だよ。 気をつけてね！','ひだまり村にも あそびに 行こうかな〜'];}
 function updateCameo(p){const v=cameo,pc=p.x+p.w/2,d=Math.abs(pc-v.x);v.t++;v.walk=false;if(v.sayT>0)v.sayT--;
   for(const e of enemies){if(!e.alive||e.trapHole||e===boss||e.y+e.h<ground-70)continue;const dd=e.x+e.w/2-v.x;if(Math.abs(dd)>=150)continue;   // ゲストの まわりには 敵を 近づけない
-    if(e.x+e.w<camera-20||e.x>camera+W+20){const sg=dd<0?-1:1;e.x=v.x+sg*150-e.w/2;e.dir=sg;}else{const sg=dd<0?-1:1;e.dir=sg;e.x+=sg*2.5;}}
+    const sg=dd<0?-1:1;e.dir=sg;e.chasing=false;e.home=v.x+sg*(150+e.range*.6);e.windup=0;e.charge=0;e.chargeDir=sg;if(e.x+e.w<camera-20||e.x>camera+W+20)e.x=v.x+sg*152-e.w/2;}   // 向きを かえて、はなれた ところを 行ったり来たり（止まらない）
   if(d<150){v.f=pc<v.x?-1:1;v.tx=null;if(v.lt%170===0){const L=cameoLines();v.say=L[v.line%L.length];v.sayT=160;v.line++;tone(700,.05,'square',.03);}v.lt++;return;}
   v.lt=0;
   if(v.tx==null){if(v.idle>0){v.idle--;return;}v.tx=v.home+(Math.random()*2-1)*170;}
