@@ -36,7 +36,8 @@ canvas{display:block;background:#17283c}
 .topbtns button{width:44px;height:44px;border-radius:12px;border:2px solid #ffd45a99;background:linear-gradient(#3a5078,#18243c);color:#fff;font-size:22px;padding:0;touch-action:none;box-shadow:0 3px 0 #0006,inset 0 2px 0 #ffffff30}
 #music.off{opacity:.6}
 /* BGMの切りかえ：2つのうち、いま流れている方が黄色く光る。押した方に切りかわる */
-#bgmSwitch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px 6px 6px;border-radius:14px;background:rgba(23,40,60,.88);border:2px solid #ffdf50;box-shadow:0 0 14px #ffdf5066;color:#fff}
+#bgmSwitch{display:none!important}   /* BGMの 切りかえは なし（本格サウンドのみ） */
+#bgmSwitchOld{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px 6px 6px;border-radius:14px;background:rgba(23,40,60,.88);border:2px solid #ffdf50;box-shadow:0 0 14px #ffdf5066;color:#fff}
 #bgmSwitch span{grid-column:1/-1;text-align:center;font:900 16px system-ui;color:#ffdf50;line-height:1.25;letter-spacing:.04em}
 .topbtns #bgmSwitch button{width:auto;height:44px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.14);border:1.5px solid #ffffff66;color:#fff;font:800 16px system-ui;touch-action:manipulation;white-space:nowrap}
 .topbtns #bgmSwitch button[aria-pressed="true"]{background:linear-gradient(#fff6b0,#ffd23a 50%,#e0a010);border-color:#fff;color:#3a2000;box-shadow:0 3px 0 #9a6a10,0 0 12px #ffdf5088,inset 0 2px 0 #fff9}
@@ -1119,7 +1120,7 @@ const MP3_BGM={
   desert:{src:'audio/bgm-desert.mp3'} // 3周目 ゴビの砂漠（Secrets of the Gobi）
 };
 // ページを開いたときは必ずファミコン風BGMから始める。
-let mp3Enabled=true;   // 最初は 本格サウンド
+let mp3Enabled=true;   // 本格サウンドのみ（BGMの 切りかえボタンは なし）
 // 再生のしかたは2通り：①<audio>（音程を変えずに速くできる） ②Web Audio（iPhoneでも確実に鳴る）。
 // ①が1.2秒たっても鳴り始めなければ、自動で②に切り替える。②も読めなければ今までの曲。
 // iOSでは通常BGMと同じ、タップで解放したAudioContextからMP3も再生する。
@@ -1562,12 +1563,13 @@ function drawDesertPits(){   // 崖（地面の きれめ）を 暗い 谷に �
 // ===== セリフ窓（たて画面：ゲーム画面の 下の あいた ところ／横画面：ゲーム画面の 下の ほうに 半透明で）=====
 const TALK_PRINCESS='ソラ姫';
 (function(){const css=document.createElement('style');css.textContent=`#talkWin{position:fixed;z-index:30;display:none;align-items:center;gap:12px;box-sizing:border-box;padding:10px 14px;border:3px solid #d8b04a;border-radius:14px;background:rgba(22,16,52,.93);color:#f6efff;font:700 17px/1.45 system-ui,-apple-system,'Hiragino Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
-#talkWin.over{background:rgba(22,16,52,.78)}#talkWin .tw-face{flex:0 0 54px;height:54px;border-radius:50%;border:2px solid #d8b04a;background:#0b0a1c center top/100% auto no-repeat;overflow:hidden}
+#talkWin.over{background:rgba(22,16,52,.78)}#talkWin.band{padding:4px 10px;gap:8px;font-size:15px;line-height:1.3;border-width:2px}#talkWin.band .tw-face{flex-basis:36px;height:36px}#talkWin.band .tw-name{font-size:11px;margin-bottom:0}#talkWin .tw-face{flex:0 0 54px;height:54px;border-radius:50%;border:2px solid #d8b04a;background:#0b0a1c center top/100% auto no-repeat;overflow:hidden}
 #talkWin .tw-name{display:inline-block;margin-bottom:2px;padding:0 8px;border-radius:6px;background:#d8b04a;color:#1a143a;font-size:13px;font-weight:900}#talkWin .tw-text{min-height:1.4em}`;document.head.appendChild(css);
   const d=document.createElement('div');d.id='talkWin';d.innerHTML='<div class="tw-face"></div><div class="tw-body"><div class="tw-name"></div><div class="tw-text"></div></div>';document.body.appendChild(d);})();
 const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54"><rect width="54" height="54" fill="#140f30"/><path d="M8 54 Q10 22 27 8 Q44 22 46 54Z" fill="#1c2050"/><ellipse cx="27" cy="30" rx="12" ry="12" fill="#06050f"/><path d="M17 29 L25 27 L24 30Z M37 29 L29 27 L30 30Z" fill="#bffcff"/><rect x="16" y="34" width="22" height="8" fill="#262638"/><circle cx="34" cy="7" r="3" fill="#e2b850"/></svg>')+"\")";
 let talkLast='';
-function talkWinUsable(){try{const r=c.getBoundingClientRect();return window.innerHeight>window.innerWidth&&window.innerHeight-r.bottom>110}catch(_){return false}}   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
+function gameRect(){const r=c.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),w=W*k,h=H*k;return {left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h,right:r.left+(r.width+w)/2,bottom:r.top+(r.height+h)/2}}   // キャンバスの 中で じっさいに ゲームが 映っている ところ
+function talkWinUsable(){try{const r=gameRect();return window.innerHeight>window.innerWidth?window.innerHeight-r.bottom>110:r.top>=46}catch(_){return false}}   // たて画面：下の すきま／横画面：上の すきま（BGMの ボタンが なくなった ところ）   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
 function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)return;
   let who=null,text=null;
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
@@ -1576,10 +1578,10 @@ function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)retu
   if(!text||!talkWinUsable()){if(el.style.display!=='none')el.style.display='none';talkLast='';return;}
   const key=who+'|'+text;if(key!==talkLast){talkLast=key;el.querySelector('.tw-name').textContent=who;el.querySelector('.tw-text').textContent=text;
     el.querySelector('.tw-face').style.backgroundImage=who==='？？？'?TALK_FACE_STRANGER:"url('img/princess/front.png')";}
-  const r=c.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,portrait=vh>vw;
+  const r=gameRect(),vw=window.innerWidth,vh=window.innerHeight,portrait=vh>vw;
   el.style.display='flex';
-  if(portrait&&vh-r.bottom>110){el.classList.remove('over');el.style.left=(r.left+8)+'px';el.style.width=(r.width-16)+'px';el.style.top=(r.bottom+8)+'px';el.style.bottom='';}
-  else{el.classList.add('over');const w=Math.min(r.width*.86,720);el.style.left=(r.left+(r.width-w)/2)+'px';el.style.width=w+'px';el.style.top=(r.top+r.height*.19)+'px';el.style.bottom='';}}   // 横画面は 空の あたり（キャラクターに かぶらない）
+  if(portrait&&vh-r.bottom>110){el.classList.remove('over');el.classList.remove('band');el.style.left=(r.left+8)+'px';el.style.width=(r.width-16)+'px';el.style.top=(r.bottom+8)+'px';el.style.bottom='';}
+  else{el.classList.add('band');el.classList.remove('over');let right=vw-10;for(const b of document.querySelectorAll('.topbtns > *')){const q=b.getBoundingClientRect();if(q.width>0&&q.top<r.top)right=Math.min(right,q.left-10);}const left=Math.max(8,r.left-60);el.style.left=left+'px';el.style.width=Math.max(200,right-left)+'px';el.style.top=Math.max(4,(r.top-el.offsetHeight)/2)+'px';el.style.bottom='';}}   // 横画面は ゲーム画面の 上の すきま
 setInterval(updateTalkWin,60);
 function drawDesertWorld(){drawDesertPits();   // 地面より うしろ（ゲル・岩山・すわった ラクダ）
   for(const gx of DESERT_GERS){if(gx+90<camera||gx-90>camera+W)continue;drawGer(gx);}
