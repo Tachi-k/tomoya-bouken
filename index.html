@@ -3729,10 +3729,16 @@ function endDemoCredits(){demoCredits=null;if(window.legendQuiet){window.legendQ
 function updateDemoCredits(){if(mode!=='title'){demoCredits=null;return;}demoCredits.t++;window.legendQuiet=!!demoCredits.end;if(demoCredits.end>=30&&(demoCredits.end-30)%60===0)clockTick(((demoCredits.end-30)/60)%2===0);   // まっ黒な 画面では 音楽を 止めて、アナログ時計の 秒針の 音（チッ・タッ）だけ
   const L=creditsDesert().length;if(H+40-demoCredits.t*.9+L*46<-40&&demoCredits.t>0){demoCredits.end=(demoCredits.end||0)+1;if(demoCredits.end>LEGEND_HOLD)endDemoCredits();}}
 function drawDemoCredits(){const L=creditsDesert(),sy=H+40-demoCredits.t*.9;
-  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#0000');g.addColorStop(.25,'#0008');g.addColorStop(.75,'#0008');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,W,H);   // 文字が 読みやすいように まん中を 少し 暗く
-  x.textAlign='center';
+  // 映画の エンドロール：まっ黒な 画面に 文字。デモ画面は 右に 小さく
+  if(!drawDemoCredits.buf)drawDemoCredits.buf=document.createElement('canvas');const bf=drawDemoCredits.buf;if(bf.width!==c.width||bf.height!==c.height){bf.width=c.width;bf.height=c.height;}
+  bf.getContext('2d').drawImage(c,0,0);const m=x.getTransform();
+  const tw=W*.42,th=H*.42,tx=W*.54,ty=(H-th)/2;
+  x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+  x.drawImage(bf,0,0,c.width,c.height,m.a*tx+m.e,m.d*ty+m.f,m.a*tw,m.d*th);x.restore();
+  x.strokeStyle='#ffffff55';x.lineWidth=2;x.strokeRect(tx,ty,tw,th);
+  const cx0=W*.27;x.textAlign='center';
   L.forEach((l,i)=>{const y=sy+i*46;if(!l||y<-40||y>H+40)return;const head=i===0||l.startsWith('—');x.globalAlpha=Math.max(0,Math.min(1,(y+30)/90,(H+20-y)/90));
-    if(head)fancyText(l,W/2,y,34,'gold');else if(/^(HERO|PRINCESS|MYSTERY|MUSIC)/.test(l))fancyText(l,W/2,y,26,'blue');else fancyText(l,W/2,y,26,'white');x.globalAlpha=1;});
+    x.fillStyle=head?'#f3d27a':/^(HERO|PRINCESS|MYSTERY|MUSIC|STAGE)/.test(l)?'#a9c8ff':'#f2f2f2';x.font=(head?'700 26px ':'500 20px ')+'Georgia,"Hiragino Mincho ProN","Yu Mincho",serif';x.fillText(l,cx0,y);x.globalAlpha=1;});
   if(demoCredits.end)drawLegendCard(demoCredits.end);
   x.textAlign='left';}
 // ボス撃破後、Tomoyaが画面上へ飛び去ってからエンディングへ。
