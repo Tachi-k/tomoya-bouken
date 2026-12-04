@@ -5851,7 +5851,7 @@ function drawVillagerImg(v){let im=VILLAGER_IMG[v.kind];
   if(v.kind==='guest'){const moving=v.walk||v.run,wk=GUEST_IMG.walk[GUEST.seq[Math.floor(v.t/9)%GUEST.seq.length]];im=moving&&wk&&wk.complete&&wk.naturalWidth?wk:GUEST_IMG.front;
     if(GUEST.fx){x.save();x.globalAlpha=.35+.2*Math.sin(v.t*.08);for(let k=0;k<5;k++){const a=v.t*.03+k*1.26;x.fillStyle=k%2?'#7dff9a':'#d8ffe0';x.fillRect(v.x+Math.cos(a)*34-2,ground-55+Math.sin(a*1.3)*45-2,4,4);}x.restore();}}   // 幻の戦士の まわりに 緑の 光
   if(!im||!im.complete||!im.naturalWidth)return false;
-  const s=v.kind==='guest'?.66:VILLAGER_IMG_SCALE,w=im.naturalWidth*s,h=im.naturalHeight*s,moving=v.walk||v.run;
+  const s=v.kind==='guest'?.48*(inBasement&&roomKind==='village'?VILLAGE_HERO_SCALE/(CHAR_SCALE*HERO_GROW):1):VILLAGER_IMG_SCALE,w=im.naturalWidth*s,h=im.naturalHeight*s,moving=v.walk||v.run;
   const bob=moving?Math.abs(Math.sin(v.t*(v.run?.4:.2)))*4:Math.abs(Math.sin(v.t*.05))*1.2,tilt=moving?Math.sin(v.t*(v.run?.4:.2))*.06:0;
   x.save();ell(v.x,ground,w*.36,3.4,'#00000026');x.translate(v.x,ground-bob);x.rotate(tilt);x.scale(v.f<0?-1:1,1);
   if(!moving&&v.kind!=='dog'){const br=1+Math.sin(v.t*.05)*.012;x.scale(1,br);}   // 立っているときは 小さく息づく
