@@ -1370,17 +1370,22 @@ function updateCompanion(p){
   if(comp.on&&comp.jumpCd<=0){
     const ahead=fc+Math.sign(vx||comp.facing)*30,gap=comp.walking&&!compSupport(ahead,foot)&&!compSupport(ahead,ground);
     const up=p.on&&p.y+p.h<foot-40&&p.y+p.h>foot-210&&Math.abs(pc-fc)<150;
-    if(gap||up){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;}}
+    if(gap||up){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;comp.dj=false;}}
+  if(!comp.on&&!comp.dj&&comp.vy>2&&!compSupport(comp.x+17,ground)){comp.vy=-14;comp.dj=true;boom(comp.x+17,comp.y+42,8,['#ff9ad5','#fff'],3);}   // 下に 足場が なければ 二段ジャンプ
   comp.x=Math.max(0,Math.min(world-34,comp.x+vx));
   const oldFoot=comp.y+42;comp.vy=Math.min(16,comp.vy+.65);comp.y+=comp.vy;comp.on=false;
   if(comp.vy>=0)for(const b of platforms){if(b.gone)continue;const cx=comp.x+17;if(cx>=b.x&&cx<=b.x+b.w&&oldFoot<=b.y+10&&comp.y+42>=b.y){comp.y=b.y-42;comp.vy=0;comp.on=true;break;}}
-  if(comp.y>H+60){compRevive();return;}   // 落ちても 自動で 復活
+  comp.hover=false;
+  if(!comp.on&&comp.vy>=0&&comp.y+42>=ground&&comp.y+42-comp.vy<=ground+12){comp.y=ground-42;comp.vy=0;comp.on=true;comp.dj=false;comp.hover=!compSupport(comp.x+17,ground);}   // 吊り橋・崩れた 土台・崖の 上でも 落ちない（ふわっと 浮いて わたる）
+  if(comp.on)comp.dj=false;
+  if(comp.y>H+60){compRevive();return;}   // 万一 落ちても 自動で 復活
   // 向きを かえて すれちがったら 声を かける
   const rel=Math.sign(fc-pc)||comp.rel;
   if(rel!==comp.rel&&comp.cool<=0&&Math.abs(fc-pc)<70&&Math.abs(comp.y-p.y)<60){compSay(COMP_CROSS[Math.floor(Math.random()*COMP_CROSS.length)],130);comp.cool=300;}
   comp.rel=rel;
 }
 function drawCompanion(){if(!comp)return;const cx=comp.x+17,foot=comp.y+42,pose=!comp.on?'jump':comp.walking?'walk':'front';
+  if(comp.hover){const t=Date.now()*.01;x.globalAlpha=.8;for(let k=0;k<4;k++){const sx=cx+Math.sin(t+k*1.7)*16,sy=foot+4+Math.abs(Math.sin(t*.7+k))*8;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(sx-1,sy-4,2,8);x.fillRect(sx-4,sy-1,8,2);}x.globalAlpha=1;}   // 浮いている ときの キラキラ
   drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,pose,comp.walking?comp.stride:0),true);
   if(comp.say&&comp.sayT>0)drawSayBubble(cx,comp.say,foot-175);}
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
