@@ -515,6 +515,7 @@ function updateCameraLift(){
     cameraLift=0;return;
   }
   // 当たり判定ではなく、描画される頭の位置を基準に高さを調整する。
+  if(desertOut()){cameraLift=0;return;}   // 砂漠の 周は 上に スクロールしない（姫を 見失わないように）
   const jumping=player.jumping&&!player.on;
   const headY=player.y+player.h-heroLookH(false)-12;
   const target=jumping?Math.min(180,Math.max(0,136-headY)):0;
@@ -1357,30 +1358,33 @@ const COMP_CROSS=['トモヤ、どこ行くの？','あれ？ わすれもの？
 let comp=null;
 function compSay(text,t=150){if(comp){comp.say=text;comp.sayT=t;}}
 function compSupport(cx,foot){return platforms.some(b=>!b.gone&&!b.camel&&cx>=b.x&&cx<=b.x+b.w&&Math.abs(b.y-foot)<4)}
-function compRevive(text){const p=player,side=-(p.facing||1);comp.x=Math.max(10,Math.min(world-44,p.x+side*55));comp.y=p.y;comp.vy=0;comp.on=false;comp.rel=Math.sign(comp.x-p.x)||side;
+function compGroundAt(cx){let best=null;for(const b of platforms){if(b.gone||b.camel||b.dz==='mover')continue;if(cx>=b.x+4&&cx<=b.x+b.w-4&&(best===null||b.y>best))best=b.y;}return best;}   // その 場所の いちばん 下の 足場（地面）
+function compRevive(text){const p=player,side=-(p.facing||1),pf=p.y+p.h;   // 主人公の そばの、ちゃんと 足場の ある 場所に 立つ
+  let spot=null;for(const off of[side*55,side*95,-side*55,side*140,0,-side*110]){const cx=p.x+p.w/2+off;if(cx<20||cx>world-20)continue;if(compSupport(cx,pf)){spot=[cx,pf];break;}const gy=compGroundAt(cx);if(gy!==null&&spot===null)spot=[cx,gy];}
+  if(!spot)spot=[p.x+p.w/2,pf];comp.x=spot[0]-17;comp.y=spot[1]-42;comp.vy=0;comp.on=true;comp.commit=0;comp.rel=Math.sign(comp.x-p.x)||side;
   boom(comp.x+17,comp.y+20,18,['#ff9ad5','#fff','#ffdf50'],4);compSay(text||'ふっかつ！',90);}
 function updateCompanion(p){
-  if(!comp){if(desert.compPlan&&desert.t>=desert.compPlan){desert.compPlan=0;comp={x:Math.max(10,p.x-260),y:ground-42,vy:0,on:true,facing:1,stride:0,walking:false,say:null,sayT:0,rel:-1,cool:0,jumpCd:0};compSay('まって〜！ いっしょに 行く！',170);sound('boing');}return;}
+  if(!comp){if(desert.compPlan&&desert.t>=desert.compPlan){desert.compPlan=0;comp={x:Math.max(10,p.x-260),y:ground-42,vy:0,on:true,facing:1,stride:0,walking:false,say:null,sayT:0,rel:-1,cool:0,jumpCd:0,commit:0,wait:0};compSay('まって〜！ いっしょに 行く！',170);sound('boing');}return;}
   if(comp.sayT>0)comp.sayT--;if(comp.cool>0)comp.cool--;if(comp.jumpCd>0)comp.jumpCd--;
   const pc=p.x+p.w/2,fc=comp.x+17,far=Math.abs(fc-pc)>W*.8||Math.abs(comp.y-p.y)>360;
   if(far&&p.on){compRevive('おいついた！');return;}
-  // ねらう 場所：Tomoyaの すこし うしろ（向きを かえると 反対がわへ 回りこむ）
+  // ねらう 場所：主人公の すこし うしろ（向きを かえると 反対がわへ 回りこむ）
   const tx=pc-(p.facing||1)*58,dx=tx-fc;let vx=0;
   if(Math.abs(dx)>10)vx=Math.sign(dx)*Math.min(4.8,1.2+Math.abs(dx)*.06);
-  comp.walking=Math.abs(vx)>.5;if(comp.walking){comp.facing=Math.sign(vx);comp.stride+=Math.abs(vx);}else{comp.facing=pc>=fc?1:-1;comp.stride=0;}
   const foot=comp.y+42;
-  if(comp.on&&comp.jumpCd<=0){
-    const ahead=fc+Math.sign(vx||comp.facing)*30,gap=comp.walking&&!compSupport(ahead,foot)&&!compSupport(ahead,ground);
-    const up=p.on&&p.y+p.h<foot-40&&p.y+p.h>foot-210&&Math.abs(pc-fc)<150;
-    if(gap||up){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;comp.dj=false;}}
-  if(!comp.on&&!comp.dj&&comp.vy>2&&!compSupport(comp.x+17,ground)){comp.vy=-14;comp.dj=true;boom(comp.x+17,comp.y+42,8,['#ff9ad5','#fff'],3);}   // 下に 足場が なければ 二段ジャンプ
+  if(comp.on){comp.commit=0;
+    if(vx&&!compSupport(fc+vx+Math.sign(vx)*6,foot)){   // この 先は 崖：とどく 足場が あれば ジャンプ、なければ 崖の 手前で 待つ
+      const dir=Math.sign(vx);let land=false;for(let d=40;d<=200;d+=16){const cx=fc+dir*d;if(compSupport(cx,foot)||compSupport(cx,ground)){land=true;break;}}
+      if(land&&comp.jumpCd<=0){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;comp.commit=dir*4.6;}else vx=0;}
+    else{const up=p.on&&p.y+p.h<foot-40&&p.y+p.h>foot-210&&Math.abs(pc-fc)<150;if(up&&comp.jumpCd<=0){comp.vy=-16.5;comp.on=false;comp.jumpCd=20;}}
+    if(!vx&&Math.abs(dx)>10){comp.wait++;if(comp.wait>40&&Math.abs(pc-fc)>260&&p.on){comp.wait=0;compRevive('おいついた！');return;}}else comp.wait=0;}   // 崖で 待っていて はなれたら、主人公の そばの 地面へ
+  if(!comp.on&&comp.commit)vx=comp.commit;
+  comp.walking=Math.abs(vx)>.5;if(comp.walking){comp.facing=Math.sign(vx);comp.stride+=Math.abs(vx);}else{comp.facing=pc>=fc?1:-1;comp.stride=0;}
   comp.x=Math.max(0,Math.min(world-34,comp.x+vx));
   const oldFoot=comp.y+42;comp.vy=Math.min(16,comp.vy+.65);comp.y+=comp.vy;comp.on=false;
   if(comp.vy>=0)for(const b of platforms){if(b.gone)continue;const cx=comp.x+17;if(cx>=b.x&&cx<=b.x+b.w&&oldFoot<=b.y+10&&comp.y+42>=b.y){comp.y=b.y-42;comp.vy=0;comp.on=true;break;}}
   comp.hover=false;
-  if(!comp.on&&comp.vy>=0&&comp.y+42>=ground&&comp.y+42-comp.vy<=ground+12){comp.y=ground-42;comp.vy=0;comp.on=true;comp.dj=false;comp.hover=!compSupport(comp.x+17,ground);}   // 吊り橋・崩れた 土台・崖の 上でも 落ちない（ふわっと 浮いて わたる）
-  if(comp.on)comp.dj=false;
-  if(comp.y>H+60){compRevive();return;}   // 万一 落ちても 自動で 復活
+  if(comp.y>ground+40){compRevive();return;}   // 崖に 落ちたら すぐ 主人公の そばの 地面で 復活
   // 向きを かえて すれちがったら 声を かける
   const rel=Math.sign(fc-pc)||comp.rel;
   if(rel!==comp.rel&&comp.cool<=0&&Math.abs(fc-pc)<70&&Math.abs(comp.y-p.y)<60){compSay(COMP_CROSS[Math.floor(Math.random()*COMP_CROSS.length)],130);comp.cool=300;}
