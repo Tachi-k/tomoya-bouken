@@ -2725,7 +2725,7 @@ function newYearLines(kind,hero){
     dog:['ワン！','ワンワン！ （しめかざりを つけてもらって うれしそう）','クゥーン… （おもちを ほしそうに 見ている）']}[kind];}
 function villageLines(kind){if(kind==='child'&&kidInvited&&!villageLines.inner&&!insideHouse){villageLines.inner=true;const L=villageLines(kind);villageLines.inner=false;return ['あっ、ほんとに 来てくれたんだ！ うれしいな〜！',...L];}   // 2面で むかえに来た 子ども
   return villageLines0(kind);}
-function villageLines0(kind){const hero=princessRound?'ソラ姫さま':'Tomoya';
+function villageLines0(kind){if(kind==='guest')return GUEST.lines;const hero=princessRound?'ソラ姫さま':'Tomoya';
   if(NEWYEAR){const nl=newYearLines(kind,hero);if(nl)return nl;}
   if(XMAS){const wl=winterLines(kind,hero);if(wl)return wl;}
   if(kind==='master')return princessRound?['これは ソラ姫さま。ようこそ、喫茶 ゆきあかりへ。',...cafeHeartLines(),'Tomoyaも よく ここで ココアを のんでいったんですよ。','この曲を 聞きながら、いつも 姫さまの はなしを していました…','姫さま、きっと Tomoyaを つれもどしてくださいね。','ご注文は ウエイトレスに どうぞ。']
@@ -2753,12 +2753,12 @@ function villageLines0(kind){const hero=princessRound?'ソラ姫さま':'Tomoya'
     elder:['ほっほっほ。よくぞ ここまで 来なすった。','大王は 穴に落ちると しばらく うごけぬ。そのすきに 頭を ふむのじゃ。','…じゃが 最後の ひとふみは 大王も かしこくなる。気をつけるのじゃぞ。'],
     farmer:['おう、旅のもんか！ うちの野菜は 谷いちばんの うまさだぞ！','大王のやつ、畑まで 穴だらけに しおって…',''+hero+'、姫さまを たのんだぞ！ 帰ったら 野菜を ごちそうするからな！'],
     dog:['ワン！','ワンワン！ （しっぽを ぶんぶん ふっている）','クゥーン… （なでてほしそうに 見ている）']}[kind];}
-const VILLAGER_NAME={master:'喫茶店の マスター',grandma:'村の おばあさん',girl:'村の 女の子',baker:'パン屋の おにいさん',scholar:'村の おまわりさん',man:'むらびとの おじさん',woman:'むらびとの おばさん',child:'村の 子ども',elder:'村の 長老',farmer:'畑の おやじさん',dog:'村の いぬ コロ'};
+const VILLAGER_NAME={guest:'よし太くん',master:'喫茶店の マスター',grandma:'村の おばあさん',girl:'村の 女の子',baker:'パン屋の おにいさん',scholar:'村の おまわりさん',man:'むらびとの おじさん',woman:'むらびとの おばさん',child:'村の 子ども',elder:'村の 長老',farmer:'畑の おやじさん',dog:'村の いぬ コロ'};
 function enterVillage(){const p=player;insideHouse=null;if(guideKid&&mode==='game'){guideKid=null;kidInvited=true;}
   surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:null,returnX:8};inBasement=true;roomKind='village';skyRope=null;
   world=VILLAGE_W;holes=[];spots=[];enemies=[];parts=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;items=[];coins=[];
   platforms=[{x:0,y:ground,w:world,h:75}];
-  villagers=[{kind:'farmer',x:world-1480},{kind:'dog',x:world-1600},{kind:'man',x:world-2050},{kind:'woman',x:world-2650},{kind:'child',x:world-3250},{kind:'elder',x:world-3950}].map((v,i)=>({...v,home:v.x,f:-1,t:i*37}));
+  villagers=[{kind:'farmer',x:world-1480},{kind:'dog',x:world-1600},{kind:'man',x:world-2050},{kind:'woman',x:world-2650},{kind:'child',x:world-3250},{kind:'elder',x:world-3950},{kind:'guest',x:world-2350}].map((v,i)=>({...v,home:v.x,f:-1,t:i*37}));
   talk=null;p.x=world-p.w-8;p.y=ground-p.h;p.vy=0;p.on=true;p.hole=null;p.facing=-1;lastSafeX=p.x;camera=followCamera(p.x);
   if(kidInvited&&!kidLedVillage&&mode==='game'){kidLedVillage=true;const ch=villagers.find(v=>v.kind==='child');if(ch){ch.x=p.x-110;ch.f=-1;ch.guide=true;ch.say='こっちだよ！ ぼくの うちは この先なんだ！';ch.sayT=170;}}   // 子どもが 村の 入口から うちまで 先導する
   if(!villageSeen){villageSeen=true;banner('ひだまり村への道','大王の谷を はなれて、左へ 進んでみよう',150);}}
@@ -2773,9 +2773,9 @@ function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
       else if(Math.abs(dd)>=260){const hd=v.home-v.x;if(Math.abs(hd)>4){v.x+=Math.sign(hd)*1.2;v.run=true;v.f=Math.sign(hd);}else v.f=Math.floor(v.t/200)%2?1:-1;}
       else v.f=dd<0?-1:1;
       if(Math.abs(dd)<200&&v.t%150===0){popup(v.x,ground-60,'ワン！','#fff',20,40);tone(520,.06,'square',.04,0,380);tone(560,.06,'square',.04,.1,400);}}
-    if(v.kind!=='dog'){const d0=Math.abs(v.x-pc),spd={child:1.3,elder:.4,farmer:.6}[v.kind]||.8;v.walk=false;
+    if(v.kind!=='dog'){const d0=Math.abs(v.x-pc),spd={child:1.3,elder:.4,farmer:.6,guest:1.5}[v.kind]||.8;v.walk=false;
       if(d0<(insideHouse?90:120)){v.f=pc<v.x?-1:1;v.tx=null;}   // 話すときは立ち止まって こちらを向く
-      else{if(v.tx==null||(v.idle||0)>0){if(v.idle>0)v.idle--;else v.tx=insideHouse?240+Math.random()*(W-420):v.home+(Math.random()*2-1)*(v.kind==='child'?140:90);}   // 家の中では 部屋じゅうを歩きまわる
+      else{if(v.tx==null||(v.idle||0)>0){if(v.idle>0)v.idle--;else v.tx=insideHouse?240+Math.random()*(W-420):v.home+(Math.random()*2-1)*(v.kind==='guest'?650:v.kind==='child'?140:90);}   // 家の中では 部屋じゅうを歩きまわる
         if(v.tx!=null&&!(v.idle>0)){const dx=v.tx-v.x;if(Math.abs(dx)>2){v.x+=Math.sign(dx)*spd;v.f=Math.sign(dx);v.walk=true;}else{v.tx=null;v.idle=insideHouse?30+Math.floor(Math.random()*70):60+Math.floor(Math.random()*150);}}}}   // うろうろ歩いて、ときどき立ち止まる
     const d=Math.abs(v.x-pc);if(v.kind!=='dog'&&!v.guide&&d<best){best=d;near=v;}}   // 犬は ほえるだけ（セリフ窓は出さない）
   if(talkHold>0){talkHold--;near=null;talk=null;}   // お店を 出た 直後は、あいさつが 見えるように 村人は 話しかけない
@@ -5734,9 +5734,15 @@ function drawDog(v){const run=v.run,ph=v.t*(run?.38:.08),wag=Math.sin(v.t*(run?.
   x.restore();}
 // 村人の絵（いただいたイラストから切り出した画像）。読みこめないときは 下の手描きの絵を使う
 const VILLAGER_IMG={},VILLAGER_IMG_SCALE=.5;
+// ひだまり村を うろうろ している ゲスト（トモヤ版：よし太くん／よし太くん版：トモヤ／IKEMEN：幻の戦士グリーン）
+const GUEST={front:'img/villagers/yoshita-front.png',walk:['img/villagers/yoshita-walk-1.png','img/villagers/yoshita-walk-2.png','img/villagers/yoshita-walk-3.png','img/villagers/yoshita-walk-4.png'],seq:[0,1,2,3],lines:['やあ！ ぼく、よし太くん！','となりの 村から あそびに きたんだ〜','ここ、いい 村だね。 ついつい うろうろ しちゃう。','Tomoyaくんの 大冒険、おうえん してるよ！'],fx:false};
+const GUEST_IMG={front:new Image(),walk:[]};GUEST_IMG.front.src=GUEST.front;for(const src of GUEST.walk){const im=new Image();im.src=src;GUEST_IMG.walk.push(im);}
 for(const k of['farmer','man','woman','child','elder','grandma','girl','baker','scholar','dog']){const im=new Image();im.src='img/villagers/'+k+'.png';VILLAGER_IMG[k]=im;}
-function drawVillagerImg(v){const im=VILLAGER_IMG[v.kind];if(!im||!im.complete||!im.naturalWidth)return false;
-  const s=VILLAGER_IMG_SCALE,w=im.naturalWidth*s,h=im.naturalHeight*s,moving=v.walk||v.run;
+function drawVillagerImg(v){let im=VILLAGER_IMG[v.kind];
+  if(v.kind==='guest'){const moving=v.walk||v.run,wk=GUEST_IMG.walk[GUEST.seq[Math.floor(v.t/9)%GUEST.seq.length]];im=moving&&wk&&wk.complete&&wk.naturalWidth?wk:GUEST_IMG.front;
+    if(GUEST.fx){x.save();x.globalAlpha=.35+.2*Math.sin(v.t*.08);for(let k=0;k<5;k++){const a=v.t*.03+k*1.26;x.fillStyle=k%2?'#7dff9a':'#d8ffe0';x.fillRect(v.x+Math.cos(a)*34-2,ground-55+Math.sin(a*1.3)*45-2,4,4);}x.restore();}}   // 幻の戦士の まわりに 緑の 光
+  if(!im||!im.complete||!im.naturalWidth)return false;
+  const s=v.kind==='guest'?.66:VILLAGER_IMG_SCALE,w=im.naturalWidth*s,h=im.naturalHeight*s,moving=v.walk||v.run;
   const bob=moving?Math.abs(Math.sin(v.t*(v.run?.4:.2)))*4:Math.abs(Math.sin(v.t*.05))*1.2,tilt=moving?Math.sin(v.t*(v.run?.4:.2))*.06:0;
   x.save();ell(v.x,ground,w*.36,3.4,'#00000026');x.translate(v.x,ground-bob);x.rotate(tilt);x.scale(v.f<0?-1:1,1);
   if(!moving&&v.kind!=='dog'){const br=1+Math.sin(v.t*.05)*.012;x.scale(1,br);}   // 立っているときは 小さく息づく
