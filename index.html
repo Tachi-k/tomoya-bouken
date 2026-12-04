@@ -790,7 +790,7 @@ openingAudio.addEventListener('ended',()=>{openingBgmOn=false});
 const demoAudio=new Audio('audio/bgm-demo-v2.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
 let demoTryAt=0;
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
-function demoBgmCheck(){const want=mode==='title'&&!window.legendQuiet&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
+function demoBgmCheck(){const want=mode==='title'&&!demoCredits&&!window.legendQuiet&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
   if(want&&demoAudio.paused){const now=Date.now();if(now-demoTryAt>1500){demoTryAt=now;demoAudio.muted=false;try{const pr=demoAudio.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
   else if(!want&&!demoAudio.paused)demoAudio.pause();}
 function stopDemoBgm(){try{demoAudio.pause();demoAudio.currentTime=0}catch(_){}}
@@ -1131,7 +1131,7 @@ document.getElementById('videoBox').addEventListener('click',e=>{if(e.target.id=
 function currentSong(){if(endSong.on)return null;   // エンディングの曲が流れている間は、ほかのBGMを止める
   if(mode==='opening'&&opening&&opening.rescue&&!xmasIntro)return 'princessOpening';   // ソラ姫の周の オープニング
   if(mode==='opening'||xmasIntro)return null;
-  if(mode==='title')return null;   // デモの曲は demoAudio で、場面が変わっても流し続ける
+  if(mode==='title')return demoCredits&&!window.legendQuiet?'desert':null;   // エンドロールは 砂漠の 曲（黒い画面の 秒針の ときだけ 止める）   // デモの曲は demoAudio で、場面が変わっても流し続ける
   if(inTemple()&&(state==='play'||state==='goal'))return 'temple';
   if(inBasement&&state==='play')return roomKind==='basement'?'basement':roomKind==='cafe'?'village':roomKind==='village'?(villageCalm()>.35?'village':'field2'):'bonus';if(state==='ending'||state==='endingCut')return endingRare?'rare':endingPair?'wedding':'ending';if(state!=='play')return null;if(bossIntroLong()||(arenaOn&&boss&&boss.st==='dead'))return null;if(arenaOn&&boss&&boss.st!=='dead')return 'boss';if(desertOut())return 'desert';return stage===2?'field2':'field';
 }
@@ -3765,7 +3765,7 @@ function drawLegendCard(t){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=Ma
   x.save();x.globalAlpha=a;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='500 30px Georgia,"Times New Roman",serif';
   const chars=[...LEGEND_TEXT],sp=4,widths=chars.map(ch=>x.measureText(ch).width),tot=widths.reduce((u,v)=>u+v,0)+sp*(chars.length-1);   // 字の あいだを 少し あけて
   let cx=W/2-tot/2;x.textAlign='left';chars.forEach((ch,i)=>{x.fillText(ch,cx,H/2);cx+=widths[i]+sp;});x.restore();}
-function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};const b=document.getElementById('startBtn');if(b)b.style.display='none';}
+function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};try{mp3Restart('desert');mp3Load(mp3Get('desert'))}catch(_){}const b=document.getElementById('startBtn');if(b)b.style.display='none';}
 function endDemoCredits(){demoCredits=null;if(window.legendQuiet){window.legendQuiet=false;try{demoAudio.currentTime=0}catch(_){}}   // タイトルに もどったら 曲を 最初から
   const b=document.getElementById('startBtn');if(b)b.style.display='block';}
 function updateDemoCredits(){if(mode!=='title'){demoCredits=null;return;}demoCredits.t++;window.legendQuiet=!!demoCredits.end;if(demoCredits.end>=30&&(demoCredits.end-30)%60===0)clockTick(((demoCredits.end-30)/60)%2===0);   // まっ黒な 画面では 音楽を 止めて、アナログ時計の 秒針の 音（チッ・タッ）だけ
@@ -3790,7 +3790,7 @@ function drawCredFull(bf,m,L,end){const cv=document.getElementById('credCv');if(
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,vw,vh);
   if(end){const k=Math.min(vw/c.width,vh/c.height);g.drawImage(c,(vw-c.width*k)/2,(vh-c.height*k)/2,c.width*k,c.height*k);return;}   // 最後の 一文は もとの 画面を そのまま 大きく
   const port=vh>vw*1.1;let tx,ty,tw,th,cx0,top,bot,sc;
-  if(port){tw=vw*.96;th=tw*H/W;tx=(vw-tw)/2;ty=Math.max(vh*.08,(vh*.5-th)/2+vh*.04);cx0=vw/2;top=ty+th+18;bot=vh;sc=Math.min(vw/520,1.25);}
+  if(port){tw=vw*.72;th=tw*H/W;tx=(vw-tw)/2;ty=vh*.5+(vh*.5-th)/2;cx0=vw/2;top=0;bot=vh*.5;sc=Math.min(vw/520,1.25);}   // 縦向き：上半分に 文字、下半分の 中に 小さく デモ
   else{tw=Math.min(vw*.5,vh*.78*W/H);th=tw*H/W;tx=vw*.97-tw;ty=(vh-th)/2;cx0=tx/2;top=0;bot=vh;sc=Math.min(vh/H*1.15,(tx*.92)/380,1.4);}
   g.drawImage(bf,m.e,m.f,m.a*W,m.d*H,tx,ty,tw,th);g.strokeStyle='#ffffff55';g.lineWidth=1.5;g.strokeRect(tx,ty,tw,th);
   const gap=46*sc,sy=bot+40*sc-demoCredits.t*.9*sc;g.textAlign='center';g.textBaseline='alphabetic';
