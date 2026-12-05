@@ -388,7 +388,7 @@ function musicCredits(){return ['','','— MUSIC —','',
   'オープニング　bgm-opening-v2','デモ　Bouncy Adventure','ステージ1　bgm-stage1-pixel-adventure','ステージ2　bgm-stage2','ボス戦　bgm-boss',
   'ボーナスステージ　bgm-bonus','ひだまり村　bgm-village','地下神殿　Echoes of the Sunken City','砂漠ステージ　Secrets of the Gobi',
   '姫の周 ステージ1　The Princess\'s Waltz','姫の周 ステージ2　Princess\'s Brave Journey','姫の周 ボス戦　Princess of Light',
-  'エンディング　'+(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo'),'エンディングの歌　雪原の気球','','by SUNO','うたのかけらたち']}
+  'エンディング　'+(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo'),'エンディングの歌　雪原の気球','','by SUNO','うたのかけらたち','','','— SOUND EFFECTS —','','効果音ラボ']}
 let musicCreditsMemo={base:null,key:'',out:null};
 function withMusic(base){const key=(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo');const m=musicCreditsMemo;if(m.base===base&&m.key===key)return m.out;
   let i=base.length-1;while(i>=0&&!/^(HERO|PRINCESS|FRIEND)/.test(base[i]||''))i--;
@@ -3885,7 +3885,7 @@ function desertMusicCredits(){return ['— MUSIC —','',
   'オープニング　bgm-opening-v2','デモ　Bouncy Adventure','ステージ1　bgm-stage1-pixel-adventure','ステージ2　bgm-stage2','ボス戦　bgm-boss',
   'ボーナスステージ　bgm-bonus','ひだまり村　bgm-village','地下神殿　Echoes of the Sunken City','砂漠ステージ　Secrets of the Gobi',
   '姫の周 ステージ1　The Princess\'s Waltz','姫の周 ステージ2　Princess\'s Brave Journey','姫の周 ボス戦　Princess of Light',
-  '一人エンディング　bgm-ending-solo','ふたりのエンディング　bgm-ending-pair','姫の周 エンディング　bgm-ending-rare','エンディングの歌　雪原の気球','エンディングの歌　雪原の気球スカ','','by SUNO','うたのかけらたち']}
+  '一人エンディング　bgm-ending-solo','ふたりのエンディング　bgm-ending-pair','姫の周 エンディング　bgm-ending-rare','エンディングの歌　雪原の気球','エンディングの歌　雪原の気球スカ','','by SUNO','うたのかけらたち','','','— SOUND EFFECTS —','','効果音ラボ']}
 function creditsDesert(){const hero=(CREDITS.find(l=>l.startsWith('HERO'))||'HERO');
   return ['機密文書を とどけた！','','3まいの 機密文書は','気球に のって 空の国へ','','だが……','謎の人物の 正体は','まだ だれも 知らない','','','STAGE　ゴビの砂漠','','',...desertCastCredits(hero),'','',...desertMusicCredits(),'','','','','THANK YOU FOR PLAYING!'];}
 function startTbc(){const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;try{snap.getContext('2d').drawImage(c,0,0)}catch(_){}
