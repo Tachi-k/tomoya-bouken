@@ -109,7 +109,7 @@ canvas{display:block;background:#17283c}
 /* エンディングの曲の案内（エンディングの最後に出る） */
 #songInfo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:7;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;
   max-width:min(92vw,620px);padding:8px 16px;border-radius:16px;border:2px solid #ffd45a;background:rgba(12,16,40,.88);box-shadow:0 0 18px #ffd45a66;color:#fff;font:700 14px system-ui;text-align:center;animation:songIn .6s ease-out}
-#songInfo[hidden]{display:none}
+#songInfo[hidden],#songInfo [hidden]{display:none}
 #songInfo .si-note{width:100%;font:900 11px system-ui;letter-spacing:.15em;color:#ffd45a}
 #songInfo b{color:#ffe36a}
 #songLink{display:inline-block;padding:6px 14px;border-radius:999px;background:linear-gradient(#3ee27a,#1db954 60%,#14903f);color:#fff;font:900 14px system-ui;text-decoration:none;box-shadow:0 3px 0 #0c6a2c;touch-action:manipulation}
@@ -1051,7 +1051,9 @@ SONGS.bonus={len:64,dur:()=>60/160/2,step(i,t,sd){const bar=i>>3,b=i%8;
   if(b%2===0)kick8(t,.24);if(b===2||b===6)snare8(t,.08);hat(t,.022);hat(t+sd/2,.014);   // 4つ打ちのドラム
   if(i>=60)snare8(t+sd/2,.06);if(i===63)bell(86,t+sd/2,.03);}};
 // ===== エンディングの最後に流す曲（Web Audioで鳴らす。🎵オフのときは音を出さない）=====
-const END_SONG=new Audio('audio/ending-song.mp3');END_SONG.preload='auto';
+const originalSong=new Audio('audio/ending-song.mp3');originalSong.preload='auto';
+const skaSong=new Audio();skaSong.preload='none';skaSong.src='audio/雪原の気球スカ.mp3';   // エンディングでは 雪原の気球 と スカ版 を ランダムに
+let END_SONG=originalSong;
 let endSong={on:false,src:null,gain:null,where:'ending',generation:0};   // where：'ending'＝エンディング／'demo'＝ゲームオーバー後のデモ画面
 const END_SONG_LOW=.12,END_SONG_START=.12;   // 小さめの音量で ずっと 同じ（10秒後に 下げない。扉から もどったときも 同じ）   // エンディングの 音量（最初の10秒／そのあと）
 function endSongVolume(){return musicOn?(endSong.low?END_SONG_LOW:endSong.where==='ending'?END_SONG_START:.85):0}
@@ -1063,7 +1065,13 @@ function startKeepAlive(){if(keepAlive||!audioCtx)return;try{const o=audioCtx.cr
 function stopKeepAlive(){if(!keepAlive)return;try{keepAlive.o.stop();keepAlive.o.disconnect();}catch(_){}keepAlive=null}
 function wakeAudio(){try{if(audioCtx&&audioCtx.state!=='running'&&audioCtx.state!=='closed')audioCtx.resume().catch(()=>{});}catch(_){}}
 function startEndSong(where='ending'){if(endSong.on)return;endSong.on=true;const generation=++endSong.generation;endSong.where=where;wakeAudio();const loop=where==='ending';endSong.low=loop&&!!endSong.lowStart;endSong.lowStart=false;
-  const info=document.getElementById('songInfo');if(info)info.hidden=false;document.body.classList.add('song-on');
+  const ska=loop&&realRandom()<.5;
+  END_SONG=ska?skaSong:originalSong;
+  const info=document.getElementById('songInfo');
+  if(info){info.querySelector('.si-note').textContent='♪ NOW PLAYING　「'+(ska?'雪原の気球スカ':'雪原の気球')+'」';
+    for(const item of info.querySelectorAll('.si-text,#songLink'))item.hidden=ska;
+    info.hidden=false;}
+  document.body.classList.add('song-on');
   if(endSong.quiet){endSong.quiet=false;return;}
   try{unlockAudio();}catch(_){}
   loadJingle(END_SONG).then(buffer=>{if(generation!==endSong.generation)return;
@@ -1101,8 +1109,7 @@ document.getElementById('songLink').addEventListener('pointerdown',e=>e.stopProp
 for(const ev of ['pointerdown','touchend'])document.addEventListener(ev,()=>{if(!endSong.on)return;wakeAudio();
   if(!endSong.src&&endSong.el&&END_SONG.paused&&!END_SONG.ended){try{const pr=END_SONG.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}},{capture:true,passive:true});
 // 動画（YouTube）：開いている間は、ゲームの曲を消しておく
-const VIDEO_ID='5zwVHWrBwFA';
-function openVideo(){const box=document.getElementById('videoBox');box.hidden=false;
+function openVideo(){const VIDEO_ID=END_SONG===skaSong?'WBZDKrjR3fw':'5zwVHWrBwFA';const box=document.getElementById('videoBox');box.hidden=false;
   box.querySelector('.vb-frame').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO_ID+'?autoplay=1&playsinline=1&rel=0" title="動画" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   try{if(endSong.gain&&audioCtx)endSong.gain.gain.setTargetAtTime(0,audioCtx.currentTime,.05);END_SONG.volume=0;}catch(_){}}
 function closeVideo(){const box=document.getElementById('videoBox');box.hidden=true;box.querySelector('.vb-frame').innerHTML='';
