@@ -1138,6 +1138,7 @@ function currentSong(){if(endSong.on||mode==='cover')return null;   // エンデ
   if(mode==='opening'&&opening&&opening.rescue&&!xmasIntro)return 'princessOpening';   // ソラ姫の周の オープニング
   if(mode==='opening'||xmasIntro)return null;
   if(mode==='title')return null;   // デモと エンドロールは demoAudio の 曲（黒い画面の 秒針の ときだけ 止める）   // デモの曲は demoAudio で、場面が変わっても流し続ける
+  if(inObservatory()&&state==='play')return 'desert';
   if(inTemple()&&(state==='play'||state==='goal'))return 'temple';
   if(inBasement&&state==='play')return roomKind==='basement'?'basement':roomKind==='cafe'?'village':roomKind==='village'?(villageCalm()>.35?'village':'field2'):'bonus';if(state==='ending'||state==='endingCut')return endingRare?'rare':endingPair?'wedding':'ending';if(state!=='play')return null;if(bossIntroLong()||(arenaOn&&boss&&boss.st==='dead'))return null;if(arenaOn&&boss&&boss.st!=='dead')return 'boss';if(desertOut())return 'desert';return stage===2?'field2':'field';
 }
@@ -1256,6 +1257,99 @@ let desertRound=false,desert=null;
 function desertMp3Waiting(s){if(s!=='desert')return false;const m=mp3['desert'];return !(m&&m.bufBad&&(m.elBad||!m.el));}   // 砂漠の 曲を 読みこむ あいだは ファミコン風の 音を 鳴らさない（「ビー」と 鳴らないように）
 const DESERT_CALM_X=1700;
 function desertStage(){return desertRound&&mode==='game'&&stage===1}
+const OBSERVATORY_WIDTH=3180,OBSERVATORY_GATE=2990;
+const OBSERVATORY_RELAY_X=[1020,2250],OBSERVATORY_CHECKPOINT=1570;
+const OBSERVATORY_BEAMS=[[745,0],[1640,47],[2510,93],[2860,31]];
+let observatory=null;
+function inObservatory(){return inBasement&&roomKind==='observatory'}
+function enterObservatory(){
+  observatory={relays:[false,false],checkpoint:false,t:0};
+  inBasement=true;roomKind='observatory';surface=null;
+  world=OBSERVATORY_WIDTH;camera=0;
+  platforms=[[0,505],[690,480],[1375,455],[2020,560],[2790,390]]
+    .map(([x,w])=>({x,y:ground,w,h:90}));
+  for(const [x,dy,w] of [[250,75,145],[810,95,130],[1240,46,88],[1485,95,126],[1880,54,90],[2140,110,155],[2655,58,85],[2850,84,110]]){
+    platforms.push({x,y:ground-dy,w,h:20});
+  }
+  coins=platforms.filter(b=>b.y<ground).flatMap(b=>[18,b.w/2,b.w-18].map(dx=>({x:b.x+dx,y:b.y-28,taken:false})));
+  items=[{type:'gem',x:2180,y:ground-120,vx:0,vy:0,t:1e9}];
+  enemies=[];holes=[];spots=[];balls=[];rocks=[];waves=[];parts=[];popups=[];jumpRings=[];
+  cannonWarn=null;cannonShot=null;
+  resetObservatoryPlayer(0);
+  banner('星の観測所','機密文書の 星図をたよりに、ふたつの装置を起動しよう',175);
+}
+function resetObservatoryPlayer(inv){
+  player=newPlayer(inv);
+  player.x=(observatory.checkpoint?OBSERVATORY_CHECKPOINT:110)-player.w/2;
+  player.y=ground-player.h;player.on=true;player.jumpLock=!!(keys.jump||padJump);
+  camera=followCamera(player.x);state='play';
+}
+function observatoryBeamPhase(offset){return (observatory.t+offset)%145}
+function updateObservatory(p){
+  observatory.t++;
+  if(p.inv<=0&&OBSERVATORY_BEAMS.some(([bx,offset])=>{
+    const t=observatoryBeamPhase(offset);
+    return t>=68&&t<105&&rect(hitBox(p),{x:bx,y:ground-32,w:55,h:32});
+  })){
+    die('光のわなに 当たった！');return;
+  }
+  if(!p.on||Math.abs(p.y+p.h-ground)>1)return;
+  const pc=p.x+p.w/2;
+  if(!observatory.checkpoint&&Math.abs(pc-OBSERVATORY_CHECKPOINT)<25){
+    observatory.checkpoint=true;popup(pc,ground-90,'中間地点！','#b9f7ec',23,95);sound('coin');
+  }
+  for(const [i,sx] of OBSERVATORY_RELAY_X.entries()){
+    if(!observatory.relays[i]&&Math.abs(pc-sx)<32){
+      observatory.relays[i]=true;sound('treasure');
+      banner('装置が 起動した！',observatory.relays.every(Boolean)?'星の門が 開いた！':'もうひとつの装置を さがそう',100);
+    }
+  }
+  if(pc<OBSERVATORY_GATE-28)return;
+  if(!observatory.relays.every(Boolean)){
+    p.x=OBSERVATORY_GATE-28-p.w/2;p.vx=0;
+    if(observatory.t%85===0)banner('星の門','ふたつの装置を 起動すると 開く',105);
+    return;
+  }
+  clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();
+  startTbc();
+}
+function drawObservatoryBg(){
+  const sky=x.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#0b1027');sky.addColorStop(1,'#35415f');
+  x.fillStyle=sky;x.fillRect(0,0,W,H);
+  for(let i=0;i<90;i++){
+    const sx=((i*137-camera*.18)%W+W)%W,sy=18+(i*97)%330;
+    ell(sx,sy,i%5===0?2:1,i%5===0?2:1,i%5===0?'#d3e8f8':'#919fbd');
+  }
+  x.save();x.translate(-camera*.52,0);
+  for(let sx=160;sx<camera*.52+W+180;sx+=310){
+    if(sx<camera*.52-120)continue;
+    x.strokeStyle='#929ab74a';x.lineWidth=5;
+    x.beginPath();x.moveTo(sx-80,ground);x.lineTo(sx-80,188);x.arc(sx,188,80,Math.PI,0);x.lineTo(sx+80,ground);x.stroke();
+    x.strokeStyle='#b9a98f66';x.lineWidth=1;
+    x.beginPath();x.moveTo(sx-43,156);x.lineTo(sx-12,128);x.lineTo(sx+17,153);x.lineTo(sx+42,103);x.stroke();
+    for(const [dx,sy] of [[-43,156],[-12,128],[17,153],[42,103]])ell(sx+dx,sy,3,3,'#c9c6a8');
+  }
+  x.restore();
+}
+function drawObservatoryProps(){
+  for(const [bx,offset] of OBSERVATORY_BEAMS){
+    const t=observatoryBeamPhase(offset),active=t>=68&&t<105,warning=t>=40&&t<68;
+    x.fillStyle=active?'#eea75c99':warning?'#efaa6370':'#394b62';
+    x.fillRect(bx,ground-(active?32:5),55,active?32:5);
+    if(active){x.fillStyle='#ffe1a9';for(let dx=5;dx<55;dx+=9)x.fillRect(bx+dx,ground-31,2,30);}
+  }
+  for(const [i,sx] of OBSERVATORY_RELAY_X.entries()){
+    x.fillStyle='#8295a6';x.fillRect(sx-20,ground-40,40,40);
+    ell(sx,ground-52,16,13,observatory.relays[i]?'#91f6da':'#c09e73');
+    drawSignpost(sx,observatory.relays[i]?'起動済み':'装置に 近づく');
+  }
+  drawSignpost(OBSERVATORY_CHECKPOINT,observatory.checkpoint?'中間地点 ✓':'中間地点');
+  const open=observatory.relays.every(Boolean),gx=OBSERVATORY_GATE;
+  x.fillStyle=open?'#a7e9e1':'#b5ae99';x.fillRect(gx-38,ground-123,76,123);
+  x.fillStyle=open?'#233150':'#4e5064';x.fillRect(gx-29,ground-106,58,106);
+  x.font='bold 17px system-ui';x.textAlign='center';x.fillStyle='#e9f9ff';x.fillText('星の門',gx,ground-135);x.textAlign='left';
+}
 function desertOut(){return desertStage()&&!inBasement}
 function desertDocs(){return desert?desert.got.length:0}
 function stageTimeLimit(n){return n===1&&desertRound&&mode==='game'?DESERT_TIME:TIME_LIMIT[n]}
@@ -2687,7 +2781,7 @@ function nearestRespawn0(p,back){
   }
   return best;
 }
-function respawnHere(){if(inTemple()){resetTemplePlayer(90);return;}if(inBasement){exitBasement();missX=player.x;missFoot=player.y+player.h;}
+function respawnHere(){if(inObservatory()){resetObservatoryPlayer(90);return;}if(inTemple()){resetTemplePlayer(90);return;}if(inBasement){exitBasement();missX=player.x;missFoot=player.y+player.h;}
   player=newPlayer(150);const spot=nearestRespawn(player);
   player.x=spot?spot.x:nearRespawnX(missX);player.y=spot?spot.y:ground-player.h-40;player.on=!!spot;
   rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;cannonT=Math.max(cannonT,180);
@@ -4072,7 +4166,7 @@ if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_R
     holes=holes.filter(h=>h.x+h.w<p.x-32||h.x>p.x+p.w+32);
     banner('大王の城','右へ進むと ボス戦！',125);return;
   }
-  if(goalTick>230&&desertRound&&mode==='game'&&!practice){addTimeBonus();clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();stopEndSong();startTbc();return;}   // 砂漠の周は 大王と 戦わずに、気球で 飛びたったところで「TO BE CONTINUED」
+  if(goalTick>230&&desertOut()&&!practice&&desert?.got.length===3){addTimeBonus();stopEndSong();enterObservatory();return;}
   if(goalTick>230){state='clear';clearT=0;addTimeBonus();if(!(endSong.on&&endSong.where==='balloon'))victoryMusic();}return;}
 if(state!=='play')return;
 if(guideKid&&stage===2&&!inBasement&&!arenaOn)updateGuideKid();
@@ -4317,7 +4411,7 @@ if(p.toCloud&&p.y+p.h<-20&&state==='play'){enterCloudWorld();return;}
 if(inBasement&&roomKind==='cloud'&&state==='play'){
   if(p.y>H+30){exitBasement();return;}   // 雲から落ちたら1面に戻る（ミスにはならない）
   if(p.x+p.w>world-90&&p.on){score+=2000;popup(p.x+17,p.y-40,'雲の上をクリア！ +2000','#ffdf50',26,100);sound('treasure');exitBasement();return;}}
-if(inBonus()&&!inTemple()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe'&&state==='play'){roomT--;
+if(inBonus()&&!inTemple()&&!inObservatory()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe'&&state==='play'){roomT--;
   if(roomKind==='rain'&&roomT>20&&roomT%7===0){const r=Math.random();let ht='heart';if(r<.03){ht=heartType();if(ht==='goldHeart'){if(rainGold)ht='heart';else rainGold=true;}}   // 金のハートは 1回の ボーナスで 1こまで
     items.push({type:r<.03?ht:r<.12?'gem':'coin',x:40+Math.random()*(W-80),y:-20,vx:(Math.random()-.5)*1.2,vy:1,t:300});}
   if(roomT<=0){exitBasement();return;}}
@@ -4333,6 +4427,7 @@ if((mode==='game'||demoScene==='rain')&&stage===1&&!inBasement&&!westSide&&!bonu
   }
 }
 if(inTemple()&&state==='play')updateTempleGoal(p);
+if(inObservatory()&&state==='play')updateObservatory(p);
 updateCannon(p,oldY);if(state!=='play')return;
 if(p.y>H+80)die('落ちてしまった！');
 if(stage===1&&!inBasement&&state==='play'&&!(desertOut()&&!desert.gateOpen)&&(westSide?p.x<158:p.x+p.w>world-158)){state='goal';goalTick=0;goalSX=p.x;goalSY=p.y;balloonLift=0;balloonVy=0;p.vy=0;p.hole=null;p.facing=westSide?-1:1;sound('jump');if(specialBalloon())startEndSong('balloon');}
@@ -6035,7 +6130,7 @@ function draw(){
   if(state==='endingCut'){drawEndingCut();return;}
   if(state==='ending'){drawEnding();return}
   x.save();if(shake>0)x.translate((realRandom()-.5)*shake*.8,(realRandom()-.5)*shake*.8);
-  if(inBasement){if(roomKind==='basement')drawBasementBg();else if(roomKind==='village')drawVillageBg();else if(roomKind==='cafe')drawCafeBg();else if(inTemple())drawTempleBg();else drawBonusBg();}else drawSky();
+  if(inBasement){if(roomKind==='basement')drawBasementBg();else if(roomKind==='village')drawVillageBg();else if(roomKind==='cafe')drawCafeBg();else if(inTemple())drawTempleBg();else if(inObservatory())drawObservatoryBg();else drawBonusBg();}else drawSky();
   x.save();x.translate(-camera,cameraLift);
   if(desertOut()){drawDunes();drawDesertWorld();}
   else if(!inBasement){const hg=x.createLinearGradient(0,ground-70,0,ground);hg.addColorStop(0,WINTER?'#ffffff':stage===2?'#8a6aa4':'#9ad88f');hg.addColorStop(1,WINTER?(stage===2?'#c8bcd8':'#cfdcea'):stage===2?'#5a3f74':'#5fa865');
@@ -6045,7 +6140,7 @@ function draw(){
     if(WINTER)for(let i=0;i<world/700;i++){const tx=i*700+380;if(tx+60<camera||tx-60>camera+W||(stage===2&&tx>AX-80))continue;if(i%2)drawSnowman(tx);else if(NEWYEAR)drawKadomatsu(tx);else drawXmasTree(tx);}}   // 丘と茂み（クリスマスはツリーと雪だるま）
   if(stage===2&&!inBasement)drawArenaBg();
   if(inBasement&&roomKind==='village')drawVillageScenery();
-  for(const b of platforms){if(b.bridgePlank!==undefined)continue;if(b.dz){if(!inBasement)drawDesertGimmick(b);continue;}if(b.camel){if(!inBasement)drawCamel(b.x+b.w/2,ground,b.camel.dir,b.camel.rest>0?0:b.camel.t*.12,false);continue;}if(b.cloudPad&&!inBasement){drawCloudPad(b);continue;}if(!inBasement){drawTerrain(b);continue;}if(roomKind==='village'){drawVillageGround(b);continue;}if(roomKind==='cafe')continue;if(roomKind!=='basement'&&!inTemple()){drawBonusPlatform(b);continue;}if(b.y>=ground-1){drawBasementFloor(b);continue;}if(inTemple()&&b.range)drawMovingTempleLedge(b);else drawStoneLedge(b);continue;x.fillStyle=inBasement?(roomKind==='sky'?'#e8f4ff':roomKind==='rain'?'#5a4a8a':'#4a3a52'):stage===2?'#7a4c35':'#986039';x.fillRect(b.x,b.y,b.w,b.h);x.fillStyle=inBasement?(roomKind==='sky'?'#ffffff':roomKind==='rain'?'#ffdf50':'#6a5876'):stage===2?'#5f9a4c':'#50bb57';x.fillRect(b.x,b.y,b.w,12);x.fillStyle='#ba8150';for(let j=15;j<b.w;j+=38)x.fillRect(b.x+j,b.y+30,13,8);}
+  for(const b of platforms){if(b.bridgePlank!==undefined)continue;if(b.dz){if(!inBasement)drawDesertGimmick(b);continue;}if(b.camel){if(!inBasement)drawCamel(b.x+b.w/2,ground,b.camel.dir,b.camel.rest>0?0:b.camel.t*.12,false);continue;}if(b.cloudPad&&!inBasement){drawCloudPad(b);continue;}if(!inBasement){drawTerrain(b);continue;}if(roomKind==='village'){drawVillageGround(b);continue;}if(roomKind==='cafe')continue;if(roomKind!=='basement'&&!inTemple()&&!inObservatory()){drawBonusPlatform(b);continue;}if(b.y>=ground-1){drawBasementFloor(b);continue;}if(inTemple()&&b.range)drawMovingTempleLedge(b);else drawStoneLedge(b);continue;x.fillStyle=inBasement?(roomKind==='sky'?'#e8f4ff':roomKind==='rain'?'#5a4a8a':'#4a3a52'):stage===2?'#7a4c35':'#986039';x.fillRect(b.x,b.y,b.w,b.h);x.fillStyle=inBasement?(roomKind==='sky'?'#ffffff':roomKind==='rain'?'#ffdf50':'#6a5876'):stage===2?'#5f9a4c':'#50bb57';x.fillRect(b.x,b.y,b.w,12);x.fillStyle='#ba8150';for(let j=15;j<b.w;j+=38)x.fillRect(b.x+j,b.y+30,13,8);}
   if(stage===2&&!inBasement&&CAFE_X>camera-200&&CAFE_X<camera+W+200)drawCafeOutside(Date.now());   // 2面の 喫茶店
   if(vaultVisible()){
     const open=diamonds>=VAULT_DIAMONDS,dx=VAULT_X;
@@ -6083,6 +6178,7 @@ function draw(){
     else if(s&&!s.hole){x.save();x.setLineDash([6,5]);x.strokeStyle='#ffffffaa';x.lineWidth=2;x.strokeRect(s.x+1,ground+2,s.w-2,10);x.restore();}}
   if(failMark){x.globalAlpha=Math.min(1,failMark.t/12);x.strokeStyle='#ff4d4d';x.lineWidth=5;x.beginPath();x.moveTo(failMark.x-10,ground-8);x.lineTo(failMark.x+10,ground+12);x.moveTo(failMark.x+10,ground-8);x.lineTo(failMark.x-10,ground+12);x.stroke();x.globalAlpha=1;}
   if(inTemple()){drawTempleBridge();drawTempleTraps();}
+  if(inObservatory())drawObservatoryProps();
   if(stage===2&&!inBasement&&!arenaOn){drawTempleApron();drawTempleDoor();}
   drawKeyDoor();   // 鍵つきドアは 敵より 先に描く（敵は ドアの 手前を 通る）
   for(const a of coins){if(a.taken)continue;drawCoin(a.x,a.y,20*PICKUP_SCALE,Date.now()*.005+a.x*.013);}
@@ -6146,14 +6242,14 @@ function draw(){
   {let hx=22;const w=(t,size)=>{x.font='900 '+size+'px system-ui';return x.measureText(t).width;};
     const put=(label,value)=>{if(label){fancyText(label,hx,42,19,'gold');hx+=w(label,19)+6;}fancyText(String(value),hx,42,30,'white');hx+=w(String(value),30)+20;};
     if(mode!=='title'){put('SCORE',score);{const slots=lives>MAX_LIVES?CAFE_MAX_LIVES:MAX_LIVES;const hs=slots>MAX_LIVES?22:26,st=hs+3;for(let i=0;i<slots;i++){if(i<lives)drawLifeHeart(hx+hs/2,33,hs,false);else drawEmptyHeart(hx+hs/2,33,hs);hx+=st;}hx+=12;}/* ハートは 数字ではなく ❤️（ある分）と 白ハート（へった分）で 見せる。6つ以上は 7つ分の わく */{const sn=sceneName()||(desertStage()?'ゴビの砂漠':'STAGE '+stage);if(sn){x.font='900 26px system-ui';const fs=Math.max(16,Math.min(25,Math.floor(26*118/x.measureText(sn).width)));x.font='900 '+fs+'px system-ui';const tw=x.measureText(sn).width,bx=hx-4,bw=tw+18;x.save();const bg=x.createLinearGradient(0,14,0,52);bg.addColorStop(0,'#5a2a10');bg.addColorStop(1,'#2a1206');x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,14,bw,38,10);else x.rect(bx,14,bw,38);x.fill();x.lineWidth=3;x.strokeStyle='#ffd24a';x.stroke();x.lineWidth=1;x.strokeStyle='#fff3b0aa';x.beginPath();if(x.roundRect)x.roundRect(bx+3,17,bw-6,32,7);else x.rect(bx+3,17,bw-6,32);x.stroke();x.restore();fancyText(sn,bx+9,33+fs*.36,fs,'gold');hx=bx+bw+12;}/* 場所の 名前は 金色の ふだに 入れて 目立たせる */else if(!desertStage())put('STAGE',stage);}if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}}}   // 画面上のダイヤも絵で描く
-  if(mode==='game'){fancyText('コイン',22,72,16,'gold');x.font='900 16px system-ui';{const cx0=22+x.measureText('コイン').width+6,ct=String(coinProgress);fancyText(ct,cx0,72,20,'white');x.font='900 20px system-ui';const hx0=cx0+x.measureText(ct).width+26;fancyText('HI',hx0,72,16,'gold');fancyText(String(hiScore),hx0+28,72,20,newRecord?'gold':'white');if(desertStage()){x.font='900 20px system-ui';const dx=hx0+28+x.measureText(String(hiScore)).width+22;drawDocIcon(dx+9,66,.85);fancyText(desertDocs()+'/3',dx+24,72,20,'white');}/* 砂漠の 機密文書の 数は 2行目に */}const roomTimer=inBonus()&&!inTemple()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe',sec=Math.ceil((roomTimer?roomT:timeLeft)/60),warn=sec<=30&&!arenaOn&&!inBonus(),blink=warn&&Math.floor(Date.now()/250)%2;
+  if(mode==='game'){fancyText('コイン',22,72,16,'gold');x.font='900 16px system-ui';{const cx0=22+x.measureText('コイン').width+6,ct=String(coinProgress);fancyText(ct,cx0,72,20,'white');x.font='900 20px system-ui';const hx0=cx0+x.measureText(ct).width+26;fancyText('HI',hx0,72,16,'gold');fancyText(String(hiScore),hx0+28,72,20,newRecord?'gold':'white');if(desertStage()){x.font='900 20px system-ui';const dx=hx0+28+x.measureText(String(hiScore)).width+22;drawDocIcon(dx+9,66,.85);fancyText(desertDocs()+'/3',dx+24,72,20,'white');}/* 砂漠の 機密文書の 数は 2行目に */}const roomTimer=inBonus()&&!inTemple()&&!inObservatory()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe',sec=Math.ceil((roomTimer?roomT:timeLeft)/60),warn=sec<=30&&!arenaOn&&!inBonus(),blink=warn&&Math.floor(Date.now()/250)%2;
     // タイム表示：大きな箱。ボス戦では「BONUS」（残り時間がボーナスになる）
     const bx0=arenaOn?420:610,by0=6,bw=arenaOn?165:170,bh=52;x.save();x.fillStyle=blink?'#e64040':(arenaOn||inBonus())?'#7a4a00cc':'#20304acc';x.beginPath();if(x.roundRect)x.roundRect(bx0,by0,bw,bh,12);else x.rect(bx0,by0,bw,bh);x.fill();
-    x.fillStyle=(arenaOn||inBonus())?'#ffdf50':warn?'#ffb3b3':'#9fd8ff';x.font='bold 15px system-ui';x.fillText((inTemple()||roomKind==='cloud'||roomKind==='village'||roomKind==='cafe')&&inBasement?'STOP':arenaOn||inBonus()?'BONUS':'TIME',bx0+12,by0+20);
+    x.fillStyle=(arenaOn||inBonus())?'#ffdf50':warn?'#ffb3b3':'#9fd8ff';x.font='bold 15px system-ui';x.fillText((inTemple()||inObservatory()||roomKind==='cloud'||roomKind==='village'||roomKind==='cafe')&&inBasement?'STOP':arenaOn||inBonus()?'BONUS':'TIME',bx0+12,by0+20);
     x.textAlign='right';fancyText(String(sec),bx0+bw-12,by0+43,38,warn?'red':'white');x.textAlign='left';x.restore();}
   if(mode!=='title'&&!arenaOn&&!inBasement&&!(westSide&&!westVisited))fancyText(stage===1?(westSide?'← GOAL':'GOAL →'):'BOSS →',800,42,26,'gold');   // 西の道は、看板を通るまでゴール表示もかくす
   x.font='700 18px system-ui';x.lineWidth=4;
-  const hint=inTemple()?'地下神殿 — トゲを ジャンプでこえて、右の気球へ':!inBasement&&stage===2&&!arenaOn&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<115?'地下神殿 — 石のとびらの前で ⛏掘る':inBasement&&roomKind==='cafe'?'喫茶 ゆきあかり — ウエイトレスに ⬆ジャンプで 注文。マスターとも 話せるよ。左のとびらで ⬆ジャンプで 外へ':!inBasement&&stage===2&&Math.abs(player.x+player.w/2-CAFE_X)<260?'喫茶店が ある！ とびらの前で ⬆ジャンプで 入れるよ':inBasement&&roomKind==='village'&&insideHouse&&isOnsen(insideHouse.i)?'ひだまり温泉 — 受付で ⬆ジャンプ → のれんの奥の お風呂で ⬆ジャンプ':inBasement&&roomKind==='village'&&insideHouse&&insideHouse.i===2?'パン屋 — カウンターで ⬆ジャンプして パンを えらぼう':inBasement&&roomKind==='village'&&insideHouse&&isShop(insideHouse.i)?(insideHouse.i===5?'ラーメン屋 — 入口の食券機で ⬆ジャンプ → いすで ⬆ジャンプして すわろう':(WINTER?seasonTag()+'そば屋':'へぎそば屋')+' — いすで ⬆ジャンプして すわろう'):inBasement&&roomKind==='village'&&insideHouse?'家の中 — 話しかけたり、ツボを しらべたり。左のとびらで ⬆ジャンプで 外へ':inBasement&&roomKind==='village'?'ひだまり村への道 — 村人に近づくと 話しかけてくるよ。⬆か⛏で 話のつづき（右へ進むと 谷へもどる）':inBasement?(roomKind==='basement'?'隠し地下室！ お宝を集めたら 右のはしごで ⬆ジャンプ':(roomKind==='cloud'?'雲の上！ タイムが止まっている 🔑と右のゴールをめざそう':'ボーナス！ 時間内に たくさん集めよう')):player.hole?'穴の中！ジャンプで脱出（敵が落ちてくるとミス）':arenaOn?(boss&&boss.st==='stun'?'いまだ！ ⬆ジャンプで 大王の頭をふめ！':'⛏掘る を1回で 穴 → 大王を落として 頭をふめ！'):holes.some(h=>inHole(h).length)?'敵をまとめて埋めると得点アップ！ 穴の前で「掘る」をタップで埋める':'キラキラ光る地面を掘るとお宝が出る！';
+  const hint=inObservatory()?'星の観測所 — 装置 '+observatory.relays.filter(Boolean).length+'/2 ／ 光る床を ジャンプでこえよう':inTemple()?'地下神殿 — トゲを ジャンプでこえて、右の気球へ':!inBasement&&stage===2&&!arenaOn&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<115?'地下神殿 — 石のとびらの前で ⛏掘る':inBasement&&roomKind==='cafe'?'喫茶 ゆきあかり — ウエイトレスに ⬆ジャンプで 注文。マスターとも 話せるよ。左のとびらで ⬆ジャンプで 外へ':!inBasement&&stage===2&&Math.abs(player.x+player.w/2-CAFE_X)<260?'喫茶店が ある！ とびらの前で ⬆ジャンプで 入れるよ':inBasement&&roomKind==='village'&&insideHouse&&isOnsen(insideHouse.i)?'ひだまり温泉 — 受付で ⬆ジャンプ → のれんの奥の お風呂で ⬆ジャンプ':inBasement&&roomKind==='village'&&insideHouse&&insideHouse.i===2?'パン屋 — カウンターで ⬆ジャンプして パンを えらぼう':inBasement&&roomKind==='village'&&insideHouse&&isShop(insideHouse.i)?(insideHouse.i===5?'ラーメン屋 — 入口の食券機で ⬆ジャンプ → いすで ⬆ジャンプして すわろう':(WINTER?seasonTag()+'そば屋':'へぎそば屋')+' — いすで ⬆ジャンプして すわろう'):inBasement&&roomKind==='village'&&insideHouse?'家の中 — 話しかけたり、ツボを しらべたり。左のとびらで ⬆ジャンプで 外へ':inBasement&&roomKind==='village'?'ひだまり村への道 — 村人に近づくと 話しかけてくるよ。⬆か⛏で 話のつづき（右へ進むと 谷へもどる）':inBasement?(roomKind==='basement'?'隠し地下室！ お宝を集めたら 右のはしごで ⬆ジャンプ':(roomKind==='cloud'?'雲の上！ タイムが止まっている 🔑と右のゴールをめざそう':'ボーナス！ 時間内に たくさん集めよう')):player.hole?'穴の中！ジャンプで脱出（敵が落ちてくるとミス）':arenaOn?(boss&&boss.st==='stun'?'いまだ！ ⬆ジャンプで 大王の頭をふめ！':'⛏掘る を1回で 穴 → 大王を落として 頭をふめ！'):holes.some(h=>inHole(h).length)?'敵をまとめて埋めると得点アップ！ 穴の前で「掘る」をタップで埋める':'キラキラ光る地面を掘るとお宝が出る！';
   if(!bossIntroLong())hudT(hint,22,mode==='game'?98:100);
   if(practice&&arenaOn&&boss&&boss.st!=='dead'&&boss.st!=='intro'&&!(bannerT>0&&(bannerText||bannerSub))){const done=holes.some(h=>h.stage===3&&h.x>AX),st=boss.st==='stun';x.save();x.textAlign='center';   // れんしゅうの 手順を 大きく 出す
     fancyText(st?'③ いまだ！ ⬆ジャンプで 頭を ふめ！':done?'② 穴が できた！ 大王が 落ちるのを まとう':'① 大王の 前で ⛏掘る を 1回',W/2,178,st?30:26,st?'red':'gold');fancyText('のこり '+boss.hp+'回 ふめば クリア',W/2,212,18,'white');x.restore();}
