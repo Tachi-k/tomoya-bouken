@@ -4177,7 +4177,7 @@ if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_R
     holes=holes.filter(h=>h.x+h.w<p.x-32||h.x>p.x+p.w+32);
     banner('大王の城','右へ進むと ボス戦！',125);return;
   }
-  if(goalTick>230&&desertOut()&&!practice&&desert?.got.length===3){addTimeBonus();stopEndSong();enterObservatory();return;}
+  if(goalTick>230&&desertRound&&mode==='game'&&!practice){addTimeBonus();clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();stopEndSong();startTbc();return;}   // 砂漠の周は 大王と 戦わずに、気球で 飛びたったところで「TO BE CONTINUED」
   if(goalTick>230){state='clear';clearT=0;addTimeBonus();if(!(endSong.on&&endSong.where==='balloon'))victoryMusic();}return;}
 if(state!=='play')return;
 if(guideKid&&stage===2&&!inBasement&&!arenaOn)updateGuideKid();
