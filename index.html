@@ -6564,6 +6564,45 @@ const FEST_BALLOONS=[
   {pat:'gores',cols:['#ff8a3a','#ffffff']},
   {pat:'solid',cols:['#f2d02c']}];
 function festEnvelope(cx,cy,R){x.beginPath();x.moveTo(cx-R*.3,cy+R*1.32);x.bezierCurveTo(cx-R*.72,cy+R*.95,cx-R*1.02,cy+R*.45,cx-R,cy);x.arc(cx,cy,R,Math.PI,0);x.bezierCurveTo(cx+R*1.02,cy+R*.45,cx+R*.72,cy+R*.95,cx+R*.3,cy+R*1.32);x.closePath();}
+const FEST_ARUSU_IMG=new Image();FEST_ARUSU_IMG.src='img/balloon-arusu.png';   // アルスくんの 白い 気球の 絵（動画から）
+// 1面ゴールの 気球と 同じ 絵（錦鯉の「おぢや」気球・よし太くんの 白い 気球）を 風船一揆でも 使う。気球の 口が (0,0)、大きさ R
+function festStageBalloon(kind,bx,mouthY,R){const k=R/62;x.save();x.translate(bx,mouthY);x.scale(k,k);
+  const ex=0,cy=-84,shape=()=>{x.beginPath();x.moveTo(ex-20,cy+70);x.bezierCurveTo(ex-58,cy+38,ex-78,cy-10,ex-62,cy-46);x.bezierCurveTo(ex-46,cy-82,ex+46,cy-82,ex+62,cy-46);x.bezierCurveTo(ex+78,cy-10,ex+58,cy+38,ex+20,cy+70);x.closePath();};
+  x.save();shape();x.clip();
+  if(kind==='koi'){
+      // 青い球皮に、紅白の錦鯉・白い輪（あわ）・「おぢや」の文字、すそは虹色のしまに「OJIYA」
+      x.fillStyle='#2f8ae0';x.fillRect(ex-90,cy-95,180,190);
+      const koi=(kx,ky,rot,s,dark)=>{x.save();x.translate(kx,ky);x.rotate(rot);x.scale(s,s);
+        x.fillStyle='#fbfbf6';x.beginPath();x.moveTo(0,-34);x.quadraticCurveTo(13,-20,10,6);x.quadraticCurveTo(7,22,0,28);x.quadraticCurveTo(-7,22,-10,6);x.quadraticCurveTo(-13,-20,0,-34);x.closePath();x.fill();   // 体
+        x.beginPath();x.moveTo(0,26);x.quadraticCurveTo(12,34,14,44);x.quadraticCurveTo(4,38,0,34);x.quadraticCurveTo(-4,38,-14,44);x.quadraticCurveTo(-12,34,0,26);x.closePath();x.fill();   // 尾びれ
+        for(const sx of[-1,1]){x.beginPath();x.moveTo(sx*9,-14);x.quadraticCurveTo(sx*20,-12,sx*20,-2);x.quadraticCurveTo(sx*13,-6,sx*9,-6);x.closePath();x.fill();}   // 胸びれ
+        x.fillStyle='#e0392e';ell(-2,-22,7,7,'#e0392e');ell(3,-4,7,9,'#e0392e');ell(-3,12,5,6,'#e0392e');
+        if(dark){ell(4,-14,3,4,'#26262c');ell(-5,4,2.6,3.4,'#26262c');ell(4,18,2.4,3,'#26262c');}
+        x.restore();};
+      koi(ex-46,cy-20,.25,1,true);koi(ex+48,cy-4,-.35,1.05,false);
+      x.strokeStyle='#ffffffdd';x.lineWidth=2.2;for(const [rx,ry,rr] of[[ex-70,cy+8,8],[ex+30,cy-62,7],[ex+66,cy+30,6],[ex-18,cy-40,5]]){x.beginPath();x.arc(rx,ry,rr,0,7);x.stroke();}   // 白い輪
+      x.save();x.textAlign='center';x.font='900 19px "Hiragino Mincho ProN","Yu Mincho",serif';x.lineWidth=3;x.strokeStyle='#1a2a4a';
+      for(const [i,ch] of['お','ぢ','や'].entries()){x.strokeText(ch,ex+2,cy-48+i*22);x.fillStyle='#f4f4f4';x.fillText(ch,ex+2,cy-48+i*22);}
+      x.font='700 6.5px system-ui';x.fillStyle='#e8f2ff';[...'錦鯉発祥の地'].forEach((ch,i)=>x.fillText(ch,ex+20,cy-54+i*8));x.restore();
+      // すその虹色のしま
+      const rb=['#e83a4a','#ff8a2a','#ffd23a','#3ab04a','#2a5ad8','#8a3ab8','#e8509a','#ff8a2a','#ffd23a','#3ab04a'];
+      x.save();x.beginPath();x.moveTo(ex-90,cy+28);x.quadraticCurveTo(ex,cy+46,ex+90,cy+28);x.lineTo(ex+90,cy+96);x.lineTo(ex-90,cy+96);x.closePath();x.clip();
+      for(let k=0;k<rb.length;k++){x.fillStyle=rb[k];x.beginPath();const a0=-1+k*2/rb.length,a1=-1+(k+1)*2/rb.length;x.moveTo(ex+a0*30,cy+96);x.lineTo(ex+a0*95,cy+20);x.lineTo(ex+a1*95,cy+20);x.lineTo(ex+a1*30,cy+96);x.closePath();x.fill();}
+      x.fillStyle='#ffffffcc';x.font='900 9px system-ui';x.textAlign='center';x.fillText('O J I Y A',ex,cy+50);x.restore();
+  }else{
+      x.fillStyle='#f6f4ef';x.fillRect(ex-90,cy-95,180,190);   // 白い球皮
+      const FIM=kind==='arusu'?FEST_ARUSU_IMG:FEST_YOSHITA_IMG;if(FIM.complete&&FIM.naturalWidth){const iw=74,ih=iw*FIM.naturalHeight/FIM.naturalWidth;x.drawImage(FIM,ex-iw/2+2,cy-74,iw,ih);}
+      x.fillStyle='#1a1a1a';x.textAlign='center';x.font='900 11px system-ui';x.fillText(kind==='arusu'?'アルスくん':'よし太くん',ex,cy+14);
+      x.font='700 5.6px system-ui';x.fillText(kind==='arusu'?'アルプス技研マスコットキャラクター':'おぢやイメージキャラクター',ex,cy+22);x.textAlign='left';
+      // すそのしま：水色・赤・黒（下から見上げたように、まん中が下がった曲線）
+      for(const [y0,col] of [[cy+30,'#5aa8de'],[cy+41,'#e3263a'],[cy+54,'#26262e']]){x.fillStyle=col;x.beginPath();x.moveTo(ex-90,y0-10);x.quadraticCurveTo(ex,y0+12,ex+90,y0-10);x.lineTo(ex+90,cy+96);x.lineTo(ex-90,cy+96);x.closePath();x.fill();}
+  }
+  const shade=x.createRadialGradient(ex-26,cy-38,8,ex,cy,96);shade.addColorStop(0,'#ffffff66');shade.addColorStop(.45,'#ffffff00');shade.addColorStop(1,'#00000066');x.fillStyle=shade;x.fillRect(ex-90,cy-90,180,180);
+  x.strokeStyle='#00000022';x.lineWidth=1;for(let q=-3;q<=3;q++){x.beginPath();x.ellipse(ex,cy-5,Math.abs(q)*20+.5,82,0,0,7);x.stroke();}
+  x.restore();x.strokeStyle='#00000033';x.lineWidth=1.5;shape();x.stroke();
+  const sk=x.createLinearGradient(ex-20,0,ex+20,0);if(kind==='koi'){sk.addColorStop(0,'#c8b890');sk.addColorStop(.4,'#f4ead0');sk.addColorStop(1,'#b0a07a');}else{sk.addColorStop(0,'#141418');sk.addColorStop(.4,'#4a4a52');sk.addColorStop(1,'#101014');}
+  x.fillStyle=sk;x.beginPath();x.moveTo(ex-20,cy+68);x.lineTo(ex+20,cy+68);x.lineTo(ex+13,cy+84);x.lineTo(ex-13,cy+84);x.closePath();x.fill();
+  x.textAlign='left';x.restore();}
 function festBalloon(b,cx,mouthY,R,tilt,flame){   // mouthY：気球の口の 高さ。tilt：ねている ときの かたむき
   const bx=cx,basketY=mouthY+R*.42;
   // かご と ロープ
@@ -6571,6 +6610,7 @@ function festBalloon(b,cx,mouthY,R,tilt,flame){   // mouthY：気球の口の �
   x.fillStyle='#8a5a2a';x.fillRect(bx-R*.15,basketY,R*.3,R*.24);x.fillStyle='#6a4018';x.fillRect(bx-R*.15,basketY,R*.3,R*.05);
   if(flame){const f=.6+Math.random()*.4;const g=x.createRadialGradient(bx,mouthY+R*.1,0,bx,mouthY+R*.1,R*.35*f);g.addColorStop(0,'rgba(255,240,170,.95)');g.addColorStop(.5,'rgba(255,150,40,.6)');g.addColorStop(1,'rgba(255,90,20,0)');x.fillStyle=g;x.beginPath();x.arc(bx,mouthY+R*.05,R*.35*f,0,7);x.fill();}
   x.save();x.translate(bx,mouthY);x.rotate(tilt);x.translate(-bx,-mouthY);
+  if(b.pat==='ojiyaKoi'||b.pat==='yoshitaWhite'||b.pat==='whiteBands'){festStageBalloon(b.pat==='ojiyaKoi'?'koi':b.pat==='whiteBands'?'arusu':'yoshita',bx,mouthY,R);x.restore();return;}
   if(b.pat==='yoshita'){const im=FEST_YOSHITA_IMG;if(im.complete&&im.naturalWidth){const w=R*2.7,h=w*im.naturalHeight/im.naturalWidth;x.drawImage(im,bx-w/2,mouthY-h*.95,w,h);}x.restore();return;}
   const cy=mouthY-R*1.32;festEnvelope(bx,cy,R);x.save();x.clip();
   const top=cy-R,hh=R*2.32,c=b.cols;
