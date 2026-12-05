@@ -14,7 +14,7 @@ canvas{display:block;background:#17283c}
 .crouch-pad{flex-direction:column;gap:5px!important}
 #crouch{width:min(220px,46vw);height:54px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;background:linear-gradient(#b38bf5,#6940a8)}
 #crouch b{font-size:23px}
-@media (orientation:landscape){#crouch{width:min(185px,22vw);height:min(50px,13vh)} .crouch-pad #dpad{height:min(110px,29vh)}}
+@media (orientation:landscape){#crouch{width:min(185px,22vw);height:min(50px,13vh)} .crouch-pad #dpad{height:min(128px,33vh)}}
 /* ===== 操作ボタン：金のふち・つやのある立体ボタン ===== */
 #dpad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;padding:6px;width:200px;height:120px;border-radius:30px;
   background:linear-gradient(#33466e,#121c33);border:3px solid #ffd45a;box-shadow:0 0 0 2px #7a5a10,0 6px 0 #0006,0 10px 18px #0008,inset 0 2px 0 #ffffff30;touch-action:none}
@@ -75,10 +75,10 @@ canvas{display:block;background:#17283c}
   .pad{grid-row:1;padding:0 10px}
   .controls .pad:first-child{grid-column:1}
   .controls .pad:last-child{grid-column:3;flex-direction:column-reverse;gap:12px;align-self:end;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}   /* 上：ジャンプ　下：掘る（親指がとどきやすいよう下寄せ） */
-  #dpad{width:min(170px,20vw);height:min(150px,40vh)}
+  #dpad{width:min(196px,23vw);height:min(150px,40vh)}
   #dpad span{font-size:min(44px,6vw,11vh)}
   .btn{width:min(80px,10vw,22vh);height:min(80px,10vw,22vh)}
-  #jump{width:min(94px,12vw,26vh);height:min(94px,12vw,26vh)}
+  #jump{width:min(124px,15vw,34vh);height:min(124px,15vw,34vh)}   /* ジャンプを いちばん 大きく */
   .hint{display:none}
   .topbtns{left:calc(env(safe-area-inset-left) + 8px);right:auto;width:min(160px,19vw);flex-wrap:wrap;justify-content:center;gap:6px}   /* 横画面：左上（方向パッドの上）に置いて、ゲーム画面にかぶらない */
   .topbtns #music,.topbtns #fs{position:fixed;top:calc(env(safe-area-inset-top) + 6px);z-index:6;width:40px;height:40px;font-size:20px}   /* 横画面：🎵と全画面は右上へ（◀▶ボタンにかぶらない） */
@@ -263,7 +263,8 @@ body.practice .topbtns #pracExit{display:flex;align-items:center;gap:6px;width:a
   .topbtns #how,.topbtns #rank,.topbtns #music,.topbtns #fs,body.practice .topbtns #pracExit{position:static;height:36px}
   .controls .pad:first-child,.controls .pad:last-child{padding-bottom:6px}
   .controls .pad:last-child{gap:8px}
-  .controls #jump,.controls #dig{width:min(76px,11vw,24dvh);height:min(76px,11vw,24dvh)}
+  .controls #jump{width:min(108px,14vw,33dvh);height:min(108px,14vw,33dvh)}   /* ジャンプを いちばん 大きく */
+  .controls #dig{width:min(64px,9vw,20dvh);height:min(64px,9vw,20dvh);margin-bottom:10px!important}   /* 掘るは 小さめにして ジャンプから はなす */
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:700px){
   .topbtns #bgmSwitch span,.topbtns #how::after,body.practice .topbtns #pracExit::after{display:none}
@@ -722,6 +723,11 @@ function revealTreasure(h){
   if(sp){sp.found=true;sparkleFx(h.x+h.w/2);if(sp.type==='coins')for(let i=0;i<5;i++)spawnItem('coin',h.x+h.w/2);else spawnItem(sp.type==='heart'?heartType():sp.type,h.x+h.w/2);popup(h.x+h.w/2,ground-50,sp.type==='doc'?'何か 埋まっていた！':'お宝発見！','#7fe3ff',26);sound('treasure');}
   else if(arenaOn){if(Math.random()<.08)spawnItem(heartType(),h.x+h.w/2)}
   else if(Math.random()<.18)spawnItem('coin',h.x+h.w/2)}
+let hitStop=0;   // ボスへの さいごの 一撃などで 一瞬 画面を 止める（ヒットストップ）
+function dustCols(){return desertRound?['#f3dcae','#d9b77a','#fff3d6']:inBasement?['#d8d0c4','#a89c8c','#ffffff']:['#e9dcc0','#b89e72','#ffffff'];}
+function jumpDust(p){const cx=p.x+p.w/2,fy=p.y+p.h,c=dustCols();for(let i=0;i<8;i++){const s=i<4?-1:1;parts.push({x:cx+s*5,y:fy-2,vx:s*(.8+Math.random()*2.2),vy:-.4-Math.random()*1.4,life:16+Math.random()*10,max:26,col:c[i%3],s:5+Math.random()*4,g:-.01,steam:true});}}   // ジャンプの 砂ぼこり
+function landDust(p,v){const cx=p.x+p.w/2,fy=p.y+p.h,c=dustCols(),n=v>13?14:9;for(let i=0;i<n;i++){const s=i%2?-1:1;parts.push({x:cx+s*(4+Math.random()*8),y:fy-2,vx:s*(1.5+Math.random()*2.8),vy:-.3-Math.random()*1.1,life:14+Math.random()*10,max:24,col:c[i%3],s:5+Math.random()*5,g:-.01,steam:true});}if(v>12)tone(120,.06,'triangle',.06,0,70);}   // 着地の 砂ぼこり（高い所からは 大きく）
+function stompFx(x0,y0){for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({x:x0,y:y0,vx:Math.cos(a)*3.4,vy:Math.sin(a)*2.4-1,life:16+Math.random()*8,max:24,col:['#ffffff','#ffdf50','#ffe9a8'][i%3],s:3+Math.random()*3,g:.08});}}   // 敵を ふんだ ときの 星
 function sparkleFx(x0){boom(x0,ground,16,['#fff','#7fe3ff','#ffdf50'],5)}
 // ライフは最大5まで（ふえすぎると かんたんになるので）。いっぱいの時は、かわりに +300点
 const MAX_LIVES=5,CAFE_MAX_LIVES=7;   // 喫茶店でだけ とくべつに 7まで（次の周にも 持ちこせる）
@@ -841,7 +847,7 @@ let bossClearDone=true;
 function stopBossSounds(){for(const audio of [bossIntroAudio,bossClearAudio,bossStompAudio,bossFinisherAudio])stopJingle(audio);bossClearDone=true}
 function playBossStomp(finishing){
   if(mode!=='game')return;
-  buzz('bosshit');
+  buzz('bosshit');if(finishing){hitStop=20;shake=Math.max(shake,22);}
   if(musicOn)playJingle(finishing?bossFinisherAudio:bossStompAudio);
 }
 function playBossIntro(){if(mode==='game')playJingle(bossIntroAudio)}
@@ -4006,7 +4012,7 @@ function updateVictoryFlight(){
 }
 
 // ===== 更新 =====
-function update(){
+function update(){if(hitStop>0&&mode==='game'){hitStop--;return;}
 if(endSong.on&&(endSong.where==='ending'?state!=='ending':endSong.where==='cafe'?!(inBasement&&roomKind==='cafe'&&mode==='game'&&state==='play'):endSong.where==='balloon'?!(mode==='game'&&(state==='goal'||state==='clear')):mode!=='title'||xmasIntro))stopEndSong();   // 気球の曲は 2面に入ったら止める   // 喫茶店の曲は 店を出たら止める
 {const quiet=mode==='title'||mode==='opening'||state==='ending'||state==='endingCut'||(state==='lose'&&mode==='game');   // 音楽が止まっている画面
   if(quiet&&audioCtx&&!keepAlive)startKeepAlive();else if(!quiet&&keepAlive)stopKeepAlive();}   // iPhoneは無音が続くと音が眠るので、聞こえない音を流しておく   // エンディング／デモ画面から出たら止める
@@ -4213,14 +4219,15 @@ if(bossIntroLong()||(kidHold()&&p.on)){p.vx=0;p.jumpBuf=0;}else if((jumpIn||(ass
   // 走りながら跳ぶと遠くまで（runJump）。その場でも、走りながら（横ジャンプ）でも、空中で もう一回跳べる（二段ジャンプ）
   const moving=keys.left||keys.right;p.runJump=assist&&moving;p.standJump=assist&&!moving;p.doubleUsed=false;
   p.fromPad=platforms.some(b=>b.cloudPad&&Math.abs(p.y+p.h-b.y)<3&&p.x+p.w>b.x&&p.x<b.x+b.w);   // 雲の台の上から跳んだか
-  sound('jump');}
-else if(assist&&jumpPressed&&!p.on&&!p.hole&&(p.standJump||p.runJump)&&!p.doubleUsed){
+  p.canCut=assist;if(assist)jumpDust(p);sound('jump');}
+else if(assist&&jumpPressed&&!p.on&&!p.hole&&!p.climb&&!p.doubleUsed){   // 二段ジャンプ：落ちている とちゅうでも 1回 跳べる（入力を 確実に）
   p.vy=p.runJump?-12.5:-14;   // 横ジャンプからの二段ジャンプは、少しだけ低め
   p.doubleUsed=true;p.flipT=FLIP_FRAMES;p.flipDir=p.facing<0?-1:1;p.jumpBuf=0;p.jumping=true;tone(720,.12,'square',.06,0,1180);
   if(mode==='game'&&stage===1&&!inBasement&&!westSide&&!cloudUsed&&p.fromPad&&p.standJump){p.vy=-26;p.toCloud=true;sound('boing');popup(p.x+p.w/2,p.y-30,'ビューン！','#fff',24,50);}   // ひみつの場所：空の雲の面へ
-  {const col=princessRound?'#ff7eb6':JUMP_RING_COL;jumpRings.push({x:p.x+p.w/2,y:p.y+p.h,t:0,col},{x:p.x+p.w/2,y:p.y+p.h+4,t:-5,col});}   // ソラ姫は ピンクの 輪   // 足もとに 空気の輪（IKEMENと 同じ 演出）
+  p.canCut=!p.toCloud;{const col=princessRound?'#ff7eb6':JUMP_RING_COL;jumpRings.push({x:p.x+p.w/2,y:p.y+p.h,t:0,col},{x:p.x+p.w/2,y:p.y+p.h+4,t:-5,col});}   // ソラ姫は ピンクの 輪   // 足もとに 空気の輪（IKEMENと 同じ 演出）
   boom(p.x+p.w/2,p.y+p.h,12,['#fff',princessRound?'#ff7eb6':JUMP_RING_COL,'#ffdf50'],4);popup(p.x+p.w/2,p.y-8,'二段ジャンプ！','#bfe6ff',18,40);}
-if(!p.on&&p.runJump&&!p.kickT)p.vx*=RUN_JUMP_SPEED;   // 走りジャンプ中は横に速く進む
+if(!p.on&&p.runJump&&!p.kickT)p.vx*=RUN_JUMP_SPEED;
+if(p.canCut&&!p.on){if(!(keys.jump||padJump)){if(p.vy<-6)p.vy=-6;p.canCut=false;}else if(p.vy>=0)p.canCut=false;}   // 短く押すと 小ジャンプ、長く押すと 大ジャンプ   // 走りジャンプ中は横に速く進む
 p.vy=Math.min(16,p.vy+.65);
 p.x=Math.max(arenaOn?AX:0,Math.min(world-p.w,p.x+p.vx));
 if(mode==='game'&&stage===1&&!inBasement&&p.on&&!p.hole){
@@ -4242,7 +4249,7 @@ if(mode==='game'&&stage===2&&!inBasement&&!arenaOn&&!bonusUsed[2]){
       sound('boing');popup(skyRope.x,p.y-10,'つかまった！','#fff',20,50);return;}}
 }
 if(p.hole&&p.y+p.h>ground-2)clampToHole(p,p.hole);
-p.y+=p.vy;p.on=false;
+const fallV=p.vy,wasAir=!p.on;p.y+=p.vy;p.on=false;
 if(p.hole&&p.y+p.h<=ground-2)p.hole=null;
 if(p.hole){const floor=ground+p.hole.h;if(p.y+p.h>=floor){p.y=floor-p.h;p.vy=0;p.on=true;if(p.hole.arcade){enterArcade(p.hole);return;}if(p.hole.secret&&!inBasement){enterBasement(p.hole);return;}}}
 else if(p.vy>=0){const cx=p.x+p.w/2;
@@ -4250,7 +4257,7 @@ else if(p.vy>=0){const cx=p.x+p.w/2;
   if(pit){p.hole=pit;clampToHole(p,pit);}
   else for(const b of platforms){if(b.gone||(b.bridgePlank!==undefined&&templePlankFallAge(b)>=0)||(b.range&&b.fallAt!==null))continue;if(rect(p,b)&&oldY+p.h<=b.y+10){p.y=b.y-p.h;p.vy=0;p.on=true;}}}
 
-if(p.on){p.jumping=false;p.coyote=COYOTE_FRAMES;p.runJump=false;p.standJump=false;}else if(p.coyote>0)p.coyote--;
+if(p.on){if(wasAir&&fallV>7&&mode==='game')landDust(p,fallV);p.doubleUsed=false;p.canCut=false;p.jumping=false;p.coyote=COYOTE_FRAMES;p.runJump=false;p.standJump=false;}else if(p.coyote>0)p.coyote--;
 p.walking=p.on&&!p.kickT&&p.x!==oldX;
 if(p.walking)p.stride=(p.stride||0)+Math.abs(p.x-oldX);
 
@@ -4293,7 +4300,7 @@ for(const e of enemies){if(!e.alive)continue;
     const pl=floats.reduce((best,b)=>!best||Math.abs(b.x+b.w/2-e.spawnX)<Math.abs(best.x+best.w/2-e.spawnX)?b:best,null);
     e.x=pl.x+pl.w/2-e.w/2;e.y=pl.y-e.h-140;e.vy=0;e.respawns++;e.grounded=false;e.dir=e.respawns%2?1:-1;e.home=null;e.perchT=240+Math.floor(Math.random()*180);continue;}
   if(rect(p,e)&&!desertSafe(p)&&!(stage===2&&!inBasement&&Math.abs(p.x+p.w/2-CAFE_X)<CAFE_SAFE-20)){const spinning=doubleJumpActive(p)&&p.vy<0;   // 二段ジャンプで 上がっている間だけ 敵を はじく（下がっている間は ふつうに ミス）
-    if(!spinning&&oldY+p.h<=e.y+14&&p.vy>0){e.alive=false;p.vy=-9;score+=e.type==='boar'?100:e.type==='hop'?80:50;sound('stomp');}
+    if(!spinning&&oldY+p.h<=e.y+14&&p.vy>0){e.alive=false;p.vy=mode==='game'&&(keys.jump||padJump)?-13:-9;p.canCut=false;p.doubleUsed=false;if(mode==='game'){stompFx(e.x+e.w/2,e.y+4);hitStop=Math.max(hitStop,3);}score+=e.type==='boar'?100:e.type==='hop'?80:50;sound('stomp');}
     // 上から降ってきた敵が頭に当たっても、ミスにせず跳ね返す
     else if(spinning?!(e.kick>0):e.vy>1&&e.y+e.h-e.vy<=p.y+12){e.vy=-7;e.dir=(e.x+e.w/2<p.x+p.w/2)?-1:1;e.kick=30;e.safe=50;e.grounded=false;sound('bounce');
       if(spinning){const pts=(e.type==='boar'?100:e.type==='hop'?80:50);score+=pts;popup(e.x+16,e.y-6,'ポン！ +'+pts,'#ffdf50',18,40);}else popup(e.x+16,e.y-6,'ポン！','#fff',18,40);}   // はじいたら 点が入る
