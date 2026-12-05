@@ -554,7 +554,8 @@ function swapStage1Side(toWest){
   const p=player;p.hole=null;p.x=toWest?world-p.w-8:8;p.facing=toWest?-1:1;lastSafeX=p.x;camera=followCamera(p.x);
 }
 let cameraLift=0;
-function updateCameraLift(){cameraLift=0;}   // 空の ほうへの 上スクロールは 全体で やめた
+function updateCameraLift(){
+  if(bossFinisherFrozen())return;cameraLift=0;}   // 空の ほうへの 上スクロールは 全体で やめた
 function followCamera(px){
   if(arenaOn)return AX;
   if(westSide&&stage===1&&!inBasement)return Math.max(0,Math.min(world-W,px-(W-280)));
@@ -567,6 +568,7 @@ const VAULT_DIAMONDS=3,VAULT_X=STAGE2_OFFSET+2300+STAGE2_GAP+STAGE2_CAFE_PAD;
 let coinProgress=0,coinEarned=0,stageStartCoinProgress=0,diamonds=0,stageStartDiamonds=0;
 let diamondVaultUsed=false,bonusLoot=null,bonusResult=null;
 function loadStage(n){
+  hitStop=0;
   cameo=n===1?{kind:'guest',x:CAMEO_X,home:CAMEO_X,f:-1,t:0,line:0,lt:0,idle:60,tx:null}:null;
   if(mode==='game')startLoadGate();
   cameraLift=0;templeLandingClear=false;
@@ -723,6 +725,36 @@ function revealTreasure(h){
   if(sp){sp.found=true;sparkleFx(h.x+h.w/2);if(sp.type==='coins')for(let i=0;i<5;i++)spawnItem('coin',h.x+h.w/2);else spawnItem(sp.type==='heart'?heartType():sp.type,h.x+h.w/2);popup(h.x+h.w/2,ground-50,sp.type==='doc'?'何か 埋まっていた！':'お宝発見！','#7fe3ff',26);sound('treasure');}
   else if(arenaOn){if(Math.random()<.08)spawnItem(heartType(),h.x+h.w/2)}
   else if(Math.random()<.18)spawnItem('coin',h.x+h.w/2)}
+const BOSS_FINISHER_STOP=27;
+function freezeBossFinisher(px,py){
+  if(mode!=='game')return;
+  boss.finisher={x:px,y:py};
+  hitStop=BOSS_FINISHER_STOP;shake=Math.max(shake,22);
+}
+function bossFinisherFrozen(){return mode==='game'&&hitStop>0&&boss?.st==='dead'&&boss.finisher;}
+function drawBossFinisher(){
+  if(!bossFinisherFrozen())return;
+  const px=boss.finisher.x-camera,py=boss.finisher.y+cameraLift;
+  const progress=1-hitStop/BOSS_FINISHER_STOP;
+  const fade=Math.min(1,hitStop/7),radius=18+progress*115;
+  x.save();
+  const vignette=x.createRadialGradient(px,py,75,px,py,490);
+  vignette.addColorStop(0,'#140e2400');vignette.addColorStop(1,'#140e24a0');
+  x.fillStyle=vignette;x.globalAlpha=fade;x.fillRect(0,0,W,H);
+  x.strokeStyle='#ffdc86';x.lineWidth=3;x.globalAlpha=fade*(1-progress)*.88;
+  x.beginPath();x.arc(px,py,radius,0,Math.PI*2);x.stroke();
+  x.strokeStyle='#fff1bb';x.lineWidth=2;x.beginPath();
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5-.16,r=radius*(i%2?.8:1);
+    x.moveTo(px+Math.cos(a)*r,py+Math.sin(a)*r);
+    x.lineTo(px+Math.cos(a)*(r+23),py+Math.sin(a)*(r+23));
+  }
+  x.stroke();
+  const glow=x.createRadialGradient(px,py,0,px,py,70);
+  glow.addColorStop(0,'#fff6d9');glow.addColorStop(1,'#ffc55500');
+  x.globalAlpha=(1-progress)**2*.78;x.fillStyle=glow;x.fillRect(px-70,py-70,140,140);
+  x.restore();
+}
 let hitStop=0;   // ボスへの さいごの 一撃などで 一瞬 画面を 止める（ヒットストップ）
 function dustCols(){return desertRound?['#f3dcae','#d9b77a','#fff3d6']:inBasement?['#d8d0c4','#a89c8c','#ffffff']:['#e9dcc0','#b89e72','#ffffff'];}
 function jumpDust(p){const cx=p.x+p.w/2,fy=p.y+p.h,c=dustCols();for(let i=0;i<8;i++){const s=i<4?-1:1;parts.push({x:cx+s*5,y:fy-2,vx:s*(.8+Math.random()*2.2),vy:-.4-Math.random()*1.4,life:16+Math.random()*10,max:26,col:c[i%3],s:5+Math.random()*4,g:-.01,steam:true});}}   // ジャンプの 砂ぼこり
@@ -847,7 +879,7 @@ let bossClearDone=true;
 function stopBossSounds(){for(const audio of [bossIntroAudio,bossClearAudio,bossStompAudio,bossFinisherAudio])stopJingle(audio);bossClearDone=true}
 function playBossStomp(finishing){
   if(mode!=='game')return;
-  buzz('bosshit');if(finishing){hitStop=20;shake=Math.max(shake,22);}
+  buzz('bosshit');
   if(musicOn)playJingle(finishing?bossFinisherAudio:bossStompAudio);
 }
 function playBossIntro(){if(mode==='game')playJingle(bossIntroAudio)}
@@ -2106,7 +2138,7 @@ function updateBoss(p,oldY){
         if(b.st==='stun'&&b.inv<=0){if(mode==='title')demoBossShownAt=demoT;else{try{localStorage.setItem(HOWTO_KEY,'1')}catch(_){}}b.hp--;b.inv=50;b.flash=40;score+=500;p.vy=-13;p.inv=Math.max(p.inv,75);
           // 踏んだら、ボスが飛び出す方向と反対側へ大きく弾き飛ばされる
           {const esc=b.x+b.w/2<AX+480?1:-1;p.kickVx=-esc*5.5;p.kickT=40;p.facing=-esc;}shake=16;playBossStomp(b.hp<=0);boom(p.x+p.w/2,b.y+10,14,['#fff','#ffdf50']);
-          if(b.hp<=0){holes=holes.filter(h=>h!==b.hole);b.hole=null;bgo('dead');b.vy=-9;if(mode==='game')buzz('boom');banner('','',0)}else bossEscape()}
+          if(b.hp<=0){holes=holes.filter(h=>h!==b.hole);b.hole=null;bgo('dead');b.vy=-9;freezeBossFinisher(p.x+p.w/2,p.y+p.h);if(mode==='game')buzz('boom');banner('','',0)}else bossEscape()}
         else{p.vy=-11;p.inv=Math.max(p.inv,20);sound('bounce')}}
       else if(b.st!=='stun'&&p.inv<=0&&!doubleJumpActive(p)&&rect(hitBox(p),br))die('大王にぶつかった！')}}
   // 投げた岩
@@ -6140,7 +6172,7 @@ function draw(){
   if(desertIntro&&mode==='game'){drawDesertIntroCard();return;}
   if(state==='endingCut'){drawEndingCut();return;}
   if(state==='ending'){drawEnding();return}
-  x.save();if(shake>0)x.translate((realRandom()-.5)*shake*.8,(realRandom()-.5)*shake*.8);
+  x.save();if(shake>0&&!bossFinisherFrozen())x.translate((realRandom()-.5)*shake*.8,(realRandom()-.5)*shake*.8);
   if(inBasement){if(roomKind==='basement')drawBasementBg();else if(roomKind==='village')drawVillageBg();else if(roomKind==='cafe')drawCafeBg();else if(inTemple())drawTempleBg();else if(inObservatory())drawObservatoryBg();else drawBonusBg();}else drawSky();
   x.save();x.translate(-camera,cameraLift);
   if(desertOut()){drawDunes();drawDesertWorld();}
@@ -6750,7 +6782,7 @@ const RUN_JUMP_SPEED=1.35;     // 走りジャンプの横の速さ（ふつう�
 // 1コマの時間は毎回わずかにぶれる。そのままだと「更新0回のコマ」と「2回のコマ」が混ざってカクつくので、
 // 60Hz・120Hz・30Hz の画面に近い時間はちょうどの値にそろえる
 function snapFrameTime(dt){for(const n of[.5,1,2])if(Math.abs(dt-STEP*n)<1.2)return STEP*n;return dt}
-function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();requestAnimationFrame(loop)}
+function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();requestAnimationFrame(loop)}
 mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
 requestAnimationFrame(loop);
 
