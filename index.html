@@ -750,9 +750,11 @@ function drawBossFinisher(){
     x.lineTo(px+Math.cos(a)*(r+23),py+Math.sin(a)*(r+23));
   }
   x.stroke();
-  const glow=x.createRadialGradient(px,py,0,px,py,70);
-  glow.addColorStop(0,'#fff6d9');glow.addColorStop(1,'#ffc55500');
-  x.globalAlpha=(1-progress)**2*.78;x.fillStyle=glow;x.fillRect(px-70,py-70,140,140);
+  const flashRadius=48+progress*215;
+  const glow=x.createRadialGradient(px,py,0,px,py,flashRadius);
+  glow.addColorStop(0,'#fff6d9');glow.addColorStop(.45,'#ffd98788');glow.addColorStop(1,'#ffc55500');
+  x.globalAlpha=(1-progress)**1.5*.82;x.fillStyle=glow;
+  x.fillRect(px-flashRadius,py-flashRadius,flashRadius*2,flashRadius*2);
   x.restore();
 }
 let hitStop=0;   // ボスへの さいごの 一撃などで 一瞬 画面を 止める（ヒットストップ）
@@ -2138,7 +2140,7 @@ function updateBoss(p,oldY){
         if(b.st==='stun'&&b.inv<=0){if(mode==='title')demoBossShownAt=demoT;else{try{localStorage.setItem(HOWTO_KEY,'1')}catch(_){}}b.hp--;b.inv=50;b.flash=40;score+=500;p.vy=-13;p.inv=Math.max(p.inv,75);
           // 踏んだら、ボスが飛び出す方向と反対側へ大きく弾き飛ばされる
           {const esc=b.x+b.w/2<AX+480?1:-1;p.kickVx=-esc*5.5;p.kickT=40;p.facing=-esc;}shake=16;playBossStomp(b.hp<=0);boom(p.x+p.w/2,b.y+10,14,['#fff','#ffdf50']);
-          if(b.hp<=0){holes=holes.filter(h=>h!==b.hole);b.hole=null;bgo('dead');b.vy=-9;freezeBossFinisher(p.x+p.w/2,p.y+p.h);if(mode==='game')buzz('boom');banner('','',0)}else bossEscape()}
+          if(b.hp<=0){holes=holes.filter(h=>h!==b.hole);b.hole=null;bgo('dead');b.vy=-9;freezeBossFinisher(b.x+b.w/2,b.y+b.h/2);if(mode==='game')buzz('boom');banner('','',0)}else bossEscape()}
         else{p.vy=-11;p.inv=Math.max(p.inv,20);sound('bounce')}}
       else if(b.st!=='stun'&&p.inv<=0&&!doubleJumpActive(p)&&rect(hitBox(p),br))die('大王にぶつかった！')}}
   // 投げた岩
