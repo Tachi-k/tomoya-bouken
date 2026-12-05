@@ -3644,7 +3644,7 @@ function startGame(){if(demoCredits)return;   // エンドロール中は タッ
     shoutMerryXmas(()=>{xmasIntro=null;beginGame();});return;}
   beginGame();
 }
-function beginGame(){desertIntro=null;practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%3===1;desertRound=clearCount%3===2;   // Tomoya → ソラ姫 → 砂漠（3周目）の じゅん
+function beginGame(){desertIntro=null;practice=false;document.body.classList.remove('practice');mode='game';rankMine=null;if(!carry)newRankRun();loadRanking();roundBase=carry;carry=null;newRecord=false;secondRound=false;princessRound=clearCount%3===1;desertRound=clearCount%3===2;if(princessRound&&roundBase)roundBase.cafeHearts=0;   // ソラ姫の周では 喫茶店のハートを 新たに2つまで もらえる   // Tomoya → ソラ姫 → 砂漠（3周目）の じゅん
   Math.random=realRandom;
   const b=document.getElementById('startBtn');if(b)b.style.display='none';
   keys={};digHold=false;padJump=false;digBuf=0;
