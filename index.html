@@ -6547,44 +6547,82 @@ function festBalloon(b,cx,mouthY,R,tilt,flame){   // mouthY：気球の口の �
   const hl=x.createRadialGradient(bx-R*.4,cy-R*.4,R*.1,bx-R*.2,cy-R*.1,R*1.3);hl.addColorStop(0,'rgba(255,255,255,.4)');hl.addColorStop(.5,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(10,20,50,.35)');x.fillStyle=hl;x.fillRect(bx-R*1.1,top,R*2.2,hh);
   x.restore();x.restore();
 }
+// 場面の 流れ（約35秒で くり返し）：A 地上で 気球が 次々に 飛びたつ → B カメラが 空へ あがる → C 空からの ドローン映像
+const FEST_LAUNCH=[{x:300,s:1.1},{x:640,s:1.0},{x:150,s:.8},{x:820,s:.95},{x:470,s:.75},{x:90,s:.62},{x:720,s:.7},{x:560,s:1.15},{x:900,s:.6},{x:250,s:.66}];
+const FEST_A=1000,FEST_B=1220,FEST_END=2160;
+function festCt(){return festT0===null?0:(endT-festT0)%FEST_END;}
+function festPan(){if(!festOn()||festT0===null)return 0;const ct=festCt();if(ct<FEST_A-120)return 0;if(ct>=FEST_B)return 900;const k=(ct-(FEST_A-120))/(FEST_B-(FEST_A-120));return 900*(k*k*(3-2*k));}   // 空へ ゆっくり パン
+// ドローン映像の 地上（雪の 田んぼ・信濃川・道・家・林）
+const DRONE_TILE=1600;
+const DRONE_HOUSES=Array.from({length:70},(_,k)=>{const yy=(k*233)%DRONE_TILE,near=k%3;return{x:(k*397+(near?0:200))%900+20,y:yy,w:26+(k*7)%22,h:20+(k*11)%14,roof:['#f6f8fc','#eef2f8','#e8eef6'][k%3],wall:['#8a6a52','#6a7488','#9a8a7a'][k%3]};});
+const DRONE_TREES=Array.from({length:26},(_,k)=>({x:(k*271)%960,y:(k*389)%DRONE_TILE,r:30+(k*13)%40}));
+const DRONE_BALLOONS=[{x:180,y:120,r:46,cols:['#d83a2a','#ffffff','#2a4aa8','#f0c020']},{x:520,y:60,r:38,cols:['#f2d02c','#f8e890']},{x:760,y:220,r:52,cols:['#c8301e','#8ab830','#ffffff','#7aa8c0']},{x:340,y:300,r:34,cols:['#3a8a5a','#f2d040','#2a4aa8','#ffffff']},
+  {x:620,y:380,r:44,cols:['#6e7c74','#8a9890']},{x:90,y:420,r:30,cols:['#a04ad8','#ffd0f0']},{x:880,y:430,r:36,cols:['#ff8a3a','#ffffff']},{x:450,y:170,r:28,cols:['#c02030','#ffffff']},{x:250,y:480,r:40,cols:['#2a4a9a','#f2c020','#d83a2a','#3a9a5a']}];
+function riverX(wy){return 470+190*Math.sin(wy*.0039)+60*Math.sin(wy*.0113);}
+function drawDrone(t){const sc=t*.55;   // ドローンが ゆっくり 前へ 進む
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9eff7');g.addColorStop(1,'#f7f9fd');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const wy0=-sc;   // 画面の y → 地上の y は y+sc
+  x.strokeStyle='rgba(150,170,200,.22)';x.lineWidth=1;   // 雪の下の 田んぼの あぜ
+  for(let gy=Math.floor(sc/70)*70;gy<sc+H+70;gy+=70){const yy=gy-sc;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy+18);x.stroke();}
+  for(let gx=0;gx<W;gx+=95){x.beginPath();x.moveTo(gx,0);x.lineTo(gx-30,H);x.stroke();}
+  // 道
+  x.strokeStyle='#b9c3d2';x.lineWidth=7;for(let ry=Math.floor(sc/400)*400;ry<sc+H+400;ry+=400){const yy=ry-sc+120;x.beginPath();x.moveTo(-10,yy);x.lineTo(W+10,yy+70);x.stroke();}
+  x.lineWidth=5;x.beginPath();for(let yy=-10;yy<=H+10;yy+=20){const xx=780+Math.sin((yy+sc)*.002)*60;yy<0?x.moveTo(xx,yy):x.lineTo(xx,yy);}x.stroke();
+  // 信濃川
+  for(const [w,col] of [[118,'#c6d4e4'],[92,'#6f8fb4'],[60,'#5a7ca6']]){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();for(let yy=-60;yy<=H+60;yy+=12){const xx=riverX(yy+sc);yy<-50?x.moveTo(xx,yy):x.lineTo(xx,yy);}x.stroke();}
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;for(let k=0;k<6;k++){const yy=((k*97-sc*1.6)%(H+60)+H+60)%(H+60)-30;const xx=riverX(yy+sc)+((k*37)%40-20);x.beginPath();x.moveTo(xx-14,yy);x.lineTo(xx+14,yy+4);x.stroke();}   // 川の きらめき
+  // 林と 家（タイルを くり返す）
+  for(const rep of [Math.floor(sc/DRONE_TILE)*DRONE_TILE,(Math.floor(sc/DRONE_TILE)+1)*DRONE_TILE]){
+    for(const tr of DRONE_TREES){const yy=tr.y+rep-sc;if(yy<-tr.r||yy>H+tr.r)continue;if(Math.abs(tr.x-riverX(tr.y+rep))<80)continue;
+      for(let q=0;q<9;q++){const a=q*.7,rr=tr.r*(.3+(q%3)*.25);ell(tr.x+Math.cos(a)*rr,yy+Math.sin(a)*rr*.8,9,8,q%2?'#24382e':'#1c2e26');}}
+    for(const h of DRONE_HOUSES){const yy=h.y+rep-sc;if(yy<-30||yy>H+30)continue;if(Math.abs(h.x+h.w/2-riverX(h.y+rep))<70)continue;
+      x.fillStyle='rgba(50,70,110,.3)';x.fillRect(h.x+6,yy+6,h.w,h.h);x.fillStyle=h.wall;x.fillRect(h.x,yy+h.h-7,h.w,7);x.fillStyle='#4a5a70';x.fillRect(h.x+3,yy+h.h-5,4,3);x.fillRect(h.x+h.w-8,yy+h.h-5,4,3);x.fillStyle=h.roof;x.fillRect(h.x,yy,h.w,h.h-7);x.fillStyle='rgba(110,130,165,.45)';x.fillRect(h.x,yy+(h.h-7)/2-1,h.w,2);x.strokeStyle='rgba(90,110,140,.5)';x.lineWidth=1;x.strokeRect(h.x+.5,yy+.5,h.w-1,h.h-1);}}
+  // 空から 見た 気球（影は 地面に）
+  for(const b of DRONE_BALLOONS){const bx=((b.x+t*.18)%(W+160))-80,by=((b.y+t*.12)%(H+160))-80;
+    ell(bx+b.r*.9,by+b.r*1.2,b.r*.9,b.r*.6,'rgba(40,60,100,.22)');}
+  for(const b of DRONE_BALLOONS){const bx=((b.x+t*.18)%(W+160))-80,by=((b.y+t*.12)%(H+160))-80,R=b.r,n=12;
+    for(let k=0;k<n;k++){x.fillStyle=b.cols[k%b.cols.length];x.beginPath();x.moveTo(bx,by);x.arc(bx,by,R,k*Math.PI*2/n,(k+1)*Math.PI*2/n+.01);x.closePath();x.fill();}
+    const hg=x.createRadialGradient(bx-R*.35,by-R*.35,R*.05,bx,by,R);hg.addColorStop(0,'rgba(255,255,255,.45)');hg.addColorStop(.6,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(20,30,60,.3)');x.fillStyle=hg;x.beginPath();x.arc(bx,by,R,0,7);x.fill();
+    const sh=x.createRadialGradient(bx-R*.3,by-R*.3,R*.3,bx,by,R*1.02);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.75,'rgba(10,20,50,.12)');sh.addColorStop(1,'rgba(10,20,50,.45)');x.fillStyle=sh;x.beginPath();x.arc(bx,by,R,0,7);x.fill();ell(bx,by,R*.16,R*.16,'rgba(255,255,255,.7)');x.strokeStyle='rgba(60,40,20,.6)';x.lineWidth=1;x.beginPath();x.moveTo(bx+R*.62,by+R*.62);x.lineTo(bx+R*.9,by+R*.95);x.moveTo(bx+R*.45,by+R*.8);x.lineTo(bx+R*.82,by+R*1.02);x.stroke();x.fillStyle='#7a4a1e';x.fillRect(bx+R*.8,by+R*.92,R*.18,R*.16);x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=1;x.beginPath();x.arc(bx,by,R,0,7);x.stroke();}
+  // うすい 雲が 下を 流れる
+  x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<4;k++){const cy=((k*170-t*.9)%(H+200)+H+200)%(H+200)-100;x.beginPath();x.ellipse(((k*290)%W),cy,220,46,.2,0,7);x.fill();}
+}
 function drawFestOverlay(){
   if(festOn()){if(festT0===null)festT0=endT;}else{festT0=null;return;}
-  const t=endT-festT0,a=Math.min(1,t/120);if(a<=0)return;
+  const t=endT-festT0,a=Math.min(1,t/120),ct=t%FEST_END,pan=festPan();if(a<=0)return;
   x.save();x.globalAlpha=a;
-  // 冬の 青い 空と うすい 雲
-  const g=x.createLinearGradient(0,0,0,FEST_HZ);g.addColorStop(0,'#1f3f74');g.addColorStop(.7,'#3f6496');g.addColorStop(1,'#7f9cc0');x.fillStyle=g;x.fillRect(0,0,W,FEST_HZ+2);
-  x.fillStyle='rgba(255,255,255,.12)';for(const [cx,cy,rw] of [[220,70,260],[640,150,320],[880,60,200]]){const ox=((cx+t*.08)%(W+300))-150;x.beginPath();x.ellipse(ox,cy,rw,14,-.05,0,7);x.fill();}
-  // 右の 雪山
+  if(ct>=FEST_B){drawDrone(ct-FEST_B);
+    const f=Math.max(0,1-(ct-FEST_B)/70,(ct-(FEST_END-70))/70);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
+    x.restore();return;}
+  // 空（カメラが 上を 向くほど 濃い 青に）
+  const k=pan/900,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,k>.5?'#14305e':'#1f3f74');g.addColorStop(.75,'#3f6496');g.addColorStop(1,k>.6?'#5a7cac':'#7f9cc0');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.12)';for(const [cx,cy,rw] of [[220,70,260],[640,150,320],[880,60,200],[400,-300,300],[760,-560,260]]){const ox=((cx+t*.08)%(W+300))-150;x.beginPath();x.ellipse(ox,cy+pan,rw,14,-.05,0,7);x.fill();}
+  x.save();x.translate(0,pan);
+  // 右の 雪山・左の すぎ林・遠くの 建物
   x.fillStyle='#5a6f8c';x.beginPath();x.moveTo(760,FEST_HZ);x.quadraticCurveTo(900,FEST_HZ-46,W,FEST_HZ-38);x.lineTo(W,FEST_HZ);x.closePath();x.fill();
   x.fillStyle='#e8f0fa';x.beginPath();x.moveTo(880,FEST_HZ-38);x.quadraticCurveTo(920,FEST_HZ-46,W,FEST_HZ-40);x.lineTo(W,FEST_HZ-30);x.quadraticCurveTo(930,FEST_HZ-34,880,FEST_HZ-38);x.fill();
-  // 左の 森（すぎ林）と 雪の 丘
   x.fillStyle='#e4ecf6';x.beginPath();x.moveTo(300,FEST_HZ);x.quadraticCurveTo(360,FEST_HZ-26,440,FEST_HZ);x.fill();
-  x.fillStyle='#16241e';for(let k=0;k<34;k++){const tx=40+k*8.5+((k*37)%5),th=26+((k*53)%26);x.beginPath();x.moveTo(tx-7,FEST_HZ+1);x.lineTo(tx,FEST_HZ-th);x.lineTo(tx+7,FEST_HZ+1);x.fill();}
-  for(let k=0;k<6;k++){const tx=820+k*10,th=14+(k*7)%10;x.beginPath();x.moveTo(tx-5,FEST_HZ+1);x.lineTo(tx,FEST_HZ-th);x.lineTo(tx+5,FEST_HZ+1);x.fill();}
-  x.fillStyle='#c8d2e0';x.fillRect(0,FEST_HZ-10,34,10);x.fillRect(370,FEST_HZ-8,40,8);   // 遠くの 建物
+  x.fillStyle='#16241e';for(let q=0;q<34;q++){const tx=40+q*8.5+((q*37)%5),th=26+((q*53)%26);x.beginPath();x.moveTo(tx-7,FEST_HZ+1);x.lineTo(tx,FEST_HZ-th);x.lineTo(tx+7,FEST_HZ+1);x.fill();}
+  for(let q=0;q<6;q++){const tx=820+q*10,th=14+(q*7)%10;x.beginPath();x.moveTo(tx-5,FEST_HZ+1);x.lineTo(tx,FEST_HZ-th);x.lineTo(tx+5,FEST_HZ+1);x.fill();}
+  x.fillStyle='#c8d2e0';x.fillRect(0,FEST_HZ-10,34,10);x.fillRect(370,FEST_HZ-8,40,8);
   // 雪原
-  const sn=x.createLinearGradient(0,FEST_HZ,0,H);sn.addColorStop(0,'#dfe7f2');sn.addColorStop(.25,'#f4f7fc');sn.addColorStop(1,'#e6edf7');x.fillStyle=sn;x.fillRect(0,FEST_HZ,W,H-FEST_HZ);
-  x.fillStyle='rgba(120,140,180,.18)';for(let k=0;k<40;k++){const fx=600+k*9+Math.sin(k*.6)*30,fy=FEST_HZ+12+k*1.6;x.beginPath();x.ellipse(fx,fy,2.2,1,0,0,7);x.fill();}   // 足あと
-  // 気球（ふくらむ → 立ちあがる → いっせいに 飛びたつ）
-  const ct=t%FEST_P;
-  // 先に 飛んでいる 1機（チェック柄）
-  {const fx=(250+t*.12)%(W+120)-60,fy=FEST_HZ-200+Math.sin(t*.01)*8;festBalloon({pat:'checker',cols:['#c02030','#ffffff']},fx,fy,15,0,(t%90)<12);}
-  const order=FEST_BALLOONS.map((b,i)=>[b,i]).sort((p,q)=>p[0].s-q[0].s);   // 小さい（遠い）ものから 先に かく
-  for(const [b,i] of order){const R=56*b.s,st=i*22,k=Math.max(0,Math.min(1,(ct-st)/170));if(ct<st)continue;
-    const lift=560+(i%4)*10,dt=ct-lift,up=dt<=0?0:dt<180?dt*dt*.0028:90.7+(dt-180)*1.05,dx=dt>0?dt*.12*(.7+(i%3)*.2):0;
-    const sway=k>=1?Math.sin(t*.03+i)*.03:0,tilt=(1-k)*(-1.35)+sway,Rk=R*(.45+.55*k);
-    const mouthY=FEST_HZ+6*b.s-R*.66-up;if(mouthY<-R*3)continue;
-    const flame=(k<1&&(t+i*7)%40<20)||(dt>-40&&dt<200&&(t+i*5)%30<14);
-    festBalloon(b,b.x+dx,mouthY,Rk,tilt,flame);}
+  const sn=x.createLinearGradient(0,FEST_HZ,0,H);sn.addColorStop(0,'#dfe7f2');sn.addColorStop(.25,'#f4f7fc');sn.addColorStop(1,'#e6edf7');x.fillStyle=sn;x.fillRect(0,FEST_HZ,W,H-FEST_HZ+40);
   // 見物の 人たち
-  for(let k=0;k<150;k++){const px=(k*61.7)%W,py=FEST_HZ+3+(k%3)*1.5,col=['#1a1e2a','#3a2a2a','#2a3a5a','#5a1a2a'][k%4];x.fillStyle=col;x.fillRect(px,py-7,3,7);ell(px+1.5,py-8.5,1.6,1.6,'#2a2020');}
-  // 着地の 目じるし（赤い ✕）
-  x.save();x.translate(700,ground+44);x.scale(1,.26);x.fillStyle='#c41e24';for(const r of [.75,-.75]){x.save();x.rotate(r);x.fillRect(-170,-14,340,28);x.restore();}x.restore();
+  for(let q=0;q<150;q++){const px=(q*61.7)%W,py=FEST_HZ+3+(q%3)*1.5,col=['#1a1e2a','#3a2a2a','#2a3a5a','#5a1a2a'][q%4];x.fillStyle=col;x.fillRect(px,py-7,3,7);ell(px+1.5,py-8.5,1.6,1.6,'#2a2020');}
+  x.restore();
+  // 近くで 1機ずつ ふくらんで 次々に 飛びたつ（遠い 小さい ものから かく）
+  const order=FEST_LAUNCH.map((b,i)=>[b,i]).sort((p,q)=>p[0].s-q[0].s);
+  for(const [lb,i] of order){const b=FEST_BALLOONS[i%FEST_BALLOONS.length],R=78*lb.s,st=i*62,kk=Math.max(0,Math.min(1,(ct-st)/150));if(ct<st)continue;
+    const lift=st+230,dt=ct-lift,up=dt<=0?0:dt<150?dt*dt*.004:90+(dt-150)*1.2,dx=dt>0?dt*.16*(.7+(i%3)*.2):0;
+    const sway=kk>=1?Math.sin(t*.03+i)*.03:0,tilt=(1-kk)*(-1.35)+sway,Rk=R*(.45+.55*kk);
+    const mouthY=FEST_HZ+10+lb.s*26-R*.66-up+pan;if(mouthY<-R*3||mouthY>H+R*3)continue;
+    const flame=(kk<1&&(t+i*7)%40<20)||(dt>-60&&dt<220&&(t+i*5)%26<13);
+    festBalloon(b,lb.x+dx,mouthY,Rk,tilt,flame);}
   x.restore();
 }
 function drawEnding(){
   drawEndingBg();
-  drawEndingExtras();drawFestOverlay();
+  drawEndingExtras();drawFestOverlay();x.save();x.translate(0,festPan());
   drawParts();
   const princess=endingPrincessPosition();
   if(endingRare){drawRainbow();const jump=k=>Math.abs(Math.sin(endT*.13+k))*18;
@@ -6606,7 +6644,7 @@ function drawEnding(){
     x.save();if(lean){x.translate(princess.x+17,ground);x.rotate(-lean);x.translate(-(princess.x+17),-ground);}
     withDance(1,princess.x+17,princess.y+46,m=>drawEndScaled(princess.x+17,princess.y+46,()=>drawPartner(princess.x,princess.y,m&&m.face?m.face:endP&&endP.x>princess.x?1:-1)));x.restore();
   }else{drawEndPlayer();}
-  drawParts(true);
+  x.restore();drawParts(true);
   x.textAlign='center';
   const sy=creditsY();
   credits().forEach((l,i)=>{const y=sy+i*46;if(l&&y>-40&&y<ground-(endingRare?175:110)){const head=i===0||l.startsWith('—')||l.startsWith('★');
