@@ -6644,9 +6644,9 @@ function festBalloon(b,cx,mouthY,R,tilt,flame){   // mouthY：気球の口の �
 }
 // 場面の 流れ（約35秒で くり返し）：A 地上で 気球が 次々に 飛びたつ → B カメラが 空へ あがる → C 空からの ドローン映像
 const FEST_LAUNCH=[{x:170,s:1.12},{x:760,s:1.08},{x:40,s:.72},{x:300,s:1.1},{x:640,s:1.0},{x:150,s:.8},{x:820,s:.95},{x:470,s:.75},{x:90,s:.62},{x:720,s:.7},{x:560,s:1.15},{x:900,s:.6},{x:250,s:.66}];
-const FEST_A=1000,FEST_B=1220,FEST_END=2160;
+const FEST_A=1000,FEST_B=1220,FEST_G=2160,FEST_END=3480;   // FEST_G から：夜の バルーングロー と 花火
 function festCt(){return festT0===null?0:(endT-festT0)%FEST_END;}
-function festPan(){if(!festOn()||festT0===null)return 0;const ct=festCt();if(ct<FEST_A-120)return 0;if(ct>=FEST_B)return 900;const k=(ct-(FEST_A-120))/(FEST_B-(FEST_A-120));return 900*(k*k*(3-2*k));}   // 空へ ゆっくり パン
+function festPan(){if(!festOn()||festT0===null)return 0;const ct=festCt();if(ct<FEST_A-120||ct>=FEST_G)return 0;if(ct>=FEST_B)return 900;const k=(ct-(FEST_A-120))/(FEST_B-(FEST_A-120));return 900*(k*k*(3-2*k));}   // 空へ ゆっくり パン
 // ドローン映像の 地上（雪の 田んぼ・信濃川・道・家・林）
 const DRONE_TILE=1600;
 const DRONE_HOUSES=Array.from({length:70},(_,k)=>{const yy=(k*233)%DRONE_TILE,near=k%3;return{x:(k*397+(near?0:200))%900+20,y:yy,w:26+(k*7)%22,h:20+(k*11)%14,roof:['#f6f8fc','#eef2f8','#e8eef6'][k%3],wall:['#8a6a52','#6a7488','#9a8a7a'][k%3]};});
@@ -6686,12 +6686,54 @@ function drawDrone(t){const sc=t*.55;   // ドローンが ゆっくり 前へ �
   // うすい 雲が 下を 流れる
   x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<4;k++){const cy=((k*170-t*.9)%(H+200)+H+200)%(H+200)-100;x.beginPath();x.ellipse(((k*290)%W),cy,220,46,.2,0,7);x.fill();}
 }
+// ===== 夜の バルーングロー：地上に ならんだ 気球が バーナーの 火で 光り、うしろで 花火が あがる =====
+const GLOW_BALLOONS=[   // うしろの 列 → 前の 列（よし太くん・錦鯉・アルスくんが まん中）
+  {i:5,x:60,gy:450,R:46},{i:8,x:905,gy:450,R:46},{i:12,x:205,gy:456,R:50},{i:11,x:760,gy:456,R:50},
+  {i:3,x:110,gy:492,R:66},{i:4,x:850,gy:492,R:66},
+  {i:1,x:292,gy:482,R:90},{i:2,x:668,gy:482,R:90},{i:0,x:480,gy:470,R:106}];   // まん中の 3機は 大きく、絵が 人の 頭の 上に 見えるように
+function glowAmt(n,t){const all=(t%300)<70?Math.sin(Math.min(1,(t%300)/70)*Math.PI):0;   // 約5秒ごとに いっせいに 光る（グロー）
+  const own=((t+n*47)%160)<38?Math.sin(((t+n*47)%160)/38*Math.PI):0;return Math.max(all,own*.85);}
+function fireworkAt(n,age,cx,cy){const pal=[['#ff5a8a','#ffd04a'],['#7ad8ff','#ffffff'],['#a0ff7a','#ffe06a'],['#ff9a3a','#ff4a4a'],['#c08aff','#7ad8ff'],['#ffffff','#ffd04a']][n%6],
+  k=Math.min(1,age/42),r=(30+(n%3)*25+70)*(1-Math.pow(1-k,3)),fade=Math.max(0,1-Math.max(0,age-30)/50);if(fade<=0)return;
+  const m=36;for(let q=0;q<m;q++){const a=q/m*Math.PI*2+n,ex=cx+Math.cos(a)*r,ey=cy+Math.sin(a)*r+age*age*.012;
+    x.strokeStyle=pal[q%2];x.globalAlpha=fade;x.lineWidth=2;x.beginPath();x.moveTo(cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62+age*age*.008);x.lineTo(ex,ey);x.stroke();ell(ex,ey,1.8,1.8,'#fff');}
+  x.globalAlpha=1;}
+function drawGlow(t){
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03040f');g.addColorStop(.6,'#0a0d2a');g.addColorStop(1,'#1a1430');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let q=0;q<60;q++){x.globalAlpha=.3+.5*Math.abs(Math.sin(t*.03+q));x.fillStyle='#fff';x.fillRect((q*157)%W,(q*89)%260,1.5,1.5);}x.globalAlpha=1;
+  // 花火（うしろの 空）
+  x.save();x.globalCompositeOperation='lighter';
+  for(let n=Math.max(0,Math.floor((t-90)/22));n<=Math.floor(t/22);n++){const st=n*22,age=t-st;if(age<0)continue;const cx=120+((n*367)%720),cy=70+((n*151)%170),rise=Math.min(1,age/18);
+    if(age<18){x.strokeStyle='rgba(255,230,180,.8)';x.lineWidth=2;x.beginPath();x.moveTo(cx,cy+200*(1-rise)+20);x.lineTo(cx,cy+200*(1-rise));x.stroke();}else fireworkAt(n,age-18,cx,cy);
+    if(age>=18&&age<26){const fl=x.createRadialGradient(cx,cy,0,cx,cy,160);fl.addColorStop(0,'rgba(255,240,200,.25)');fl.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=fl;x.fillRect(cx-160,cy-160,320,320);}}
+  // しだれ柳の 大玉（ときどき）
+  {const ph=t%420;if(ph>40&&ph<220){const a=ph-40,cx=480,cy=110;for(let q=0;q<40;q++){const an=q/40*Math.PI*2,r=Math.min(200,a*4);x.strokeStyle=`rgba(255,220,150,${Math.max(0,.9-a/180)})`;x.lineWidth=1.6;x.beginPath();x.moveTo(cx+Math.cos(an)*r*.5,cy+Math.sin(an)*r*.5);x.quadraticCurveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r,cx+Math.cos(an)*r*1.05,cy+Math.sin(an)*r+a*a*.006);x.stroke();}}}
+  x.restore();
+  // 会場の 地面
+  const gg=x.createLinearGradient(0,440,0,H);gg.addColorStop(0,'#1c1622');gg.addColorStop(1,'#0c0a12');x.fillStyle=gg;x.fillRect(0,440,W,H-440);
+  for(let q=0;q<10;q++){x.fillStyle='#22222c';x.fillRect(30+q*97,452,26,10);x.fillStyle='#ffe6a0';x.fillRect(32+q*97,456,3,2);}   // 遠くの 車
+  // 気球（うしろの 列から）
+  for(const [n,gb] of GLOW_BALLOONS.entries()){const b=FEST_BALLOONS[gb.i],R=gb.R,mouthY=gb.gy-R*.66,gl=glowAmt(n,t),bx=gb.x+Math.sin(t*.01+n)*2;
+    const lit=x.createRadialGradient(bx,gb.gy,4,bx,gb.gy,R*1.6);lit.addColorStop(0,`rgba(255,170,70,${.35*gl})`);lit.addColorStop(1,'rgba(255,170,70,0)');x.fillStyle=lit;x.fillRect(bx-R*1.6,gb.gy-R*.8,R*3.2,R*1.6);   // 足もとを 照らす
+    festBalloon(b,bx,mouthY,R,Math.sin(t*.02+n)*.015,gl>.15);
+    const ecx=bx,ecy=mouthY-R*1.25,erx=R*1.18,ery=R*1.32;
+    x.save();x.beginPath();x.ellipse(ecx,ecy,erx,ery,0,0,7);x.clip();
+    x.fillStyle=`rgba(8,10,30,${.62*(1-gl)})`;x.fillRect(ecx-erx,ecy-ery,erx*2,ery*2);   // 火が 消えると 暗い
+    x.globalCompositeOperation='lighter';const hg=x.createRadialGradient(bx,mouthY-R*.4,R*.1,bx,mouthY-R*1.1,R*1.5);hg.addColorStop(0,`rgba(255,200,110,${.75*gl})`);hg.addColorStop(.5,`rgba(255,150,60,${.4*gl})`);hg.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=hg;x.fillRect(ecx-erx,ecy-ery,erx*2,ery*2);   // 中から 光る
+    x.restore();
+    if(gl>.15){x.save();x.globalCompositeOperation='lighter';const fg=x.createRadialGradient(bx,mouthY,0,bx,mouthY,R*.6);fg.addColorStop(0,`rgba(255,240,180,${gl})`);fg.addColorStop(1,'rgba(255,140,40,0)');x.fillStyle=fg;x.fillRect(bx-R*.6,mouthY-R*.6,R*1.2,R*1.2);x.restore();}}   // バーナーの 炎
+  // 見物の 人たちの シルエット
+  x.fillStyle='#07060c';for(let q=0;q<46;q++){const px=(q*41.3)%W,py=H-6-(q%3)*5,h=22+(q%4)*5;x.fillRect(px-5,py-h,10,h);x.beginPath();x.arc(px,py-h-5,5.5,0,7);x.fill();}
+}
 function drawFestOverlay(){
   if(festOn()){if(festT0===null)festT0=endT;}else{festT0=null;return;}
   const t=endT-festT0,a=Math.min(1,t/120),ct=t%FEST_END,pan=festPan();if(a<=0)return;
   x.save();x.globalAlpha=a;
+  if(ct>=FEST_G){drawGlow(ct-FEST_G);
+    const f=Math.max(0,1-(ct-FEST_G)/90),w=Math.max(0,(ct-(FEST_END-80))/80);if(f>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(w>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,w)})`;x.fillRect(0,0,W,H);}   // 夜の 会場へ／さいごは 白く とじて 朝に もどる
+    x.restore();return;}
   if(ct>=FEST_B){drawDrone(ct-FEST_B);
-    const f=Math.max(0,1-(ct-FEST_B)/70,(ct-(FEST_END-70))/70);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
+    const f=Math.max(0,1-(ct-FEST_B)/70),dk=Math.max(0,(ct-(FEST_G-80))/80);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(dk>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,dk)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
     x.restore();return;}
   // 空（カメラが 上を 向くほど 濃い 青に）
   const k=pan/900,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,k>.5?'#14305e':'#1f3f74');g.addColorStop(.75,'#3f6496');g.addColorStop(1,k>.6?'#5a7cac':'#7f9cc0');x.fillStyle=g;x.fillRect(0,0,W,H);
