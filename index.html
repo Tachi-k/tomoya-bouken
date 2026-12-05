@@ -4704,6 +4704,7 @@ function drawLifeHeart(cx,cy,w,gold){
   }
   x.restore();
 }
+function drawEmptyHeart(cx,cy,w){x.save();heartPath(cx,cy,w);x.fillStyle='#ffffff';x.fill();x.lineWidth=Math.max(1.5,w*.08);x.strokeStyle='#8a94a8';x.stroke();x.restore();}   // 白ハート（へった ライフ）
 // 🔑：ひみつのカギ（王冠のような飾りの持ち手・まん中に赤い宝石・金の軸と歯）
 function drawKeyIcon(cx,cy,s,spin=0){x.save();x.translate(cx,cy);x.rotate(-.65+spin);x.scale(s,s);
   const gold=x.createLinearGradient(-6,-14,6,14);gold.addColorStop(0,'#fff6c0');gold.addColorStop(.35,'#ffd23a');gold.addColorStop(.7,'#e09a10');gold.addColorStop(1,'#9a6000');
@@ -6130,7 +6131,7 @@ function draw(){
   // 見出しは小さな金色、数字は大きな白で、どちらもふちどり＋奥行きのある文字
   {let hx=22;const w=(t,size)=>{x.font='900 '+size+'px system-ui';return x.measureText(t).width;};
     const put=(label,value)=>{if(label){fancyText(label,hx,42,19,'gold');hx+=w(label,19)+6;}fancyText(String(value),hx,42,30,'white');hx+=w(String(value),30)+20;};
-    if(mode!=='title'){put('SCORE',score);drawLifeHeart(hx+16,31,32,false);hx+=36;put('×',lives);put('STAGE',stage);if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}if(desertStage()){drawDocIcon(hx+12,36,1.15);hx+=30;put('',desertDocs()+'/3');}}}   // 画面上のダイヤも絵で描く
+    if(mode!=='title'){put('SCORE',score);{const slots=lives>MAX_LIVES?CAFE_MAX_LIVES:MAX_LIVES;const hs=slots>MAX_LIVES?22:26,st=hs+3;for(let i=0;i<slots;i++){if(i<lives)drawLifeHeart(hx+hs/2,33,hs,false);else drawEmptyHeart(hx+hs/2,33,hs);hx+=st;}hx+=12;}/* ハートは 数字ではなく ❤️（ある分）と 白ハート（へった分）で 見せる。6つ以上は 7つ分の わく */put('STAGE',stage);if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}if(desertStage()){drawDocIcon(hx+12,36,1.15);hx+=30;put('',desertDocs()+'/3');}}}   // 画面上のダイヤも絵で描く
   if(mode==='game'){fancyText('コイン',22,72,16,'gold');x.font='900 16px system-ui';{const cx0=22+x.measureText('コイン').width+6,ct=String(coinProgress);fancyText(ct,cx0,72,20,'white');x.font='900 20px system-ui';const hx0=cx0+x.measureText(ct).width+26;fancyText('HI',hx0,72,16,'gold');fancyText(String(hiScore),hx0+28,72,20,newRecord?'gold':'white');}const roomTimer=inBonus()&&!inTemple()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe',sec=Math.ceil((roomTimer?roomT:timeLeft)/60),warn=sec<=30&&!arenaOn&&!inBonus(),blink=warn&&Math.floor(Date.now()/250)%2;
     // タイム表示：大きな箱。ボス戦では「BONUS」（残り時間がボーナスになる）
     const bx0=arenaOn?420:610,by0=6,bw=arenaOn?165:170,bh=52;x.save();x.fillStyle=blink?'#e64040':(arenaOn||inBonus())?'#7a4a00cc':'#20304acc';x.beginPath();if(x.roundRect)x.roundRect(bx0,by0,bw,bh,12);else x.rect(bx0,by0,bw,bh);x.fill();
