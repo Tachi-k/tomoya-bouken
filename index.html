@@ -2052,7 +2052,8 @@ function enterCloudWorld(){const p=player;
   for(const [ex,k] of[[720,0],[1320,1],[1780,2],[2190,3]]){const b=platforms.find(q=>q.x===ex-20||q.x===ex);if(b)enemies.push(makeEnemy(b.x+b.w/2-16,k%2?'hop':'walk',k+60,b));}
   p.x=110;p.y=H+10;p.vy=-18;p.vx=0;p.on=false;p.hole=null;p.kickT=0;p.toCloud=false;
   banner('雲の上の世界',desertRound?'タイムが止まる！ ❤とゴールをめざせ':'宝物庫のカギ 🔑 を見つけよう！',170);sound('oneup');}
-function enterBasement(h,returnX=VAULT_X+45,title=''){
+let basementName='';
+function enterBasement(h,returnX=VAULT_X+45,title=''){basementName=h?'隠し地下室':title||'地下金庫';
   const p=player;
   roomKind='basement';roomT=0;
   surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:h,returnX};
@@ -2734,6 +2735,11 @@ function openMenu(title,items,onPick,onCancel,noCancel){shopMenu={title,noCancel
 function closeMenu(cancel){const m=shopMenu;shopMenu=null;if(cancel&&m&&m.onCancel)m.onCancel();tone(440,.04,'square',.04);}
 let breadAnim=null;   // パン屋で買ったパン（上にポンと出る）
 function isShop(i){return i===4||i===5}
+// 画面上の STAGE の ところに 出す 場所の 名前（ふつうの 面では null → STAGE 1・2 を 出す）
+function sceneName(){if(!inBasement)return null;const h=insideHouse;
+  if(roomKind==='temple')return '地下神殿';if(roomKind==='cafe')return '喫茶店';
+  if(roomKind==='village')return !h?'ひだまり村':isOnsen(h.i)?'ひだまり温泉':h.i===2?'パン屋':h.i===5?'ラーメン屋':h.i===4?(WINTER?seasonTag()+'そば屋':'へぎそば屋'):'村の家';
+  if(roomKind==='basement')return basementName||'隠し地下室';if(roomKind==='cloud')return '雲の上の世界';if(roomKind==='sky')return '雲の上ボーナス';if(roomKind==='rain')return '地下ボーナス';return null;}
 function isOnsen(i){return i===6}   // ひだまり温泉
 // 温泉：受付で 入浴料を はらう → のれんの奥の お風呂で ⬆ジャンプ → ゆったり つかる
 const ONSEN_DESK_X=270,ONSEN_GATE_X=450,ONSEN_BATH_X=730,ONSEN_SINK=24;
@@ -6132,7 +6138,7 @@ function draw(){
   // 見出しは小さな金色、数字は大きな白で、どちらもふちどり＋奥行きのある文字
   {let hx=22;const w=(t,size)=>{x.font='900 '+size+'px system-ui';return x.measureText(t).width;};
     const put=(label,value)=>{if(label){fancyText(label,hx,42,19,'gold');hx+=w(label,19)+6;}fancyText(String(value),hx,42,30,'white');hx+=w(String(value),30)+20;};
-    if(mode!=='title'){put('SCORE',score);{const slots=lives>MAX_LIVES?CAFE_MAX_LIVES:MAX_LIVES;const hs=slots>MAX_LIVES?22:26,st=hs+3;for(let i=0;i<slots;i++){if(i<lives)drawLifeHeart(hx+hs/2,33,hs,false);else drawEmptyHeart(hx+hs/2,33,hs);hx+=st;}hx+=12;}/* ハートは 数字ではなく ❤️（ある分）と 白ハート（へった分）で 見せる。6つ以上は 7つ分の わく */if(!desertStage())put('STAGE',stage);if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}if(desertStage()){drawDocIcon(hx+12,36,1.15);hx+=30;put('',desertDocs()+'/3');}}}   // 画面上のダイヤも絵で描く
+    if(mode!=='title'){put('SCORE',score);{const slots=lives>MAX_LIVES?CAFE_MAX_LIVES:MAX_LIVES;const hs=slots>MAX_LIVES?22:26,st=hs+3;for(let i=0;i<slots;i++){if(i<lives)drawLifeHeart(hx+hs/2,33,hs,false);else drawEmptyHeart(hx+hs/2,33,hs);hx+=st;}hx+=12;}/* ハートは 数字ではなく ❤️（ある分）と 白ハート（へった分）で 見せる。6つ以上は 7つ分の わく */{const sn=sceneName();if(sn){x.font='900 22px system-ui';const fs=Math.max(15,Math.min(22,Math.floor(22*140/x.measureText(sn).width)));fancyText(sn,hx,40,fs,'white');x.font='900 '+fs+'px system-ui';hx+=x.measureText(sn).width+20;}else if(!desertStage())put('STAGE',stage);}if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}if(desertStage()){drawDocIcon(hx+12,36,1.15);hx+=30;put('',desertDocs()+'/3');}}}   // 画面上のダイヤも絵で描く
   if(mode==='game'){fancyText('コイン',22,72,16,'gold');x.font='900 16px system-ui';{const cx0=22+x.measureText('コイン').width+6,ct=String(coinProgress);fancyText(ct,cx0,72,20,'white');x.font='900 20px system-ui';const hx0=cx0+x.measureText(ct).width+26;fancyText('HI',hx0,72,16,'gold');fancyText(String(hiScore),hx0+28,72,20,newRecord?'gold':'white');if(desertStage()){x.font='900 20px system-ui';fancyText('ゴビの砂漠',hx0+28+x.measureText(String(hiScore)).width+24,72,16,'gold');}}const roomTimer=inBonus()&&!inTemple()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe',sec=Math.ceil((roomTimer?roomT:timeLeft)/60),warn=sec<=30&&!arenaOn&&!inBonus(),blink=warn&&Math.floor(Date.now()/250)%2;
     // タイム表示：大きな箱。ボス戦では「BONUS」（残り時間がボーナスになる）
     const bx0=arenaOn?420:610,by0=6,bw=arenaOn?165:170,bh=52;x.save();x.fillStyle=blink?'#e64040':(arenaOn||inBonus())?'#7a4a00cc':'#20304acc';x.beginPath();if(x.roundRect)x.roundRect(bx0,by0,bw,bh,12);else x.rect(bx0,by0,bw,bh);x.fill();
