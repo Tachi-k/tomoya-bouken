@@ -6693,22 +6693,47 @@ const GLOW_BALLOONS=[   // うしろの 列 → 前の 列（よし太くん・�
   {i:1,x:292,gy:482,R:90},{i:2,x:668,gy:482,R:90},{i:0,x:480,gy:470,R:106}];   // まん中の 3機は 大きく、絵が 人の 頭の 上に 見えるように
 function glowAmt(n,t){const all=(t%300)<70?Math.sin(Math.min(1,(t%300)/70)*Math.PI):0;   // 約5秒ごとに いっせいに 光る（グロー）
   const own=((t+n*47)%160)<38?Math.sin(((t+n*47)%160)/38*Math.PI):0;return Math.max(all,own*.85);}
-function fireworkAt(n,age,cx,cy){const pal=[['#ff5a8a','#ffd04a'],['#7ad8ff','#ffffff'],['#a0ff7a','#ffe06a'],['#ff9a3a','#ff4a4a'],['#c08aff','#7ad8ff'],['#ffffff','#ffd04a']][n%6],
-  k=Math.min(1,age/42),r=(30+(n%3)*25+70)*(1-Math.pow(1-k,3)),fade=Math.max(0,1-Math.max(0,age-30)/50);if(fade<=0)return;
-  const m=36;for(let q=0;q<m;q++){const a=q/m*Math.PI*2+n,ex=cx+Math.cos(a)*r,ey=cy+Math.sin(a)*r+age*age*.012;
-    x.strokeStyle=pal[q%2];x.globalAlpha=fade;x.lineWidth=2;x.beginPath();x.moveTo(cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62+age*age*.008);x.lineTo(ex,ey);x.stroke();ell(ex,ey,1.8,1.8,'#fff');}
+// ---- 本物らしい 花火（空気の 抵抗と 重力で 星が 飛び、尾を 引いて 消える。毎フレーム 計算で 出すので 状態を もたない）----
+function fwH(a,b){const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v);}
+const FW_TYPES=['peony','chrys','willow','ring','double','peony','chrys','crossette'];
+const FW_COLS=[['#ff3a5a','#ff9ab0'],['#3ad0ff','#e0f8ff'],['#7aff5a','#e8ffd0'],['#ffd23a','#fff2b0'],['#c05aff','#f0c8ff'],['#ff8a2a','#ffd0a0'],['#ffffff','#bfe6ff'],['#ff4ad0','#ffd0f0']];
+function fwPos(vx,vy,a,k,g){const e=(1-Math.exp(-k*a))/k;return [vx*e,vy*e+g*(a/k-e/k)];}   // 空気抵抗 k、重力 g
+function fwShell(n,t0,t){const age=t-t0;if(age<0)return;const type=FW_TYPES[n%FW_TYPES.length],col=FW_COLS[(n*5+3)%FW_COLS.length],cx=110+fwH(n,1)*740,cy=50+fwH(n,2)*110,rise=34;
+  if(age<rise){const k=age/rise,e=1-(1-k)*(1-k),sy=470,py=sy+(cy-sy)*e,px=cx+(fwH(n,3)-.5)*10*k;   // 打ち上げ：火の 粉を まいて のぼる
+    for(let q=0;q<10;q++){const qa=age-q*1.2;if(qa<0)break;const kk=qa/rise,ee=1-(1-kk)*(1-kk);x.globalAlpha=(1-q/10)*.8;ell(px+(fwH(n,q+9)-.5)*4,sy+(cy-sy)*ee+q*1.5,1.6,1.6,'#ffd9a0');}
+    x.globalAlpha=1;ell(px,py,2.2,2.2,'#fff6d8');return;}
+  const a=age-rise,big=type==='willow'?1.35:1;
+  if(a<10){const fl=x.createRadialGradient(cx,cy,0,cx,cy,220*big);fl.addColorStop(0,`rgba(255,245,220,${.42*(1-a/10)})`);fl.addColorStop(1,'rgba(255,245,220,0)');x.fillStyle=fl;x.fillRect(cx-230*big,cy-230*big,460*big,460*big);}   // ドンと 光る
+  const P=type==='ring'?56:type==='willow'?80:96,k=type==='willow'?.035:.06,g=type==='willow'?.06:.035,life=type==='willow'?150:type==='chrys'?95:78,trail=type==='willow'?18:type==='chrys'?12:6,sp=(type==='willow'?5.2:7.4)*(.85+fwH(n,6)*.35)*big;
+  if(a>life)return;
+  x.lineCap='round';const segs=new Map(),dots=new Map(),add=(m,key,arr)=>{let l=m.get(key);if(!l)m.set(key,l=[]);l.push(...arr);};   // 色と こさが 同じ ものを まとめて かく（軽く する）
+  for(let q=0;q<P;q++){let vx,vy;
+    if(type==='ring'){const an=q/P*Math.PI*2,tilt=.35+fwH(n,4)*.5;vx=Math.cos(an)*sp;vy=Math.sin(an)*sp*tilt;}
+    else{const z=fwH(n,q*3+7)*2-1,an=fwH(n,q*3+8)*Math.PI*2,r2=Math.sqrt(1-z*z)*sp*(.92+fwH(n,q*3+9)*.16);vx=Math.cos(an)*r2;vy=Math.sin(an)*r2;}   // 球に 広がる 星を 横から 見た 形
+    const inner=type==='double'&&q%3===0;if(inner){vx*=.5;vy*=.5;}
+    const lifeQ=life*(.8+fwH(n,q+31)*.3);if(a>lifeQ)continue;
+    const fade=Math.min(1,(lifeQ-a)/24),c=inner?col[1]:(type==='chrys'&&a>life*.5)?col[1]:type==='willow'?'#ffcf6a':col[0];
+    // 尾
+    let [px,py]=fwPos(vx,vy,a,k,g);
+    for(let s2=1;s2<=trail;s2++){const aa=Math.max(0,a-s2*1.6);const [ox,oy]=fwPos(vx,vy,aa,k,g);const lv=Math.round(fade*(1-s2/(trail+1))*(type==='willow'?.55:.7)*6);if(lv>0)add(segs,c+'|'+lv,[cx+px,cy+py,cx+ox,cy+oy]);px=ox;py=oy;if(aa<=0)break;}
+    // 星（終わりぎわは チカチカ）
+    const [sx,sy]=fwPos(vx,vy,a,k,g),tw=a>lifeQ*.6?(fwH(n*7+q,Math.floor(a/3))>.45?1:.15):1;
+    {const lv=Math.round(fade*tw*6);if(lv>0)add(dots,(a<8?'#ffffff':c)+'|'+lv,[cx+sx,cy+sy]);}
+    if(type==='crossette'&&a>30&&a<60&&q%4===0){for(let d=0;d<4;d++){const dd=d*Math.PI/2+.4,b2=a-30;x.globalAlpha=fade*(1-b2/30);ell(cx+sx+Math.cos(dd)*b2*1.4,cy+sy+Math.sin(dd)*b2*1.4+b2*b2*.01,1.5,1.5,col[1]);}}   // 星が 分かれる
+    if(type==='willow'&&a>40&&fwH(q,Math.floor(a/2))>.86){x.globalAlpha=fade;ell(cx+sx+(fwH(q,a)-.5)*8,cy+sy+(fwH(a,q)-.5)*8,1.2,1.2,'#fff8d8');}}   // パチパチ
+  x.lineWidth=type==='willow'?1.8:2.4;for(const [key,l] of segs){const [c,lv]=key.split('|');x.strokeStyle=c;x.globalAlpha=lv/6;x.beginPath();for(let i2=0;i2<l.length;i2+=4){x.moveTo(l[i2],l[i2+1]);x.lineTo(l[i2+2],l[i2+3]);}x.stroke();}
+  const dr=type==='willow'?2:2.8;for(const [key,l] of dots){const [c,lv]=key.split('|');x.fillStyle=c;x.globalAlpha=lv/6;x.beginPath();for(let i2=0;i2<l.length;i2+=2){x.moveTo(l[i2]+dr,l[i2+1]);x.arc(l[i2],l[i2+1],dr,0,7);}x.fill();}
   x.globalAlpha=1;}
+function fwSmoke(n,t0,t){const a=t-t0-34;if(a<0||a>420)return;const cx=110+fwH(n,1)*740+a*.05,cy=50+fwH(n,2)*110+a*.04,r=60+a*.35;   // 花火の あとの けむり（光に 照らされる）
+  const gl=x.createRadialGradient(cx,cy,0,cx,cy,r);gl.addColorStop(0,`rgba(150,140,170,${.10*(1-a/420)})`);gl.addColorStop(1,'rgba(150,140,170,0)');x.fillStyle=gl;x.fillRect(cx-r,cy-r,r*2,r*2);}
 function drawGlow(t){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03040f');g.addColorStop(.6,'#0a0d2a');g.addColorStop(1,'#1a1430');x.fillStyle=g;x.fillRect(0,0,W,H);
   for(let q=0;q<60;q++){x.globalAlpha=.3+.5*Math.abs(Math.sin(t*.03+q));x.fillStyle='#fff';x.fillRect((q*157)%W,(q*89)%260,1.5,1.5);}x.globalAlpha=1;
-  // 花火（うしろの 空）
-  x.save();x.globalCompositeOperation='lighter';
-  for(let n=Math.max(0,Math.floor((t-90)/22));n<=Math.floor(t/22);n++){const st=n*22,age=t-st;if(age<0)continue;const cx=120+((n*367)%720),cy=70+((n*151)%170),rise=Math.min(1,age/18);
-    if(age<18){x.strokeStyle='rgba(255,230,180,.8)';x.lineWidth=2;x.beginPath();x.moveTo(cx,cy+200*(1-rise)+20);x.lineTo(cx,cy+200*(1-rise));x.stroke();}else fireworkAt(n,age-18,cx,cy);
-    if(age>=18&&age<26){const fl=x.createRadialGradient(cx,cy,0,cx,cy,160);fl.addColorStop(0,'rgba(255,240,200,.25)');fl.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=fl;x.fillRect(cx-160,cy-160,320,320);}}
-  // しだれ柳の 大玉（ときどき）
-  {const ph=t%420;if(ph>40&&ph<220){const a=ph-40,cx=480,cy=110;for(let q=0;q<40;q++){const an=q/40*Math.PI*2,r=Math.min(200,a*4);x.strokeStyle=`rgba(255,220,150,${Math.max(0,.9-a/180)})`;x.lineWidth=1.6;x.beginPath();x.moveTo(cx+Math.cos(an)*r*.5,cy+Math.sin(an)*r*.5);x.quadraticCurveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r,cx+Math.cos(an)*r*1.05,cy+Math.sin(an)*r+a*a*.006);x.stroke();}}}
-  x.restore();
+  // 花火（うしろの 空）：ふつうの 玉が 次々に、約5秒ごとに 何発も いっしょに（スターマイン）
+  const shells=[];for(let n=0;n<=Math.floor(t/24)+1;n++){const st=n*24+Math.floor(fwH(n,5)*14);if(st<=t&&t-st<260)shells.push([n,st]);}
+  for(let m=0;m<=Math.floor(t/300);m++){const base=m*300+150;for(let q=0;q<5;q++){const st=base+q*7,n=1000+m*10+q;if(st<=t&&t-st<260)shells.push([n,st]);}}
+  for(const [n,st] of shells)fwSmoke(n,st,t);
+  x.save();x.globalCompositeOperation='lighter';for(const [n,st] of shells)fwShell(n,st,t);x.restore();
   // 会場の 地面
   const gg=x.createLinearGradient(0,440,0,H);gg.addColorStop(0,'#1c1622');gg.addColorStop(1,'#0c0a12');x.fillStyle=gg;x.fillRect(0,440,W,H-440);
   for(let q=0;q<10;q++){x.fillStyle='#22222c';x.fillRect(30+q*97,452,26,10);x.fillStyle='#ffe6a0';x.fillRect(32+q*97,456,3,2);}   // 遠くの 車
