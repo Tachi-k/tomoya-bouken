@@ -4865,7 +4865,7 @@ function drawBalloonRaw(part){const bx=goalBX(),lift=state==='goal'||state==='cl
 // キャラクターの見た目の大きさ（当たり判定は変えず、足もとを中心に絵だけ大きくする）
 const CHAR_SCALE=1.4;
 const VILLAGE_HERO_SCALE=2.1;   // ひだまり村では、村人に合わせて Tomoyaも大きく
-function drawScaled(cx,footY,fn,hero){const sc=inBasement&&(roomKind==='village'||roomKind==='cafe')?(hero?VILLAGE_HERO_SCALE:CHAR_SCALE):hero?CHAR_SCALE*HERO_GROW:CHAR_SCALE;x.save();x.translate(cx,footY);const grow=1.15;x.scale(sc*grow,sc*grow);x.translate(-cx,-footY);fn();x.restore();}
+function drawScaled(cx,footY,fn,hero){const sc=inBasement&&(roomKind==='village'||(roomKind==='cafe'&&!hero))?(hero?VILLAGE_HERO_SCALE:CHAR_SCALE):hero?CHAR_SCALE*HERO_GROW:CHAR_SCALE;x.save();x.translate(cx,footY);const grow=1.15;x.scale(sc*grow,sc*grow);x.translate(-cx,-footY);fn();x.restore();}
 // 敵キャラ：グラデーションの体・つやのある目・地面の影で立体的に（当たり判定は 32×32 のまま）
 const BOAR_SCALE=1.3;   // イノシシは ほかの敵より大きく描く
 function drawEnemy(e){
@@ -5421,7 +5421,8 @@ function drawCup(bx,by,rot,sc,kind,left,steam){if(kind==='beer'){drawBeer(bx,by,
   x.fillStyle='#e8dcc8';x.beginPath();x.ellipse(0,8,13,2.6,0,0,7);x.fill();   // ソーサー
   if(steam){const tt=Date.now()*.002;x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.4;for(let k=-1;k<=1;k++){const ph=(tt+k*.33)%1;x.globalAlpha=1-ph;x.beginPath();x.moveTo(k*4,-15-ph*10);x.bezierCurveTo(k*4+3,-18-ph*10,k*4-3,-21-ph*10,k*4,-24-ph*10);x.stroke();}x.globalAlpha=1;}
   x.restore();}
-function drawCafeFront(){const c=cafe;if(!c||!c.drink)return;const p=player,m=c.drink.t,lift=Math.min(1,m/30),tilt=m<40?lift*.6:m<140?.6+Math.min(1,(m-40)/90)*.5:Math.max(0,1.1-(m-140)/30*1.1),left=m<40?1:Math.max(0,1-(m-40)/100);
+function drawCafeFront(){const p=player,cx=p.x+p.w/2,fy=p.y+p.h,r=CHAR_SCALE*HERO_GROW/VILLAGE_HERO_SCALE;x.save();x.translate(cx,fy);x.scale(r,r);x.translate(-cx,-fy);drawCafeFront0();x.restore();}   // 喫茶店でも Tomoyaの 大きさは 外と同じ。カップも それに あわせて 小さく
+function drawCafeFront0(){const c=cafe;if(!c||!c.drink)return;const p=player,m=c.drink.t,lift=Math.min(1,m/30),tilt=m<40?lift*.6:m<140?.6+Math.min(1,(m-40)/90)*.5:Math.max(0,1.1-(m-140)/30*1.1),left=m<40?1:Math.max(0,1-(m-40)/100);
   const foot=p.y+p.h,hx=p.x+p.w/2;
   let cupX=hx+12,cupY=foot-(princessRound?58:66);
   if(!princessRound){   // Tomoya：カップの 右ふちを 立ち絵の 口元（絵の 上から 約3割）に 合わせる
