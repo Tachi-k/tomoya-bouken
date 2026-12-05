@@ -1310,7 +1310,7 @@ function updateObservatory(p){
     if(observatory.t%85===0)banner('星の門','ふたつの装置を 起動すると 開く',105);
     return;
   }
-  clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();
+  if(!practice){clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();}
   startTbc();
 }
 function drawObservatoryBg(){
@@ -3904,8 +3904,19 @@ function drawGameLogo(ly,t){
 // ===== 表紙（ページを ひらいた さいしょの 画面）：タップで オープニングの ムービー（音楽つき）を はじめる =====
 let coverT=0;
 // ?stage=desert で 開くと、表紙を タップしたら すぐ 砂漠の 周（3周目）から 始まる
+const START_OBSERVATORY=(()=>{try{return new URLSearchParams(location.search).get('stage')==='observatory'}catch(_){return false}})();
+function startObservatoryTest(){
+  stopEndSong();stopOpeningBgm();stopDemoBgm();
+  mode='game';practice=true;princessRound=false;desertRound=false;secondRound=false;
+  carry=null;roundBase=null;desertIntro=null;newRecord=false;
+  Math.random=realRandom;clearInput();
+  const button=document.getElementById('startBtn');if(button)button.style.display='none';
+  document.body.classList.add('practice');
+  reset();enterObservatory();
+  unlockAudio();mp3Load(mp3Get('desert'));bgmTick();
+}
 const START_DESERT=(()=>{try{return /[?&]stage=desert(&|$)/.test(location.search)}catch(_){return false}})();
-function startFromCover(){if(mode!=='cover')return;try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
+function startFromCover(){if(mode!=='cover')return;if(START_OBSERVATORY){startObservatoryTest();return;}try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
 // 表紙の 紙人形：Tomoyaの 絵を 大きく 描いて、白い 紙の ふちと 影を つけた 絵を 作っておく（絵の 読みこみが 終わってから）
 const coverDollCache={};
 // 作った 紙人形の 絵が 空っぽでないか（iPhoneは 裏で 絵を 消すことが ある／読みこみ途中だと 空になる）
@@ -6609,7 +6620,7 @@ mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オー
 requestAnimationFrame(loop);
 
 // キーボード
-document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else reset()}});
+document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&inObservatory())startObservatoryTest();else reset()}});
 document.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')keys.crouch=false;if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false;if([' ','arrowup','w'].includes(k))keys.jump=false});
 
 // 方向パッド：大きな ◀ ▶ の2つ。指を離さずスライドで左右を切り替え（ジャンプは右のジャンプボタンで）
