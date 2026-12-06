@@ -860,7 +860,7 @@ openingAudio.addEventListener('ended',()=>{openingBgmOn=false});
 const demoAudio=new Audio('audio/bgm-demo-v2.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
 let demoTryAt=0;
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
-function demoBgmCheck(){const want=mode==='title'&&!window.legendQuiet&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
+function demoBgmCheck(){const want=!cafePreview&&!cafePreviewChip&&mode==='title'&&!window.legendQuiet&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
   if(want&&demoAudio.paused){const now=Date.now();if(now-demoTryAt>1500){demoTryAt=now;demoAudio.muted=false;try{const pr=demoAudio.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
   else if(!want&&!demoAudio.paused)demoAudio.pause();}
 function stopDemoBgm(){try{demoAudio.pause();demoAudio.currentTime=0}catch(_){}}
@@ -1285,6 +1285,7 @@ function mp3Tick(){   // MP3の再生開始を確認してから通常BGMを止�
   return false;   // 読み込み中も通常BGMを継続する。
 }
 function bgmTick(){
+  if(cafePreviewTick())return;
   const s=currentSong();
   if(mp3Enabled&&mode==='game'&&musicOn&&!paused&&!document.hidden){
     // クリア画面とボス登場演出の間に、次の場面のアレンジ曲を先読みする。
@@ -2370,7 +2371,7 @@ function updateTempleGoal(p){
   state='goal';goalTick=0;goalSX=p.x;goalSY=p.y;balloonLift=0;balloonVy=0;
   p.vx=p.vy=0;p.facing=1;sound('jump');
 }
-function exitBasement(){const p=player,sf=surface,h=sf.hole,wasVillage=roomKind==='village',wasCafe=roomKind==='cafe',wasTemple=inTemple(),wasBonus=inBonus()&&!wasVillage&&!wasCafe&&!wasTemple,wasCloud=roomKind==='cloud';if(wasCafe){if(cafe&&cafe.linkOn){const info=document.getElementById('songInfo');if(info&&!endSong.on)info.hidden=true;}cafe=null;}
+function exitBasement(){cafePreviewStop();const p=player,sf=surface,h=sf.hole,wasVillage=roomKind==='village',wasCafe=roomKind==='cafe',wasTemple=inTemple(),wasBonus=inBonus()&&!wasVillage&&!wasCafe&&!wasTemple,wasCloud=roomKind==='cloud';if(wasCafe){if(cafe&&cafe.linkOn){const info=document.getElementById('songInfo');if(info&&!endSong.on)info.hidden=true;}cafe=null;}
   if(wasBonus)finishBonus();talk=null;if(wasVillage){bannerT=0;mealStreak=0;}
   platforms=sf.platforms;coins=sf.coins;enemies=sf.enemies;items=sf.items;spots=sf.spots;world=sf.world;camera=sf.camera;
   holes=h?sf.holes.filter(x=>x!==h):sf.holes;inBasement=false;surface=null;parts=[];roomKind='basement';balls=[];cannonWarn=null;cannonShot=null;cannonT=Math.max(cannonT,240);
@@ -2393,9 +2394,7 @@ function enterCafe(){const p=player;
   talk=null;cafe={w:{x:250,f:1,t:0,tx:null,idle:40,phase:'',walk:false},wmsg:'',wmsgT:0,t:0,asked:false,songAt:0,msg:princessRound?'これは 姫さま！ ようこそ いらっしゃいました':'いらっしゃい。ゆっくり していって',msgT:140,order:null,drink:null};
   p.x=CAFE_DOOR_X+24;p.y=ground-p.h;p.vx=0;p.vy=0;p.on=true;p.hole=null;p.kickT=0;p.facing=1;lastSafeX=p.x;
   playVillageSound('door-open');}
-function cafeAsk(){cafe.asked=true;talk=null;
-  const after=yes=>{cafe.msg=princessRound?(yes?'ありがとうございます！「雪原の気球」という 曲です':'かしこまりました。ごゆっくり どうぞ'):(yes?'そうこなくっちゃ！「雪原の気球」って 曲なんだ':'わかったよ。ゆっくり していってね');cafe.msgT=200;cafe.songAt=yes?cafe.t+70:0;tone(yes?880:330,.08,'square',.04);};
-  openMenu(princessRound?'いい曲が 入ったのですが 聞きませんか？':'いい曲 入ったんだけど 聞かない？',[{name:'聞く'},{name:'聞かない'}],it=>after(it.name==='聞く'),()=>after(false),true);}
+function cafeAsk(){cafePreviewOpen();}
 // 喫茶店の中の うごき（true を返したら update を ここで おわる）
 function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/2,upNow=keys.jump||padJump||interactDig,up=upNow&&!p.prevCafeUp;p.prevCafeUp=upNow;
   if(c.songAt&&c.t>=c.songAt){c.songAt=0;startEndSong('cafe');c.songT=1;}
@@ -7239,4 +7238,50 @@ updateBgmButton();
 // 全画面ボタン（対応端末のみ：主にAndroid）
 const fs=document.getElementById('fs'),root=document.documentElement;
 if(root.requestFullscreen&&document.fullscreenEnabled){fs.style.display='block';fs.addEventListener('click',async()=>{try{await root.requestFullscreen();await screen.orientation?.lock?.('landscape')}catch(_){}});document.addEventListener('fullscreenchange',()=>fs.style.display=document.fullscreenElement?'none':'block')}
+
+let cafePreview=null,cafePreviewPanel=null,cafePreviewChip=null,cafePreviewNext=0,cafePreviewStep=0;
+function cafePreviewStop(close=true){
+ if(cafePreview){cafePreview.pause();cafePreview.removeAttribute('src');cafePreview.load();cafePreview=null;}
+ cafePreviewChip=null;cafePreviewNext=0;bgmNext=0;curSong=null;
+ if(cafePreviewPanel){if(close){cafePreviewPanel.remove();cafePreviewPanel=null;}else cafePreviewPanel.querySelector('[data-status]').textContent='停止中';}
+}
+function cafePreviewTick(){
+ if(!cafePreviewPanel)return false;
+ if(!inBasement||roomKind!=='cafe'||state!=='play'||!player||Math.abs(player.x+player.w/2-CAFE_MASTER_X)>=200||document.hidden){cafePreviewStop();return false;}
+ if(!cafePreview&&!cafePreviewChip)return false;
+ if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}stopDemoBgm();bgmNext=0;
+ if(cafePreview)cafePreview.muted=!musicOn;
+ if(cafePreviewChip&&musicOn&&audioCtx&&audioCtx.state==='running'){
+ const song=SONGS[cafePreviewChip],now=audioCtx.currentTime;
+ if(!cafePreviewNext||cafePreviewNext<now)cafePreviewNext=now+.04;
+ while(cafePreviewNext<now+.12){const d=song.dur();if(!Number.isFinite(d)||d<=0)break;song.step(cafePreviewStep,cafePreviewNext,d);cafePreviewNext+=d;cafePreviewStep=(cafePreviewStep+1)%song.len;}
+ }else cafePreviewNext=0;
+ return true;
+}
+function cafePreviewOpen(){
+ if(cafePreviewPanel)return;
+ cafe.asked=true;talk=null;cafe.songAt=0;cafe.songT=0;
+ const labels={field1:'ステージ1',field:'ステージ1',field2:'ステージ2',boss:'ボス戦',temple:'地下神殿',bonus:'ボーナスステージ',village:'ひだまり村',ending:'一人エンディング',wedding:'二人エンディング',rare:'レアエンディング',homecoming:'帰郷',princess1:'姫のワルツ',princess2:'姫の冒険',princessBoss:'姫のボス戦',desert:'ゴビの砂漠',basement:'地下通路'};
+ const tracks=[['オープニング','audio/bgm-opening-v2.mp3'],['デモ','audio/bgm-demo-v2.mp3'],...Object.entries(MP3_BGM).map(([k,v])=>[labels[k]||k,v.src]),['雪原の気球','audio/ending-song.mp3'],['雪原の気球（スカ）','audio/雪原の気球スカ.mp3'],...Object.keys(SONGS).map(k=>[(labels[k]||k)+'（ゲーム音源）',null,k])];
+ const panel=document.createElement('section');cafePreviewPanel=panel;panel.setAttribute('aria-label','BGM試聴');
+ panel.style.cssText='position:fixed;z-index:9999;top:8%;left:50%;transform:translateX(-50%);width:min(76vw,420px);max-height:65vh;display:flex;flex-direction:column;gap:6px;padding:12px;background:#38251b;color:#fff4dc;border:2px solid #d9b77b;border-radius:14px;box-shadow:0 4px 20px #0009;font: bold 15px system-ui;box-sizing:border-box;';
+ const heading=document.createElement('div');heading.textContent='喫茶 雪あかり — BGM試聴';panel.append(heading);
+ const status=document.createElement('div');status.dataset.status='';status.textContent='曲を選んでください（無料）';panel.append(status);
+ const list=document.createElement('div');list.style.cssText='overflow-y:auto;min-height:0;display:grid;gap:5px;touch-action:pan-y;';panel.append(list);
+ function button(label,fn,parent){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;padding:6px;color:#38251b;background:#fff0d2;border:1px solid #d9b77b;border-radius:7px;font:bold 14px system-ui;touch-action:manipulation;';b.addEventListener('click',fn);parent.append(b);}
+ for(const [label,src,chip] of tracks)button(label,()=>{
+ cafePreviewStop(false);unlockAudio();status.textContent='再生中：'+label;
+ if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}stopDemoBgm();
+ if(chip){cafePreviewChip=chip;cafePreviewStep=0;return;}
+ const a=new Audio(src);cafePreview=a;a.muted=!musicOn;a.volume=0.8;
+ a.addEventListener('ended',()=>{if(cafePreview===a)cafePreviewStop(false);});
+ const fail=()=>{if(cafePreview===a){cafePreviewStop(false);status.textContent='再生できません：'+label;}};
+ a.addEventListener('error',fail);const pr=a.play();if(pr&&pr.catch)pr.catch(fail);
+ },list);
+ const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;justify-content:center';panel.append(controls);
+ button('停止',()=>cafePreviewStop(false),controls);button('閉じる',()=>cafePreviewStop(),controls);
+ for(const event of ['pointerdown','pointerup','click','touchstart','touchend','keydown','keyup'])panel.addEventListener(event,e=>e.stopPropagation());
+ document.body.append(panel);
+}
+
 </script><canvas id="credCv"></canvas></body></html>
