@@ -7070,20 +7070,19 @@ dpad.addEventListener('pointermove',e=>{if(e.pointerId===dpadId)dpadSet(e)});
 function holdButton(el,down,up){let id=null;el.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='cover'){startFromCover();return;}if(mode==='title')return;unlockAudio();if(howto){setPause(false);return}id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}el.classList.add('on');down()});const end=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove('on');up()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,end))}
 holdButton(document.getElementById('crouch'),()=>{keys.crouch=true},()=>{keys.crouch=false});
 holdButton(document.getElementById('jump'),()=>keys.jump=true,()=>keys.jump=false);
-// 見えない ボタン：ボタンの 絵の ない ところを さわっても 操作できる（画面の 左半分＝◀▶、右半分＝ジャンプ）
+// 見えない ボタン：ボタンの ない ところを さわると、画面の 左半分＝左へ、右半分＝右へ。
+// 指を 横に すべらせると 向きが かわり、上へ すべらせると ジャンプ（押している 間）、下へ すべらせると しゃがむ
 {const zones=new Map();const skip=t=>t.closest('button,a,input,dialog,#dpad,.topbtns,#songInfo,#rankBox,#nameBox,#howBox,.rk-panel');
   const ok=()=>mode==='game'&&state==='play'&&!(typeof paused!=='undefined'&&paused)&&!(typeof nameOpen!=='undefined'&&nameOpen)&&!(typeof howto!=='undefined'&&howto);
   const setDir=d=>{keys.left=d<0;keys.right=d>0;dl.classList.toggle('on',d<0);dr.classList.toggle('on',d>0);};
+  const refresh=()=>{let d=0,j=false,cr=false;for(const z of zones.values()){if(z.d)d=z.d;if(z.up)j=true;if(z.down)cr=true;}if(dpadId===null)setDir(d);
+    keys.jump=j||document.getElementById('jump').classList.contains('on')&&keys.jump;keys.crouch=cr;document.getElementById('crouch').classList.toggle('on',cr);};
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!ok()||skip(e.target))return;if(e.target===c){const r=c.getBoundingClientRect();if(e.clientY<r.top+r.height*.2)return;}   // ゲーム画面の 上の 方（スコアの あたり）を タップすると 今までどおり 一時停止
-    e.stopPropagation();const left=e.clientX<innerWidth/2;
-    if(left){const d=e.clientX<innerWidth/4?-1:1;zones.set(e.pointerId,{left:true,ax:e.clientX,sy:e.clientY,d});setDir(d);}
-    else{zones.set(e.pointerId,{left:false});keys.jump=true;document.getElementById('jump').classList.add('on');}},true);
-  document.addEventListener('pointermove',e=>{const z=zones.get(e.pointerId);if(!z||!z.left)return;
-    if(Math.abs(e.clientX-z.ax)>16){z.d=Math.sign(e.clientX-z.ax);z.ax=e.clientX;setDir(z.d);}   // 指を すべらせて 向きを 切りかえ
-    const down=e.clientY-z.sy>40;if(down!==!!z.crouch){z.crouch=down;keys.crouch=down;document.getElementById('crouch').classList.toggle('on',down);}},true);   // 下へ すべらせると しゃがむ
-  const end=e=>{const z=zones.get(e.pointerId);if(!z)return;zones.delete(e.pointerId);
-    if(z.left){if(![...zones.values()].some(v=>v.left)&&dpadId===null)setDir(0);if(z.crouch){keys.crouch=false;document.getElementById('crouch').classList.remove('on');}}
-    else if(![...zones.values()].some(v=>!v.left)){keys.jump=false;document.getElementById('jump').classList.remove('on');}};
+    e.stopPropagation();zones.set(e.pointerId,{ax:e.clientX,sx:e.clientX,sy:e.clientY,d:e.clientX<innerWidth/2?-1:1});refresh();},true);
+  document.addEventListener('pointermove',e=>{const z=zones.get(e.pointerId);if(!z)return;
+    if(Math.abs(e.clientX-z.ax)>18){z.d=Math.sign(e.clientX-z.ax);z.ax=e.clientX;}
+    const dy=e.clientY-z.sy;z.up=dy<-30;z.down=dy>40;refresh();},true);
+  const end=e=>{if(!zones.has(e.pointerId))return;zones.delete(e.pointerId);refresh();if(!zones.size&&dpadId===null)setDir(0);};
   for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,end,true);}
 holdButton(document.getElementById('dig'),()=>{dig();},()=>{}); // 1タップにつき1回だけ掘る。デモAIの自動掘削は維持
 
