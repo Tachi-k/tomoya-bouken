@@ -2116,7 +2116,30 @@ function queenFight(p,oldY){const b=boss;b.t++;if(b.inv>0)b.inv--;if(b.flash>0)b
  if(b.inv<=0&&p.vy>0&&oldY+p.h<=headY+16&&feet>=headY&&overHead){b.hp--;b.inv=48;b.flash=35;p.vy=-13;p.inv=Math.max(p.inv,90);score+=500;playBossStomp(b.hp<=0);if(b.hp<=0){rocks=[];bgo('dead');freezeBossFinisher();}else{boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);bgo('walk');banner('','あと '+b.hp+'回！',90);}}
  for(const r of rocks){r.x+=r.vx;if(Math.hypot(cx-r.x,p.y+p.h/2-r.y)<r.r+22){if(doubleJumpActive(p)){r.dead=true;boom(r.x,r.y,8,['#eac4ff','#fff']);}else if(p.inv<=0){r.dead=true;die('魔法弾に当たった！');}}if(r.x<AX||r.x>AX+960)r.dead=true;}rocks=rocks.filter(r=>!r.dead);
 }
+const QUEEN_SPRITE=new Image();
+QUEEN_SPRITE.src='img/queen-nox.png';
+function drawQueenSprite(b){
+  const cx=b.x+b.w/2,feet=b.y+b.h;
+  const height=(b.h+23)*QUEEN_SCALE,width=height*QUEEN_SPRITE.naturalWidth/QUEEN_SPRITE.naturalHeight;
+  const left=cx-width*.5,top=feet-height*.966;
+  x.save();
+  if(b.st==='dead')x.globalAlpha=Math.max(0,1-b.t/130);
+  ell(cx,feet+2,50,7,'#0a0715a8');
+  x.drawImage(QUEEN_SPRITE,left,top,width,height);
+  if(b.st==='throw'){
+    const px=left+width*.72,py=top+height*.232,r=22+Math.sin(b.t*.25)*3;
+    const glow=x.createRadialGradient(px,py,0,px,py,r);
+    glow.addColorStop(0,'#f7d8ff99');glow.addColorStop(1,'#a044ff00');
+    x.fillStyle=glow;x.fillRect(px-r,py-r,r*2,r*2);
+  }
+  if(b.flash>0&&b.flash%6>=3){
+    x.globalAlpha*=.2;
+    ell(cx,queenArtY(b,47),29,39,'#ead6ff');
+  }
+  x.restore();
+}
 function drawQueen(b){
+  if(QUEEN_SPRITE.complete&&QUEEN_SPRITE.naturalWidth&&QUEEN_SPRITE.naturalHeight){drawQueenSprite(b);return;}
   const cx=b.x+b.w/2,cy=b.y,h=b.h,casting=b.st==='throw',side=b.st==='walk',d=b.dir||-1;
   const t=Date.now(),castLight=casting?.75+.25*Math.sin(t*.02):.45,wv=Math.sin(t*.006);
   x.save();x.translate(cx,cy+h);x.scale(QUEEN_SCALE,QUEEN_SCALE);x.translate(0,-h);
