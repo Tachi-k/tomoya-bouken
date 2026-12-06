@@ -2112,14 +2112,19 @@ function queenAttack(b,p){
   const attack=next[Math.floor(Math.random()*next.length)];
   b.lastAttack=attack;b.dir=Math.sign(dx)||b.dir;
   if(attack==='warp'){
-    const points=[105,245,395,575,745].map(offset=>AX+offset);
-    const away=points.filter(px=>Math.abs(px-b.x)>150);
-    const safe=away.filter(px=>Math.abs(px+b.w/2-pc)>125);
-    const available=safe.length?safe:away;
-    const fresh=available.filter(px=>px!==b.lastWarpX);
-    const flank=pc-Math.sign(p.vx||dx)*220-b.w/2;
-    const best=(fresh.length?fresh:available).sort((u,v)=>Math.abs(u-flank)-Math.abs(v-flank)).slice(0,2);
-    b.warpX=best[Math.floor(Math.random()*best.length)];b.lastWarpX=b.warpX;
+    const motion=Math.sign(p.vx),side=motion||Math.sign(dx)||1;
+    const ahead=Math.max(-90,Math.min(90,p.vx*17));
+    const predicted=Math.max(AX+65,Math.min(AX+895,pc+ahead));
+    const low=AX+90+b.w/2,high=AX+870-b.w/2;
+    const points=[112,146,182].flatMap(gap=>[side,-side].map(d=>Math.max(low,Math.min(high,predicted+d*gap))));
+    const unique=[...new Set(points)];
+    const safe=unique.filter(px=>Math.abs(px-pc)>=88&&Math.abs(px-bc)>=125);
+    const usable=safe.length?safe:unique.filter(px=>Math.abs(px-pc)>=76);
+    const fresh=usable.filter(px=>b.lastWarpX==null||Math.abs(px-b.w/2-b.lastWarpX)>=24);
+    const preferred=predicted+side*126;
+    const options=(fresh.length?fresh:usable).sort((u,v)=>Math.abs(u-preferred)-Math.abs(v-preferred)).slice(0,2);
+    const target=options.length?options[Math.floor(Math.random()*options.length)]:Math.abs(high-pc)>Math.abs(low-pc)?high:low;
+    b.warpX=target-b.w/2;b.lastWarpX=b.warpX;
     tone(230,.45,'sine',.055,0,510);
   }else if(attack==='dashReady'||attack==='jumpReady'){
     if(attack==='jumpReady'&&above&&distance<120)b.dir=-b.dir;
@@ -2164,7 +2169,9 @@ function queenFight(p,oldY){
     }
     return;
   }
-  if(b.st==='walk'){
+  if(b.st==='walk'&&b.warpEcho){
+    if(b.t>=QUEEN_WARP_TAIL){b.warpEcho=null;queenAttack(b,p);}
+  }else if(b.st==='walk'){
     b.x+=b.dir*2.35;
     if(b.x<=left||b.x>=right){
       b.x=Math.max(left,Math.min(right,b.x));b.dir=b.x===left?1:-1;
@@ -2202,7 +2209,6 @@ function queenFight(p,oldY){
     b.x=Math.max(left,Math.min(right,b.x+b.dir*12.7));
     if(b.t>=21||b.x===left||b.x===right)bgo('recover');
   }else if(b.st==='recover'&&b.t>=58)bgo('walk');
-  if(b.st==='walk'&&b.t>=QUEEN_WARP_TAIL)b.warpEcho=null;
 
   const bc=b.x+b.w/2;
   if(b.lastQueenHole&&(bc<b.lastQueenHole.x-12||bc>b.lastQueenHole.x+b.lastQueenHole.w+12))b.lastQueenHole=null;
@@ -2219,13 +2225,13 @@ function queenFight(p,oldY){
   const overHead=Math.abs(cx-(b.x+b.w/2))<26*QUEEN_SCALE+p.w/2;
   if(b.inv<=0&&(p.vy>0||p.y>oldY)&&oldY+p.h<=headY+16&&feet>=headY-3&&overHead){
     b.hp--;b.inv=48;b.flash=35;p.vy=-13;p.on=false;p.canCut=false;p.inv=Math.max(p.inv,90);score+=500;
-    playBossStomp(b.hp<=0);
-    if(b.hp<=0){rocks=[];b.warpEcho=null;b.queenHole=null;bgo('dead');freezeBossFinisher();return;}
+    playBossStomp(b.hp<=0);b.warpEcho=null;
+    if(b.hp<=0){rocks=[];b.queenHole=null;bgo('dead');freezeBossFinisher();return;}
     boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);
     if(b.st==='queenTrapped')escapeQueenHole(b);
     else if(b.st!=='queenJump')bgo('recover');
     banner('','あと '+b.hp+'回！',90);
-  }else if(p.inv<=0&&queenTouchesPlayer(b,p)){
+  }else if(p.inv<=0&&!(b.warpEcho&&b.t<10)&&queenTouchesPlayer(b,p)){
     die(b.st==='queenDash'?'女王の突進に 当たった！':'女王に ぶつかった！');return;
   }
   for(const r of rocks){
