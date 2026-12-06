@@ -2044,8 +2044,7 @@ function bossLevel(){if(mode==='title')return 'demo';if(practice)return 'practic
   let lv;for(let k=0;k<10;k++){const r=Math.random();lv=r<.6?'normal':'smart';   // いまは ふつう60%・かしこい40%（さいきょう・でんせつは 一旦 おやすみ。もどすときは 前の行：r<.1?'legend':r<.55?'normal':r<.8?'smart':'super'）
     if(!((lv==='super'||lv==='legend')&&(lastBossLv==='super'||lastBossLv==='legend')))break;}   // 強いボス（さいきょう・でんせつ）は2回続けて出ない
   lastBossLv=lv;return lv}
-function bossStars(){const lv=boss&&boss.lv;return lv==='practice'?'れんしゅう よわよわ':lv==='legend'?'でんせつ ★★★★★':lv==='super'?'さいきょう ★★★★':lv==='smart'?'かしこい ★★★':lv==='normal'?'ふつう ★★':lv==='weak'?'よわい ★':''}
-function bossTip(){if(practice)return 'れんしゅう！ 大王は こうげき してこないよ';if(boss&&boss.lv==='weak'&&!princessRound)return '大王は 前の たたかいで つかれている…！ チャンスだ！';return boss&&boss.lv==='legend'?'伝説の 黒大王が あらわれた！ 体力7・穴をほとんど よける…！':boss&&boss.lv==='super'?'さいきょうの大王だ！ すばやく、穴もよく見ている…！':boss&&boss.lv==='smart'?'大王が かしこくなった！ 穴をよけることも…':boss&&boss.lv==='weak'?'大王は ちょっと おつかれ気味…？ 穴に落として ふめ！':'穴を掘って 大王を落とし、頭をふめ！'}
+function bossTip(){return practice?'れんしゅう！ 大王は こうげき してこないよ':'穴を掘って 大王を落とし、頭をふめ！'}
 function bgo(st){boss.st=st;boss.t=0}
 function throwRock(p){if(boss.noProjectiles)return;const b=boss,sx=b.x+b.w/2,sy=b.y+10,T=48+Math.random()*16,K=bossK(),tx=p.x+p.w/2+(p.vx||0)*T*K.lead*.8+(Math.random()-.5)*K.spread,ty=ground-14,g=.35;rocks.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-.5*g*T*T)/T,r:13});sound('throw')}
 function bossEscape(){const b=boss;holes=holes.filter(h=>h!==b.hole);b.hole=null;b.y=ground-b.h;b.vy=-15;b.vx=b.x+b.w/2<AX+480?4.5:-4.5;bgo('escape')}
@@ -6313,7 +6312,7 @@ function draw(){
   if(!bossIntroLong())hudT(hint,22,mode==='game'?98:100);
   if(practice&&arenaOn&&boss&&boss.st!=='dead'&&boss.st!=='intro'&&!(bannerT>0&&(bannerText||bannerSub))){const done=holes.some(h=>h.stage===3&&h.x>AX),st=boss.st==='stun';x.save();x.textAlign='center';   // れんしゅうの 手順を 大きく 出す
     fancyText(st?'③ いまだ！ ⬆ジャンプで 頭を ふめ！':done?'② 穴が できた！ 大王が 落ちるのを まとう':'① 大王の 前で ⛏掘る を 1回',W/2,178,st?30:26,st?'red':'gold');fancyText('のこり '+boss.hp+'回 ふめば クリア',W/2,212,18,'white');x.restore();}
-  if(arenaOn&&boss&&boss.st!=='dead'&&!bossIntroLong()){fancyText(boss.lv==='legend'?'黒大王 ドリモグ':'モグラ大王 ドリモグ',595,28,20,boss.lv==='legend'?'blue':'red');if(bossStars()){x.save();x.textAlign='right';fancyText(bossStars(),940,28,16,boss.lv==='legend'?'gold':boss.lv==='super'||boss.lv==='smart'?'red':boss.lv==='weak'?'blue':'gold');x.restore();}x.fillStyle='#0006';x.fillRect(595,36,345,20);x.fillStyle='#e64040';x.fillRect(597,38,341*boss.hp/(boss.maxHp||3),16);x.strokeStyle='#0008';x.lineWidth=2;{const n=boss.maxHp||3;for(let k=1;k<n;k++){const lx=597+341*k/n;x.beginPath();x.moveTo(lx,38);x.lineTo(lx,54);x.stroke();}}x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(595,36,345,20);}
+  if(arenaOn&&boss&&boss.st!=='dead'&&!bossIntroLong()){fancyText(boss.lv==='legend'?'黒大王 ドリモグ':'モグラ大王 ドリモグ',595,28,20,boss.lv==='legend'?'blue':'red');}
   x.restore();
   // ボス登場の演出：暗くなる空と赤い警告 → 地面のひびから光 → 白い閃光で大王が飛び出す → 雄たけびの衝撃波 → 名前のカットイン
   if(bossIntroLong()){const T=boss.t,ph=boss.phase,P=boss.pt||0,bar=Math.min(1,T/25)*52,cx=boss.x+boss.w/2-camera,now=Date.now();
