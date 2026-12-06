@@ -2124,7 +2124,17 @@ function queenAttack(b,p){
     const preferred=predicted+side*126;
     const options=(fresh.length?fresh:usable).sort((u,v)=>Math.abs(u-preferred)-Math.abs(v-preferred)).slice(0,2);
     const target=options.length?options[Math.floor(Math.random()*options.length)]:Math.abs(high-pc)>Math.abs(low-pc)?high:low;
-    b.warpX=target-b.w/2;b.lastWarpX=b.warpX;
+    const feet=p.y+p.h;
+    const ledges=platforms.filter(ledge=>ledge.y<ground-45&&ledge.y>=235&&ledge.w>=70&&
+      ledge.x>=AX&&ledge.x+ledge.w<=AX+960&&Math.abs(ledge.x+ledge.w/2-pc)>=86);
+    const ledge=ledges.sort((u,v)=>Math.abs(u.x+u.w/2-predicted)-Math.abs(v.x+v.w/2-predicted))[0];
+    const highJump=!p.on&&feet<ground-65;
+    const standOnLedge=ledge&&!highJump&&(feet<ground-42||Math.random()<.32);
+    const airWarp=!standOnLedge&&(highJump||Math.random()<.2);
+    b.warpPerch=standOnLedge?ledge:null;
+    b.warpX=(standOnLedge?ledge.x+ledge.w/2:target)-b.w/2;
+    b.warpFeet=standOnLedge?ledge.y:airWarp?Math.max(245,Math.min(ground-82,feet+22)):ground;
+    b.lastWarpX=b.warpX;
     tone(230,.45,'sine',.055,0,510);
   }else if(attack==='dashReady'||attack==='jumpReady'){
     if(attack==='jumpReady'&&above&&distance<120)b.dir=-b.dir;
@@ -2170,7 +2180,12 @@ function queenFight(p,oldY){
     return;
   }
   if(b.st==='walk'&&b.warpEcho){
-    if(b.t>=QUEEN_WARP_TAIL){b.warpEcho=null;queenAttack(b,p);}
+    if(b.t>=QUEEN_WARP_TAIL){
+      b.warpEcho=null;
+      if(b.warpPerch)bgo('throw');
+      else if(b.y<top){throwQueenSeal(b,p);b.vy=1;b.landed=false;bgo('queenJump');}
+      else queenAttack(b,p);
+    }
   }else if(b.st==='walk'){
     b.x+=b.dir*2.35;
     if(b.x<=left||b.x>=right){
@@ -2179,10 +2194,16 @@ function queenFight(p,oldY){
     if(b.t>86)queenAttack(b,p);
   }else if(b.st==='throw'){
     if((b.t===38||b.hp===1&&b.t===62)&&rocks.length<3)throwQueenSeal(b,p);
-    if(b.t>83)bgo('walk');
+    if(b.t>83){
+      if(b.warpPerch){
+        b.warpPerch=null;b.vy=-5;b.landed=false;
+        b.dir=b.x+b.w/2<AX+480?1:-1;bgo('queenJump');
+      }else bgo('walk');
+    }
   }else if(b.st==='warp'&&b.t>=QUEEN_WARP_WARN){
-    b.warpEcho={from:b.x+b.w/2,to:b.warpX+b.w/2};
-    b.x=b.warpX;b.dir=Math.sign(cx-(b.x+b.w/2))||b.dir;bgo('walk');
+    const feetAtDestination=b.warpFeet??ground;
+    b.warpEcho={from:b.x+b.w/2,fromFeet:b.y+b.h,to:b.warpX+b.w/2,toFeet:feetAtDestination};
+    b.x=b.warpX;b.y=feetAtDestination-b.h;b.landed=!!b.warpPerch||feetAtDestination===ground;b.dir=Math.sign(cx-(b.x+b.w/2))||b.dir;bgo('walk');
     tone(590,.22,'triangle',.065,0,175);
   }else if(b.st==='jumpReady'&&b.t>=21){
     b.vy=-12;b.landed=false;bgo('queenJump');sound('jump');
@@ -2229,6 +2250,7 @@ function queenFight(p,oldY){
     if(b.hp<=0){rocks=[];b.queenHole=null;bgo('dead');freezeBossFinisher();return;}
     boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);
     if(b.st==='queenTrapped')escapeQueenHole(b);
+    else if(b.y<top&&b.st!=='queenJump'){b.warpPerch=null;b.vy=1;b.landed=false;bgo('queenJump');}
     else if(b.st!=='queenJump')bgo('recover');
     banner('','あと '+b.hp+'回！',90);
   }else if(p.inv<=0&&!(b.warpEcho&&b.t<10)&&queenTouchesPlayer(b,p)){
@@ -2276,9 +2298,9 @@ function drawQueenSprite(b){
   }
   x.restore();
 }
-function drawQueenPortal(cx,t,alpha){
+function drawQueenPortal(cx,t,alpha,feet=ground){
   const r=65;
-  x.save();x.globalAlpha*=alpha;x.translate(cx,ground-65);x.scale(.65,1.35);
+  x.save();x.globalAlpha*=alpha;x.translate(cx,feet-65);x.scale(.65,1.35);
   const glow=x.createRadialGradient(0,0,0,0,0,r);
   glow.addColorStop(0,'#f8efff');glow.addColorStop(.35,'#c78aff9c');glow.addColorStop(1,'#692cb000');
   x.fillStyle=glow;x.fillRect(-r,-r,r*2,r*2);
@@ -2300,12 +2322,12 @@ function drawQueen(b){
   }
   if(b.st==='warp'){
     const opacity=Math.min(.82,.23+b.t*.015);
-    drawQueenPortal(b.x+b.w/2,b.t,opacity);
-    drawQueenPortal(b.warpX+b.w/2,-b.t,opacity*.68);
+    drawQueenPortal(b.x+b.w/2,b.t,opacity,b.y+b.h);
+    drawQueenPortal(b.warpX+b.w/2,-b.t,opacity*.68,b.warpFeet);
   }else if(b.st==='walk'&&b.warpEcho&&b.t<QUEEN_WARP_TAIL){
     const opacity=.7*(1-b.t/QUEEN_WARP_TAIL);
-    drawQueenPortal(b.warpEcho.from,b.t,opacity*.7);
-    drawQueenPortal(b.warpEcho.to,-b.t,opacity);
+    drawQueenPortal(b.warpEcho.from,b.t,opacity*.7,b.warpEcho.fromFeet);
+    drawQueenPortal(b.warpEcho.to,-b.t,opacity,b.warpEcho.toFeet);
   }
   x.save();
   if(b.st==='warp'&&Math.floor(b.t/12)%2)x.globalAlpha*=.42;
