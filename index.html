@@ -6661,7 +6661,7 @@ function festBalloon(b,cx,mouthY,R,tilt,flame){   // mouthY：気球の口の �
 }
 // 場面の 流れ（約35秒で くり返し）：A 地上で 気球が 次々に 飛びたつ → B カメラが 空へ あがる → C 空からの ドローン映像
 const FEST_LAUNCH=[{x:170,s:1.12},{x:760,s:1.08},{x:40,s:.72},{x:300,s:1.1},{x:640,s:1.0},{x:150,s:.8},{x:820,s:.95},{x:470,s:.75},{x:90,s:.62},{x:720,s:.7},{x:560,s:1.15},{x:900,s:.6},{x:250,s:.66}];
-const FEST_A=1000,FEST_B=1220,FEST_G=2160,FEST_END=3480;   // FEST_G から：夜の バルーングロー と 花火
+const FEST_A=1000,FEST_B=1220,FEST_H=2160,FEST_G=2160+600,FEST_END=3480+600;   // FEST_H から：かぼちゃの 気球が 飛ぶ カット（Tomoya版だけ）、FEST_G から：夜の バルーングロー と 花火   // FEST_G から：夜の バルーングロー と 花火
 function festCt(){return festT0===null?0:(endT-festT0)%FEST_END;}
 function festPan(){if(!festOn()||festT0===null)return 0;const ct=festCt();if(ct<FEST_A-120||ct>=FEST_G)return 0;if(ct>=FEST_B)return 900;const k=(ct-(FEST_A-120))/(FEST_B-(FEST_A-120));return 900*(k*k*(3-2*k));}   // 空へ ゆっくり パン
 // ドローン映像の 地上（雪の 田んぼ・信濃川・道・家・林）
@@ -6769,15 +6769,28 @@ function drawGlow(t){
   // 見物の 人たちの シルエット
   x.fillStyle='#07060c';for(let q=0;q<46;q++){const px=(q*41.3)%W,py=H-6-(q%3)*5,h=22+(q%4)*5;x.fillRect(px-5,py-h,10,h);x.beginPath();x.arc(px,py-h-5,5.5,0,7);x.fill();}
 }
+// ===== かぼちゃの 気球が 夜空を 飛ぶ カット（Tomoya版だけ）：魔女の 女の子・黒ねこ・おばけが 乗っている 絵を アップで ゆっくり 追う =====
+const HAL_IMG=new Image();HAL_IMG.src='img/halloween-balloon.jpg';
+function drawHalloweenCut(t){const D=FEST_G-FEST_H;x.fillStyle='#05040e';x.fillRect(0,0,W,H);
+  const ez=k=>k*k*(3-2*k),K0=[670,0,614],K1=[670,420,614],K2=[400,560,800];let bx;   // 絵の 中の 見せる 場所：かぼちゃの 顔 → 下へ → かごの 魔女の 子たち（題字の 所は 通らない）
+  if(t<260){const k=ez(t/260);bx=K0.map((v,i)=>v+(K1[i]-v)*k);}else{const k=ez(Math.min(1,(t-260)/(D-320)));bx=K1.map((v,i)=>v+(K2[i]-v)*k);}
+  if(HAL_IMG.complete&&HAL_IMG.naturalWidth){const [sx,sy,sw]=bx,sh=sw*9/16,bob=Math.sin(t*.035)*7;
+    x.save();x.translate(W/2,H/2+bob);x.rotate(Math.sin(t*.02)*.012);x.scale(1.09,1.09);x.drawImage(HAL_IMG,sx,sy,sw,sh,-W/2,-H/2,W,H);x.restore();}
+  // 前を 流れる 雲と キラキラ（飛んでいる 感じ）
+  for(let q=0;q<4;q++){const cx=W+200-((t*2.2+q*330)%(W+420)),cy=380+(q%2)*110+Math.sin(q)*20,g=x.createRadialGradient(cx,cy,10,cx,cy,170);g.addColorStop(0,'rgba(220,200,255,.28)');g.addColorStop(1,'rgba(220,200,255,0)');x.fillStyle=g;x.fillRect(cx-170,cy-170,340,340);}
+  x.save();x.globalCompositeOperation='lighter';for(let q=0;q<26;q++){const px=(q*173+t*(.6+q%3*.3))%W,py=(q*97+Math.sin(t*.02+q)*20)%H,a=.4+.6*Math.abs(Math.sin(t*.06+q));x.globalAlpha=a*.8;ell(W-px,py,1.6,1.6,'#fff2c0');}x.restore();x.globalAlpha=1;
+  const f=Math.max(0,1-t/40,(t-(D-50))/50);if(f>0){x.fillStyle=`rgba(5,4,14,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}   // 暗い ところから 出て、暗く なって 夜の 会場へ
+}
 function drawFestOverlay(){
   if(festOn()){if(festT0===null)festT0=endT;}else{festT0=null;return;}
   const t=endT-festT0,a=Math.min(1,t/120),ct=t%FEST_END,pan=festPan();if(a<=0)return;
   x.save();x.globalAlpha=a;
+  if(ct>=FEST_H&&ct<FEST_G){drawHalloweenCut(ct-FEST_H);x.restore();return;}
   if(ct>=FEST_G){drawGlow(ct-FEST_G);
     const f=Math.max(0,1-(ct-FEST_G)/90),w=Math.max(0,(ct-(FEST_END-80))/80);if(f>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(w>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,w)})`;x.fillRect(0,0,W,H);}   // 夜の 会場へ／さいごは 白く とじて 朝に もどる
     x.restore();return;}
   if(ct>=FEST_B){drawDrone(ct-FEST_B);
-    const f=Math.max(0,1-(ct-FEST_B)/70),dk=Math.max(0,(ct-(FEST_G-80))/80);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(dk>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,dk)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
+    const f=Math.max(0,1-(ct-FEST_B)/70),dk=Math.max(0,(ct-(FEST_H-80))/80);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(dk>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,dk)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
     x.restore();return;}
   // 空（カメラが 上を 向くほど 濃い 青に）
   const k=pan/900,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,k>.5?'#14305e':'#1f3f74');g.addColorStop(.75,'#3f6496');g.addColorStop(1,k>.6?'#5a7cac':'#7f9cc0');x.fillStyle=g;x.fillRect(0,0,W,H);
