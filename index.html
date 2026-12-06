@@ -577,6 +577,7 @@ function swapStage1Side(toWest){
 let cameraLift=0;
 function updateCameraLift(){
   if(bossFinisherFrozen())return;cameraLift=0;}   // 空の ほうへの 上スクロールは 全体で やめた
+let camLook=0;   // カメラの 先読み（進む 方向を 広く 見せる）
 function followCamera(px){
   if(arenaOn)return AX;
   if(westSide&&stage===1&&!inBasement)return Math.max(0,Math.min(world-W,px-(W-280)));
@@ -4395,7 +4396,7 @@ if(desertOut()&&state==='play')updateDesert(p);   // 砂漠：砂嵐・ラクダ
   if(!atLadder)p.ladderHint=false;}
 const oldX=p.x,oldY=p.y;if(p.inv>0)p.inv--;
 if(p.kickT>0){p.kickT--;p.vx=p.kickVx;if(p.on&&p.kickT<20)p.kickT=0;}   // 弾き飛ばされ中は操作より優先
-else{p.vx=(keys.right?4.4:0)-(keys.left?4.4:0);if(p.vx)p.facing=Math.sign(p.vx);}
+else{const sp=4.4;const tv=(keys.right?sp:0)-(keys.left?sp:0);if(mode==='game'){const turn=tv&&p.mvx&&Math.sign(tv)!==Math.sign(p.mvx)&&Math.abs(p.mvx)>2.2,kk=!p.on?.3:turn?.22:tv?.45:.38;p.mvx=(p.mvx||0)+(tv-(p.mvx||0))*kk;if(Math.abs(p.mvx)<.12&&!tv)p.mvx=0;if(turn&&p.on&&(p.skidT||0)<=0){p.skidT=10;for(let q=0;q<5;q++)parts.push({x:p.x+p.w/2+Math.sign(p.mvx)*10,y:p.y+p.h-2,vx:Math.sign(p.mvx)*(1+Math.random()*1.5),vy:-.5-Math.random(),life:14+Math.random()*8,max:22,col:typeof dustCols==='function'?dustCols()[q%3]:'#ddd',s:5+Math.random()*3,g:-.01,steam:true});}if(p.skidT>0)p.skidT--;p.vx=p.mvx;}else{p.vx=tv;p.mvx=tv;}if(tv)p.facing=Math.sign(tv);}
 // 地下室・ボーナスから戻った直後は、押しっぱなしの移動を少しだけ無視（指を離せばすぐ動ける）
 p.crouching=!!keys.crouch&&p.on&&!p.hole&&!p.kickT&&!p.climb&&!p.seated&&!p.bathing&&!keys.jump&&!padJump&&(!inBasement||roomKind==='village')&&state==='play';if(p.crouching)p.vx=0;
 if(p.digAnim>0)p.digAnim--;if(p.flipT>0){p.flipT--;if(p.on||p.climb)p.flipT=0;}
@@ -4532,7 +4533,7 @@ if(inObservatory()&&state==='play')updateObservatory(p);
 updateCannon(p,oldY);if(state!=='play')return;
 if(p.y>H+80)die('落ちてしまった！');
 if(stage===1&&!inBasement&&state==='play'&&!(desertOut()&&!desert.gateOpen)&&(westSide?p.x<158:p.x+p.w>world-158)){state='goal';goalTick=0;goalSX=p.x;goalSY=p.y;balloonLift=0;balloonVy=0;p.vy=0;p.hole=null;p.facing=westSide?-1:1;sound('jump');if(specialBalloon())startEndSong('balloon');}
-{const target=followCamera(p.x);if(camEase>0)camEase--;camera=stage===2&&!inBasement&&(skyRope||camEase>0)?camera+(target-camera)*.12:target;}}   // ロープが出たら、なめらかに左を見せる
+{if(mode==='game'&&!arenaOn){const want=(Math.abs(p.vx)>1?110:45)*(p.facing||1);camLook+=(want-camLook)*.035;}else camLook=0;const target=followCamera(p.x+camLook);if(camEase>0)camEase--;camera=stage===2&&!inBasement&&(skyRope||camEase>0)?camera+(target-camera)*.12:target;}}   // ロープが出たら、なめらかに左を見せる
 
 // ===== 描画 =====
 function ell(cx,cy,rx,ry,col,context=x){context.fillStyle=col;context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,7);context.fill()}
@@ -7069,6 +7070,21 @@ dpad.addEventListener('pointermove',e=>{if(e.pointerId===dpadId)dpadSet(e)});
 function holdButton(el,down,up){let id=null;el.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='cover'){startFromCover();return;}if(mode==='title')return;unlockAudio();if(howto){setPause(false);return}id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}el.classList.add('on');down()});const end=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove('on');up()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,end))}
 holdButton(document.getElementById('crouch'),()=>{keys.crouch=true},()=>{keys.crouch=false});
 holdButton(document.getElementById('jump'),()=>keys.jump=true,()=>keys.jump=false);
+// 見えない ボタン：ボタンの 絵の ない ところを さわっても 操作できる（画面の 左半分＝◀▶、右半分＝ジャンプ）
+{const zones=new Map();const skip=t=>t.closest('button,a,input,dialog,#dpad,.topbtns,#songInfo,#rankBox,#nameBox,#howBox,.rk-panel');
+  const ok=()=>mode==='game'&&state==='play'&&!(typeof paused!=='undefined'&&paused)&&!(typeof nameOpen!=='undefined'&&nameOpen)&&!(typeof howto!=='undefined'&&howto);
+  const setDir=d=>{keys.left=d<0;keys.right=d>0;dl.classList.toggle('on',d<0);dr.classList.toggle('on',d>0);};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!ok()||skip(e.target))return;if(e.target===c){const r=c.getBoundingClientRect();if(e.clientY<r.top+r.height*.2)return;}   // ゲーム画面の 上の 方（スコアの あたり）を タップすると 今までどおり 一時停止
+    e.stopPropagation();const left=e.clientX<innerWidth/2;
+    if(left){const d=e.clientX<innerWidth/4?-1:1;zones.set(e.pointerId,{left:true,ax:e.clientX,sy:e.clientY,d});setDir(d);}
+    else{zones.set(e.pointerId,{left:false});keys.jump=true;document.getElementById('jump').classList.add('on');}},true);
+  document.addEventListener('pointermove',e=>{const z=zones.get(e.pointerId);if(!z||!z.left)return;
+    if(Math.abs(e.clientX-z.ax)>16){z.d=Math.sign(e.clientX-z.ax);z.ax=e.clientX;setDir(z.d);}   // 指を すべらせて 向きを 切りかえ
+    const down=e.clientY-z.sy>40;if(down!==!!z.crouch){z.crouch=down;keys.crouch=down;document.getElementById('crouch').classList.toggle('on',down);}},true);   // 下へ すべらせると しゃがむ
+  const end=e=>{const z=zones.get(e.pointerId);if(!z)return;zones.delete(e.pointerId);
+    if(z.left){if(![...zones.values()].some(v=>v.left)&&dpadId===null)setDir(0);if(z.crouch){keys.crouch=false;document.getElementById('crouch').classList.remove('on');}}
+    else if(![...zones.values()].some(v=>!v.left)){keys.jump=false;document.getElementById('jump').classList.remove('on');}};
+  for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,end,true);}
 holdButton(document.getElementById('dig'),()=>{dig();},()=>{}); // 1タップにつき1回だけ掘る。デモAIの自動掘削は維持
 
 let titleTapArmed=false;
