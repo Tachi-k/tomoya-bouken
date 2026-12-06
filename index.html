@@ -6824,7 +6824,7 @@ function fwSmoke(n,t0,t){const a=t-t0-34;if(a<0||a>420)return;const cx=110+fwH(n
 function glowOrange(t){const k=Math.sin(t*Math.PI/200);return Math.max(0,Math.min(1,.5+k*1.4));}   // 約3秒ずつ：オレンジの 光 ⇄ いまの 光
 // グローの 見物の 人たち（3列。うしろほど 小さく うすく、気球の 光で ふちが オレンジに 光る。ニット帽・フード・肩車の 子・スマホを かかげる 人）
 let glowCrowdCache=null;
-function glowCrowd(){if(glowCrowdCache)return glowCrowdCache;const cv=document.createElement('canvas');cv.width=W;cv.height=150;const g=cv.getContext('2d');
+function glowCrowd(){if(glowCrowdCache)return glowCrowdCache;const cv=document.createElement('canvas');cv.width=W;cv.height=80;const g=cv.getContext('2d');
   const person=(px,base,sc,col,rim,k)=>{const r=7*sc,sh=r*1.5,tw=r*2.7,th=r*3.4,hy=base-th-r*1.05;g.fillStyle=col;
     g.beginPath();g.moveTo(px-tw/2,base);g.lineTo(px-tw/2,base-th+sh*.6);g.quadraticCurveTo(px-tw/2,base-th,px-tw*.15,base-th);g.lineTo(px+tw*.15,base-th);g.quadraticCurveTo(px+tw/2,base-th,px+tw/2,base-th+sh*.6);g.lineTo(px+tw/2,base);g.closePath();g.fill();   // 肩と 体
     g.fillRect(px-r*.35,base-th-r*.4,r*.7,r*.6);g.beginPath();g.ellipse(px,hy,r*.92,r,0,0,7);g.fill();   // 首と 頭
@@ -6834,9 +6834,9 @@ function glowCrowd(){if(glowCrowdCache)return glowCrowdCache;const cv=document.c
     else if(kind===3){g.beginPath();g.ellipse(px+r*.9,hy+r*.6,r*.35,r*.8,.4,0,7);g.fill();}   // ポニーテール
     else if(kind===4){const cr=r*.65,cy=hy-r*2.2;g.beginPath();g.ellipse(px,cy+cr*2.2,cr*1.6,cr*1.4,0,0,7);g.fill();g.beginPath();g.arc(px,cy,cr,0,7);g.fill();g.fillRect(px-cr*2.3,cy+cr*1.4,cr*.7,cr*2.6);g.fillRect(px+cr*1.6,cy+cr*1.4,cr*.7,cr*2.6);}   // 肩車の 子ども
     if(rim){g.strokeStyle=rim;g.lineWidth=Math.max(1,sc*1.2);g.beginPath();g.arc(px,hy,r*.95,Math.PI*1.05,Math.PI*1.75);g.stroke();g.beginPath();g.moveTo(px-tw/2,base-th+sh*.6);g.quadraticCurveTo(px-tw/2,base-th,px-tw*.15,base-th);g.stroke();}};   // 気球の 光で ふちが 光る
-  const rows=[[40,.55,'#1d1826','rgba(255,170,90,.28)',34],[88,.8,'#100d16','rgba(255,170,90,.35)',30],[160,1.15,'#050409','rgba(255,160,80,.45)',22]];
+  const rows=[[34,.36,'#1d1826','rgba(255,170,90,.28)',46],[54,.5,'#100d16','rgba(255,170,90,.35)',38],[84,.7,'#050409','rgba(255,160,80,.45)',30]];   // 人物の 足もとより 下に おさまる 大きさ
   for(const [base,sc,col,rim,n] of rows)for(let q=0;q<n;q++){const px=(q+.5)*W/n+(fwH(q,base)-.5)*W/n*.7;person(px,base+fwH(q,base+1)*6,sc*(.85+fwH(q,base+2)*.3),col,rim,Math.floor(fwH(q,base+3)*6));}
-  for(let q=0;q<9;q++){const px=60+((q*263)%840),py=150-96-(q%3)*6;g.strokeStyle='#08070c';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(px-6,py+38);g.lineTo(px,py+4);g.stroke();}   // スマホを かかげる うで
+  for(let q=0;q<9;q++){const px=60+((q*263)%840),py=80-52-(q%3)*4;g.strokeStyle='#08070c';g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.moveTo(px-4,py+20);g.lineTo(px,py+3);g.stroke();}   // スマホを かかげる うで
   glowCrowdCache=cv;return cv;}
 function drawGlow(t){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03040f');g.addColorStop(.6,'#0a0d2a');g.addColorStop(1,'#1a1430');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -6861,8 +6861,8 @@ function drawGlow(t){
     x.restore();
     if(gl>.15){x.save();x.globalCompositeOperation='lighter';const fg=x.createRadialGradient(bx,mouthY,0,bx,mouthY,R*.6);fg.addColorStop(0,`rgba(255,240,180,${gl})`);fg.addColorStop(1,'rgba(255,140,40,0)');x.fillStyle=fg;x.fillRect(bx-R*.6,mouthY-R*.6,R*1.2,R*1.2);x.restore();}}   // バーナーの 炎
   // 見物の 人たちの シルエット
-  x.drawImage(glowCrowd(),0,H-150);
-  for(let q=0;q<9;q++){const px=60+((q*263)%840),py=H-96-(q%3)*6;if(Math.sin(t*.05+q*2.1)>-.2){const pg=x.createRadialGradient(px,py,0,px,py,16);pg.addColorStop(0,'rgba(200,225,255,.55)');pg.addColorStop(1,'rgba(200,225,255,0)');x.fillStyle=pg;x.fillRect(px-16,py-16,32,32);x.fillStyle='#e8f2ff';x.fillRect(px-3,py-5,6,9);}}   // スマホで 写真を とる 人
+  x.drawImage(glowCrowd(),0,H-80);
+  for(let q=0;q<9;q++){const px=60+((q*263)%840),py=H-52-(q%3)*4;if(Math.sin(t*.05+q*2.1)>-.2){const pg=x.createRadialGradient(px,py,0,px,py,10);pg.addColorStop(0,'rgba(200,225,255,.55)');pg.addColorStop(1,'rgba(200,225,255,0)');x.fillStyle=pg;x.fillRect(px-10,py-10,20,20);x.fillStyle='#e8f2ff';x.fillRect(px-2,py-3,4,6);}}   // スマホで 写真を とる 人
 }
 // ===== かぼちゃの 気球が 夜空を 飛ぶ カット（Tomoya版だけ）：魔女の 女の子・黒ねこ・おばけが 乗っている 絵を アップで ゆっくり 追う =====
 const HAL_IMG=new Image();HAL_IMG.src='img/halloween-balloon.jpg';
