@@ -384,15 +384,15 @@ const CREDITS_RARE=['モグラ大王 ドリモグを たおした！','','……
 let endingRare=false;
 const CREDITS_PRINCESS=['ソラ姫は Tomoyaを たすけだした！','','モグラ大王 ドリモグも 心を入れかえ','ふたりに ごめんなさい。','みんなの 友だちになった！','','今度は みんなで いっしょに','空の国で 大パーティー！','','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　Tomoya','FRIEND　ドリモグ','','','2周目まで あそんでくれて','ほんとうに ありがとう！','','THANK YOU FOR PLAYING!'];
 // スタッフロールの 曲の クレジット（場面ごと。曲は Suno で つくった うたのかけらたち の 曲）
-function musicCredits(){return ['','','— MUSIC —','',
-  'オープニング　bgm-opening-v2','デモ　Bouncy Adventure','ステージ1　bgm-stage1-pixel-adventure','ステージ2　bgm-stage2','ボス戦　bgm-boss',
-  'ボーナスステージ　bgm-bonus','ひだまり村　bgm-village','地下神殿　Echoes of the Sunken City','砂漠ステージ　Secrets of the Gobi',
-  '姫の周 ステージ1　The Princess\'s Waltz','姫の周 ステージ2　Princess\'s Brave Journey','姫の周 ボス戦　Princess of Light',
-  'エンディング　'+(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo'),'エンディングの歌　雪原の気球','','by SUNO','うたのかけらたち','','','— SOUND EFFECTS —','','効果音ラボ']}
+function musicCredits(){const P=princessRound;return ['','','— MUSIC —','',
+  ...(P?[]:['オープニング　bgm-opening-v2','']),
+  '— STAGE 1 —','',P?'ステージ1　The Princess\'s Waltz':'ステージ1　bgm-stage1-pixel-adventure','ボーナスステージ　bgm-bonus','',
+  '— STAGE 2 —','',P?'ステージ2　Princess\'s Brave Journey':'ステージ2　bgm-stage2','ひだまり村　bgm-village','地下神殿　Echoes of the Sunken City',P?'ボス戦　Princess of Light':'ボス戦　bgm-boss','',
+  '— ENDING —','','エンディング　'+(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo'),'エンディングの歌　雪原の気球','','by SUNO','うたのかけらたち','','','— SOUND EFFECTS —','','効果音ラボ']}   // その周で 流れた 曲だけを、STAGE ごとに 分けて 出す
 let musicCreditsMemo={base:null,key:'',out:null};
-function withMusic(base){const key=(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo');const m=musicCreditsMemo;if(m.base===base&&m.key===key)return m.out;
+function withMusic(base){const key=(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo');const m=musicCreditsMemo;if(m.base===base&&m.key===key&&m.pr===princessRound)return m.out;
   let i=base.length-1;while(i>=0&&!/^(HERO|PRINCESS|FRIEND)/.test(base[i]||''))i--;
-  const out=i<0?base:[...base.slice(0,i+1),...musicCredits(),...base.slice(i+1)];musicCreditsMemo={base,key,out};return out}
+  const out=i<0?base:[...base.slice(0,i+1),...musicCredits(),...base.slice(i+1)];musicCreditsMemo={base,key,out,pr:princessRound};return out}
 function credits(){return withMusic(princessRound&&endingRare?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS)}
 
 // ===== ステージ =====
@@ -6802,15 +6802,15 @@ function drawEnding(){
   drawEndingExtras();drawFestOverlay();x.save();x.translate(0,festPan());
   drawParts();
   const princess=endingPrincessPosition();
-  if(endingRare){drawRainbow();const jump=k=>Math.abs(Math.sin(endT*.13+k))*18;
+  if(endingRare){if(!festOn())drawRainbow();const jump=k=>Math.abs(Math.sin(endT*.13+k))*18;
     const stars3=[{cx:endP?endP.x+17:W/2-113,col:'255,214,90',name:princessRound?'ソラ姫':'Tomoya',role:'HERO',style:'gold'},
       {cx:princess.x+17,col:'255,140,210',name:princessRound?'Tomoya':'ソラ姫',role:princessRound?'FRIEND':'PRINCESS',style:'red'},
       {cx:W/2+150,col:'255,120,60',name:'ドリモグ',role:'FRIEND',style:'blue'}];
-    drawStarLights(stars3);
+    if(!festOn())drawStarLights(stars3);
     drawEndPlayer();
     withDance(1,princess.x+17,princess.y+46,m=>drawEndScaled(princess.x+17,princess.y+46,()=>princessRound?drawPlayerAt(princess.x,princess.y+4,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1,m&&m.arms?'jump':'front'):drawPartner(princess.x,princess.y,m&&m.face?m.face:endP&&endP.x<princess.x?-1:1)));   // ソラ姫が主人公のときは、となりにTomoya
     withDance(2,W/2+150,ground,()=>drawMoleFriend(W/2+150,ground-88*END_FRIEND_SCALE-(endDancing()?0:jump(2)),END_FRIEND_SCALE,endT));
-    drawStarPlates(stars3);
+    if(!festOn())drawStarPlates(stars3);
     // 「★ RARE ENDING ★」の 文字は 出さない
   }else if(endingPair){
     // 花のアーチ
@@ -6827,9 +6827,9 @@ function drawEnding(){
   credits().forEach((l,i)=>{const y=sy+i*46;if(l&&y>-40&&y<ground-(endingRare?175:110)){const head=i===0||l.startsWith('—')||l.startsWith('★');
     const edge=Math.min(1,(y+40)/80,(ground-(endingRare?175:110)-y)/60);x.globalAlpha=Math.max(0,edge);   // 上下のはしで ふわっと消える
     if(head)fancyText(l,W/2,y,34,'gold');else if(/^(HERO|PRINCESS|FRIEND)/.test(l))fancyText(l,W/2,y,26,'blue');else fancyText(l,W/2,y,26,'white');x.globalAlpha=1;}});
-  if(endingDone()){const pulse=1+Math.sin(endT*.08)*.04;x.save();x.translate(W/2,182);x.scale(pulse,pulse);fancyText('THE END',0,0,76,'gold');x.restore();
-    for(let k=0;k<6;k++){const a=endT*.03+k*1.05,sx=W/2+Math.cos(a)*190,sy=160+Math.sin(a*1.3)*28,len=4+Math.abs(Math.sin(endT*.1+k))*7;x.fillStyle='#fff8c0';x.beginPath();x.moveTo(sx,sy-len);x.lineTo(sx+len*.25,sy);x.lineTo(sx,sy+len);x.lineTo(sx-len*.25,sy);x.closePath();x.fill();x.beginPath();x.moveTo(sx-len,sy);x.lineTo(sx,sy-len*.25);x.lineTo(sx+len,sy);x.lineTo(sx,sy+len*.25);x.closePath();x.fill();}
-    fancyText('FINAL SCORE  '+score,W/2,245,30,'white');fancyText(newRecord?'★ NEW RECORD! ★':'HIGH SCORE  '+hiScore,W/2,272,20,newRecord?'gold':'white');if(Math.floor(endT/30)%2)fancyText('タップで つぎの周へ（スコア・ハートは そのまま）',W/2,304,22,'blue');}
+  if(endingDone()){const fest=festOn()&&festT0!==null;   // THE END は 出さない。風船一揆が はじまったら スコアも 消す
+    if(!fest){fancyText('FINAL SCORE  '+score,W/2,200,30,'white');fancyText(newRecord?'★ NEW RECORD! ★':'HIGH SCORE  '+hiScore,W/2,228,20,newRecord?'gold':'white');}
+    if(Math.floor(endT/30)%2)fancyText(princessRound?'タップで 新たな冒険が始まる':'タップで 次は 姫の冒険',W/2,fest?64:272,24,'blue');}
   x.textAlign='left';
 }
 
