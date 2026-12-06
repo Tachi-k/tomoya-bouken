@@ -2184,7 +2184,17 @@ function queenFight(p,oldY){
     if(b.t>=19)escapeQueenHole(b);
   }else if(b.st==='queenJump'){
     b.x=Math.max(left,Math.min(right,b.x+b.dir*3.5));b.vy+=.55;b.y+=b.vy;
-    if(b.queenHole&&b.y<=top)b.queenHole=null;
+    if(b.queenHole&&b.y<=top){
+      const hole=b.queenHole;b.queenHole=null;
+      if(p.hole===hole){
+        p.hole=null;p.y=ground-p.h;p.vy=0;p.on=true;p.inv=Math.max(p.inv,30);
+      }
+      if(holes.includes(hole)){
+        holes=holes.filter(h=>h!==hole);
+        boom(hole.x+hole.w/2,ground,9,['#b89469','#d4aa79','#856343'],4);
+        sound('bury');
+      }
+    }
     if(b.y>=top&&b.vy>0){b.y=top;b.vy=0;b.landed=true;bgo('recover');shake=8;sound('slam');}
   }else if(b.st==='dashReady'&&b.t>=17){
     bgo('queenDash');sound('whistle');
