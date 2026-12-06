@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#17283c">
-<title>大冒険</title>
+<title>トモヤの大冒険</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#17283c;color:#fff;font-family:system-ui;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
@@ -3947,7 +3947,11 @@ function drawGameLogo(ly,t){
   x.save();x.translate(W/2,ly-30);x.rotate(t*.00015);for(let k=0;k<16;k++){x.rotate(Math.PI/8);x.fillStyle=k%2?'#fff4b012':'#ffd27a1c';x.beginPath();x.moveTo(0,0);x.lineTo(-40,-520);x.lineTo(40,-520);x.closePath();x.fill();}x.restore();
   const glow=x.createRadialGradient(W/2,ly-30,10,W/2,ly-30,300);glow.addColorStop(0,'#ffe9a055');glow.addColorStop(1,'#ffe9a000');x.fillStyle=glow;x.fillRect(0,0,W,H);
   // 立体的なロゴ：奥へ伸びる厚み → ふち → 金色のグラデーション → つや
-  const title='';x.font='900 84px system-ui';
+  const title='トモヤの大冒険';x.font='900 84px system-ui';
+  {x.save();x.font='900 17px system-ui';const en='TOMOYA\u2019S  GREAT  ADVENTURE',sp=5,ew=[...en].reduce((a,ch)=>a+x.measureText(ch).width+sp,0);let ex=W/2-ew/2;x.textAlign='left';   // 英語の 小さな 見出し（銀色・字間を あけて）
+    const lg=x.createLinearGradient(W/2-ew/2,0,W/2+ew/2,0);lg.addColorStop(0,'#ffd27a00');lg.addColorStop(.15,'#ffd27a');lg.addColorStop(.85,'#ffd27a');lg.addColorStop(1,'#ffd27a00');x.fillStyle=lg;x.fillRect(W/2-ew/2-40,ly-96,ew+80,2);x.fillRect(W/2-ew/2-40,ly-72,ew+80,2);
+    for(const ch of en){x.lineWidth=4;x.strokeStyle='#1a2440';x.strokeText(ch,ex,ly-78);const sg=x.createLinearGradient(0,ly-92,0,ly-78);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#bcd0ea');x.fillStyle=sg;x.fillText(ch,ex,ly-78);ex+=x.measureText(ch).width+sp;}x.restore();}
+  x.save();x.translate(W/2,ly);x.transform(1,0,-.12,1,0,0);x.translate(-W/2,-ly);   // 少し ななめに 傾けて 勢いを 出す
   for(let d=10;d>0;d--){x.fillStyle=d>7?'#3a1a08':`rgb(${140-d*8},${62-d*4},${18})`;x.fillText(title,W/2+d*.6,ly+d);}
   x.lineWidth=14;x.strokeStyle='#1a2440';x.strokeText(title,W/2,ly);
   x.lineWidth=5;x.strokeStyle='#fff3c0';x.strokeText(title,W/2,ly);
@@ -3957,6 +3961,7 @@ function drawGameLogo(ly,t){
   x.save();const sweep=((t*.0004)%1.6-.3)*W;const sh=x.createLinearGradient(sweep-60,0,sweep+60,0);sh.addColorStop(0,'#fff0');sh.addColorStop(.5,'#ffffffaa');sh.addColorStop(1,'#fff0');
   x.globalCompositeOperation='source-atop';x.restore();
   x.save();x.beginPath();x.rect(sweep-60,ly-80,120,90);x.clip();x.fillStyle='#ffffff99';x.fillText(title,W/2,ly);x.restore();
+  x.restore();   // ななめ ここまで
   // キラキラ
   for(let k=0;k<7;k++){const a=t*.002+k*1.7,px=W/2+Math.cos(k*2.3)*330+Math.sin(a)*8,py=ly-50+Math.sin(k*1.9)*55,sz=4+Math.abs(Math.sin(a*1.3))*9;
     x.fillStyle='#fffbe0';x.beginPath();x.moveTo(px,py-sz);x.lineTo(px+sz*.25,py-sz*.25);x.lineTo(px+sz,py);x.lineTo(px+sz*.25,py+sz*.25);x.lineTo(px,py+sz);x.lineTo(px-sz*.25,py+sz*.25);x.lineTo(px-sz,py);x.lineTo(px-sz*.25,py-sz*.25);x.closePath();x.fill();}
