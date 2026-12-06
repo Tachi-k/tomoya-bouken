@@ -110,6 +110,9 @@ canvas{display:block;background:#17283c}
 #songInfo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:7;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;
   max-width:min(92vw,620px);padding:8px 16px;border-radius:16px;border:2px solid #ffd45a;background:rgba(12,16,40,.88);box-shadow:0 0 18px #ffd45a66;color:#fff;font:700 14px system-ui;text-align:center;animation:songIn .6s ease-out}
 #songInfo[hidden],#songInfo [hidden]{display:none}
+body.fest .topbtns #how{display:none!important}   /* エンディングの 気球の 間は 「あそびかた」を かくす */
+#songInfo.side{position:fixed;left:var(--side-l);width:var(--side-w);max-width:none;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:8px;padding:10px 8px}   /* 横向きで 左に すきまが あるときは そこへ（ゲーム画面に 重ねない） */
+#songInfo.side .si-text{font-size:12px;line-height:1.5}#songInfo.side .si-note{letter-spacing:.05em}#songInfo.side #songLink,#songInfo.side #videoBtn{width:100%;padding:7px 4px;font-size:13px}
 #songInfo .si-note{width:100%;font:900 11px system-ui;letter-spacing:.15em;color:#ffd45a}
 #songInfo b{color:#ffe36a}
 #songLink{display:inline-block;padding:6px 14px;border-radius:999px;background:linear-gradient(#3ee27a,#1db954 60%,#14903f);color:#fff;font:900 14px system-ui;text-decoration:none;box-shadow:0 3px 0 #0c6a2c;touch-action:manipulation}
@@ -1165,6 +1168,8 @@ function stopEndSong(){
   document.body.classList.remove('song-on');
 }
 document.getElementById('songLink').addEventListener('pointerdown',e=>e.stopPropagation());
+// 横向きの 全画面で、ゲーム画面の 左に 黒い すきまが あれば、曲の 案内（Spotifyへの リンク）を そこに 出す
+setInterval(()=>{try{document.body.classList.toggle('fest',mode==='game'&&state==='ending'&&festOn()&&festT0!==null);const info=document.getElementById('songInfo');if(!info||info.hidden){info&&info.classList.remove('side');return;}const r=c.getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H),gap=r.left+(r.width-W*sc)/2,ok=document.body.classList.contains('attract')&&innerWidth>innerHeight&&gap>=140;info.classList.toggle('side',ok);if(ok){info.style.setProperty('--side-l','8px');info.style.setProperty('--side-w',Math.min(260,gap-16)+'px');}}catch(_){}},200);
 for(const ev of ['pointerdown','touchend'])document.addEventListener(ev,()=>{if(!endSong.on)return;wakeAudio();
   if(!endSong.src&&endSong.el&&END_SONG.paused&&!END_SONG.ended){try{const pr=END_SONG.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}},{capture:true,passive:true});
 // 動画（YouTube）：開いている間は、ゲームの曲を消しておく
