@@ -2957,7 +2957,7 @@ function startOmikuji(){omikuji={t:0,res:drawOmikujiPick()};tone(988,.12,'triang
 function updateOmikuji(){const o=omikuji;if(!o)return false;const p=player;o.t++;p.vx=0;p.walking=false;p.jumpLock=true;
   if(o.t<60&&o.t%12===0)tone(700+Math.random()*200,.04,'square',.03);   // おみくじ箱を ふる シャカシャカ
   if(o.t===70){const r=o.res;banner(r.k,r.msg,170);
-    if(r.k==='大吉'){sound('treasure');sparkleFx(p.x+p.w/2);if(!omikujiLife&&lives<MAX_LIVES){omikujiLife=true;lives++;popup(p.x+17,ground-150,'大吉！ ライフ+1','#ff8ab0',26,120);sound('oneup');}else{score+=r.pts;popup(p.x+17,ground-150,'大吉！ +'+r.pts,'#ffdf50',26,120);}}
+    if(r.k==='大吉'){sound('treasure');sparkleFx(p.x+p.w/2);if(lives<CAFE_MAX_LIVES){omikujiLife=true;lives++;popup(p.x+17,ground-150,'大吉！ ライフ+1','#ff8ab0',26,120);sound('oneup');}else{score+=r.pts;popup(p.x+17,ground-150,'大吉！ +'+r.pts,'#ffdf50',26,120);}}
     else if(r.pts>0){score+=r.pts;popup(p.x+17,ground-150,r.k+'！ +'+r.pts,'#ffdf50',24,110);tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
     else{popup(p.x+17,ground-150,'凶… むすんで かえろう','#c8c8e8',22,110);tone(330,.14,'square',.05);tone(247,.2,'square',.05,.14);}}
   if(o.t>=110){omikuji=null;}
@@ -4337,7 +4337,7 @@ if(insideHouse&&onsen&&state==='play'){const pc=p.x+p.w/2,upNow=keys.jump||padJu
     if(onsen.t===150)popup(ONSEN_BATH_X+40,ground-130,'ぽかぽか〜','#ffb0c8',22,90);
     if(onsen.t%40===0)tone(900+Math.random()*300,.03,'sine',.02);   // ちゃぷん
     if(onsen.t>=300){p.bathing=false;p.y=ground-p.h;p.x=ONSEN_BATH_X-240-p.w/2;p.facing=1;
-      if(!onsenDone){onsenDone=true;if(lives<MAX_LIVES){lives++;popup(p.x+17,ground-170,'ぽかぽか！ ライフ+1','#ff8ab0',24,110);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,ground-170,'ぽかぽか！ +'+LIFE_FULL_BONUS,'#ffdf50',24,110);}sound('oneup');}
+      if(!onsenDone||lives<CAFE_MAX_LIVES){onsenDone=true;if(lives<CAFE_MAX_LIVES){lives++;popup(p.x+17,ground-170,'ぽかぽか！ ライフ+1','#ff8ab0',24,110);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,ground-170,'ぽかぽか！ +'+LIFE_FULL_BONUS,'#ffdf50',24,110);}sound('oneup');}
       else popup(p.x+17,ground-170,'さっぱり！','#fff',22,90);
       onsen.milk=onsen.paid&&onsen.paid.milk?'coffee':'plain';onsen.milkT=1;   // おふろあがりは 牛乳（コーヒー牛乳つきなら コーヒー牛乳）
       onsen.paid=null;onsen.after=true;onsen.t=0;tone(660,.06,'triangle',.05);}
@@ -4371,7 +4371,7 @@ if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=k
     if(shop.phase==='eat'&&shop.t>100&&shop.t%24===12){popup(p.x+p.w/2+14,p.y-30,i===4?'ツルツル':'ズルズル','#fff',18,30);if(shop.t===108)playVillageSound('noodle-slurp');}
     if(shop.phase==='eat'&&shop.t>=320){stopJingle(villageSounds['noodle-slurp']);shop.phase='done';shop.t=0;
       if(shop.deluxe){popup(p.x+17,p.y-80,'豪華セット！ まんぞく！','#ffdf50',20,100);}
-      if(!shopEaten[i]){shopEaten[i]=true;if(lives<MAX_LIVES){lives++;popup(p.x+17,p.y-50,'おなか いっぱい！ ライフ+1','#ff8ab0',22,100);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,p.y-50,'おなか いっぱい！ +'+LIFE_FULL_BONUS,'#ffdf50',22,100);}sound('oneup');}
+      if(!shopEaten[i]||lives<CAFE_MAX_LIVES){shopEaten[i]=true;if(lives<CAFE_MAX_LIVES){lives++;popup(p.x+17,p.y-50,'おなか いっぱい！ ライフ+1','#ff8ab0',22,100);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,p.y-50,'おなか いっぱい！ +'+LIFE_FULL_BONUS,'#ffdf50',22,100);}sound('oneup');}
       else popup(p.x+17,p.y-50,'ごちそうさま！','#fff',22,80);
       mealStreak++;mealCount[i]=(mealCount[i]||0)+1;shop.msg=i===4?'まいど！ また 来てね':'ありがとうございましたー！';shop.msgT=120;}
     if(shop.phase==='done'&&shop.t>=70){p.seated=false;shop.seat=-1;shop.phase='';shop.ticket=false;shop.dish=null;p.y=ground-p.h;p.x+=30;}
