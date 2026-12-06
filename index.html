@@ -403,7 +403,7 @@ let endingPair=false;   // true：お姫様と2人のエンディング（50%の
 // レアエンディング（10%）：ドリモグが心を入れかえて友だちに
 const CREDITS_RARE=['モグラ大王 ドリモグを たおした！','','……と 思ったら','ドリモグは 心を入れかえ','みんなの 友だちになった！','','ソラ姫も いっしょに','空の国で 大パーティー！','','','HERO　Tomoya','PRINCESS　ソラ姫','FRIEND　ドリモグ','','','これを見られたあなたは','とってもラッキー！','','THANK YOU FOR PLAYING!'];
 let endingRare=false;
-const CREDITS_PRINCESS=['ソラ姫は Tomoyaを たすけだした！','','モグラ大王 ドリモグも 心を入れかえ','ふたりに ごめんなさい。','みんなの 友だちになった！','','今度は みんなで いっしょに','空の国で 大パーティー！','','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　Tomoya','FRIEND　ドリモグ','','','2周目まで あそんでくれて','ほんとうに ありがとう！','','THANK YOU FOR PLAYING!'];
+const CREDITS_PRINCESS=['ソラ姫は トモヤを たすけだした！','','ふたりは 空の国で 結ばれた','','いつまでも おしあわせに！','','— ソラ姫の大冒険 —','','HERO　ソラ姫','FRIEND　トモヤ','','THANK YOU FOR PLAYING!'];
 // スタッフロールの 曲の クレジット（場面ごと。曲は Suno で つくった うたのかけらたち の 曲）
 function musicCredits(){const P=princessRound;return ['','','— MUSIC —','',
   ...(P?[]:['オープニング　bgm-opening-v2','']),
@@ -414,7 +414,7 @@ let musicCreditsMemo={base:null,key:'',out:null};
 function withMusic(base){const key=(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo');const m=musicCreditsMemo;if(m.base===base&&m.key===key&&m.pr===princessRound)return m.out;
   let i=base.length-1;while(i>=0&&!/^(HERO|PRINCESS|FRIEND)/.test(base[i]||''))i--;
   const out=i<0?base:[...base.slice(0,i+1),...musicCredits(),...base.slice(i+1)];musicCreditsMemo={base,key,out,pr:princessRound};return out}
-function credits(){return endStory(princessRound&&endingRare?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS)}
+function credits(){return endStory(princessRound?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS)}
 // 1周目・2周目の おわりは スタッフロール（曲の クレジットなど）を 流さず、お話の 数行だけ 出して すぐ「雪原の気球」へ（全部の クレジットは 砂漠の 最後に）
 let endStoryMemo={base:null,out:null};
 function endStory(base){if(endStoryMemo.base===base)return endStoryMemo.out;let i=base.findIndex(l=>/^(STAGE |— |HERO)/.test(l||''));if(i<0)i=base.length;while(i>0&&!base[i-1])i--;const out=base.slice(0,i);endStoryMemo={base,out};return out}
@@ -3122,7 +3122,7 @@ function withDance(i,cx,footY,fn){if(!endDancing()){fn(null);return;}const m=dan
 function drawEndPlayer(){
   if(!endP)return;
   const pose=!endP.on?'jump':endP.walking?'walk':'front';
-  withDance(0,endP.x+17,endP.y+42,m=>drawEndScaled(endP.x+17,endP.y+42,()=>{const f=m&&m.face?m.face:endP.f;drawHero(endP.x,endP.y,f,m?(m.arms?'jump':'front'):pose,endP.stride);}));
+  withDance(0,endP.x+17,endP.y+42,m=>drawEndScaled(endP.x+17,endP.y+42,()=>{const f=m&&m.face?m.face:endP.f;drawPlayerAt(endP.x,endP.y,f,m?(m.arms?'jump':'front'):pose,endP.stride);}));
   if(endT<360&&Math.floor(endT/30)%2){x.textAlign='center';x.font='bold 15px system-ui';x.fillStyle='#ffffffcc';x.fillText('← → で うごける・ジャンプもできる',W/2,H-14);x.textAlign='left';}}
 // 秘密のはしごの先。ミニゲーム中は本編の時計を止める。
 const arcade=document.getElementById('arcade');
@@ -4148,7 +4148,7 @@ function drawCredFull(bf,m,L,end){const cv=document.getElementById('credCv');if(
     const maxW=port?vw*.92:tx*.92,w=g.measureText(l).width;if(w>maxW){fs*=maxW/w;g.font=wt+fs+'px '+fam;}g.fillText(l,cx0,y);g.globalAlpha=1;});}
 // ボス撃破後、Tomoyaが画面上へ飛び去ってからエンディングへ。
 function chooseEndingSong(){
-  if(princessRound)return 'rare';   // 3周目（ソラ姫の冒険）はレアエンディングだけ
+  if(princessRound)return 'wedding';   // 3周目（ソラ姫の冒険）はレアエンディングだけ
   return 'wedding';   // 1人の エンディングは なし（いつも 姫との 2人の エンディング）
 }
 const VICTORY_FLIGHT_FRAMES=54;
@@ -4197,8 +4197,8 @@ function drawEndingCut(){const t=endCutT;
   // 主人公と、助けだしたなかま
   const rise=Math.max(0,t-330)*1.5,heroX=W/2-110+Math.min(60,Math.max(0,t-160)*.8),hop=t<150?Math.abs(Math.sin(t*.15))*26:0;
   const fallK=Math.min(1,Math.max(0,(t-60)/120)),partnerX=W/2+70-Math.min(40,Math.max(0,t-160)*.5),partnerY=ground-46-(1-fallK)*360-rise;
-  const drawHeroBig=()=>{x.save();x.translate(heroX+17,ground-hop-rise);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);x.translate(-(heroX+17),-ground);drawHero(heroX,ground-42,1,hop>2?'jump':'front',0);x.restore();};
-  const drawPartnerBig=()=>{x.save();x.translate(partnerX+17,partnerY+46);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);x.translate(-(partnerX+17),-(partnerY+46));
+  const drawHeroBig=()=>{x.save();if(princessRound){x.translate(W,0);x.scale(-1,1);}x.translate(heroX+17,ground-hop-rise);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);x.translate(-(heroX+17),-ground);drawHero(heroX,ground-42,1,hop>2?'jump':'front',0);x.restore();};
+  const drawPartnerBig=()=>{x.save();if(princessRound){x.translate(W,0);x.scale(-1,1);}x.translate(partnerX+17,partnerY+46);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);x.translate(-(partnerX+17),-(partnerY+46));
     if(princessRound)drawPlayerAt(partnerX,partnerY+4,-1,fallK<1?'jump':'front');else drawPartner(partnerX,partnerY,-1);x.restore();};
   if(fallK<1){const lg=x.createRadialGradient(partnerX+17,partnerY+20,4,partnerX+17,partnerY+20,90);lg.addColorStop(0,'#fff8d0cc');lg.addColorStop(1,'#fff8d000');x.fillStyle=lg;x.fillRect(partnerX-80,partnerY-70,200,180);}   // 光につつまれて降りてくる
   drawHeroBig();if(t>=60)drawPartnerBig();
@@ -4208,7 +4208,7 @@ function drawEndingCut(){const t=endCutT;
   const fade=(a,b)=>Math.max(0,Math.min(1,(t-a)/20,(b-t)/20));
   const heroName=princessRound?'ソラ姫':'Tomoya',partnerName=princessRound?'Tomoya':'ソラ姫';
   if(t<150){x.globalAlpha=fade(0,150);opBubble(princessRound?'Tomoya、助けにきたよ！':'やったー！',heroX+17,ground-150-hop);x.globalAlpha=1;}
-  if(t>=150&&t<260){x.globalAlpha=fade(150,260);opBubble(princessRound?'ソラ姫！ ありがとう！':heroName+'！',partnerX+17,partnerY-100,'#ffe0ef');x.globalAlpha=1;}
+  if(t>=150&&t<260){x.globalAlpha=fade(150,260);opBubble(princessRound?'ソラ姫！ ありがとう！':heroName+'！',princessRound?W-partnerX-17:partnerX+17,partnerY-100,'#ffe0ef');x.globalAlpha=1;}
   if(t>=200&&t<320){x.globalAlpha=fade(200,320);fancyText(partnerName+'を たすけだした！',W/2,ground-260,40,'gold');x.globalAlpha=1;}
   if(t>=330&&t<520){x.globalAlpha=fade(330,520);fancyText(princessRound?'さあ、みんなの ところへ 帰ろう！':'ふたりで 空の国へ…',W/2,H-40,34,'white');x.globalAlpha=1;}
   x.textAlign='left';
@@ -4235,7 +4235,7 @@ function updateVictoryFlight(){
   clearedAdventure=true;
   state='endingCut';endCutT=0;bonusUsed={};roomT=0;endT=0;parts=[];   // エンディング画面の前に、ソラ姫を助けだすアニメーション
   addTimeBonus();score+=lives*1000;
-  endingRare=boss.endingSong==='rare';endingPair=boss.endingSong==='wedding';endP=null;
+  endingRare=!princessRound&&boss.endingSong==='rare';endingPair=princessRound||boss.endingSong==='wedding';endP=null;
   if(endingRare)score+=5000;
 }
 
