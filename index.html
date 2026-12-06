@@ -726,9 +726,18 @@ function revealTreasure(h){
   else if(arenaOn){if(Math.random()<.08)spawnItem(heartType(),h.x+h.w/2)}
   else if(Math.random()<.18)spawnItem('coin',h.x+h.w/2)}
 const BOSS_FINISHER_STOP=27;
-function freezeBossFinisher(px,py){
+const BOSS_TORSO_Y=50;
+function bossTorsoCenter(b,scale=BOSS_SCALE){
+  // The boss drawing scales around its feet, then rotates around its hitbox center.
+  const cx=b.x+b.w/2,ry=b.y+b.h/2;
+  const dy=b.h/2+(BOSS_TORSO_Y-b.h)*scale,spin=b.spin||0;
+  return {x:cx-dy*Math.sin(spin),y:ry+dy*Math.cos(spin)};
+}
+function freezeBossFinisher(){
+  const center=bossTorsoCenter(boss);
+  boom(center.x,center.y,14,['#fff','#ffdf50']);
   if(mode!=='game')return;
-  boss.finisher={x:px,y:py};
+  boss.finisher=center;
   hitStop=BOSS_FINISHER_STOP;shake=Math.max(shake,22);
 }
 function bossFinisherFrozen(){return mode==='game'&&hitStop>0&&boss?.st==='dead'&&boss.finisher;}
@@ -2139,8 +2148,8 @@ function updateBoss(p,oldY){
       if(fromAbove){
         if(b.st==='stun'&&b.inv<=0){if(mode==='title')demoBossShownAt=demoT;else{try{localStorage.setItem(HOWTO_KEY,'1')}catch(_){}}b.hp--;b.inv=50;b.flash=40;score+=500;p.vy=-13;p.inv=Math.max(p.inv,75);
           // 踏んだら、ボスが飛び出す方向と反対側へ大きく弾き飛ばされる
-          {const esc=b.x+b.w/2<AX+480?1:-1;p.kickVx=-esc*5.5;p.kickT=40;p.facing=-esc;}shake=16;playBossStomp(b.hp<=0);boom(p.x+p.w/2,b.y+10,14,['#fff','#ffdf50']);
-          if(b.hp<=0){holes=holes.filter(h=>h!==b.hole);b.hole=null;bgo('dead');b.vy=-9;freezeBossFinisher(b.x+b.w/2,b.y+b.h/2);if(mode==='game')buzz('boom');banner('','',0)}else bossEscape()}
+          {const esc=b.x+b.w/2<AX+480?1:-1;p.kickVx=-esc*5.5;p.kickT=40;p.facing=-esc;}shake=16;playBossStomp(b.hp<=0);if(b.hp>0)boom(p.x+p.w/2,b.y+10,14,['#fff','#ffdf50']);
+          if(b.hp<=0){holes=holes.filter(h=>h!==b.hole);b.hole=null;bgo('dead');b.vy=-9;freezeBossFinisher();if(mode==='game')buzz('boom');banner('','',0)}else bossEscape()}
         else{p.vy=-11;p.inv=Math.max(p.inv,20);sound('bounce')}}
       else if(b.st!=='stun'&&p.inv<=0&&!doubleJumpActive(p)&&rect(hitBox(p),br))die('大王にぶつかった！')}}
   // 投げた岩
@@ -5154,7 +5163,7 @@ function drawBoss(b,scale=BOSS_SCALE){
   ell(cx-d*44,y+58,11,9,C(rage?(LG?'#5a0a30':'#8a1410'):LG?'#16162a':'#4a2c1e'));
   // 体（毛なみのグラデーション）
   const fur=x.createRadialGradient(cx-d*12,y+34,6,cx,y+52,50);if(rage&&LG){fur.addColorStop(0,'#ff5ab0');fur.addColorStop(.7,'#a0105a');fur.addColorStop(1,'#30001a');}else if(rage){fur.addColorStop(0,'#ff6a4a');fur.addColorStop(.7,'#d0281c');fur.addColorStop(1,'#6a0a06');}else if(LG){fur.addColorStop(0,'#5a5a80');fur.addColorStop(.7,'#24243c');fur.addColorStop(1,'#08080f');}else{fur.addColorStop(0,'#8c5a3e');fur.addColorStop(.7,'#5c3826');fur.addColorStop(1,'#2e1a10');}
-  x.fillStyle=fl?'#fff':(b.st==='windup'&&b.t%8<4?'#9a3a24':fur);x.beginPath();x.ellipse(cx,y+50,48,40,0,0,7);x.fill();x.strokeStyle=C('#1a0c06');x.lineWidth=3;x.stroke();   // 太いりんかく
+  x.fillStyle=fl?'#fff':(b.st==='windup'&&b.t%8<4?'#9a3a24':fur);x.beginPath();x.ellipse(cx,y+BOSS_TORSO_Y,48,40,0,0,7);x.fill();x.strokeStyle=C('#1a0c06');x.lineWidth=3;x.stroke();   // 太いりんかく
   x.strokeStyle=C('#2a160c');x.lineWidth=1.5;for(let k=0;k<6;k++){const a=-2.6+k*.35;x.beginPath();x.moveTo(cx+Math.cos(a)*44,y+50+Math.sin(a)*36);x.lineTo(cx+Math.cos(a)*48,y+50+Math.sin(a)*40-4);x.stroke();}   // 毛のギザギザ
   // おなか
   const belly=x.createRadialGradient(cx+d*6,y+56,4,cx+d*6,y+60,28);belly.addColorStop(0,LG?'#fff0b0':rage?'#ffb09a':'#f0c99a');belly.addColorStop(1,LG?'#c8941e':rage?'#e0503a':'#b8875a');
