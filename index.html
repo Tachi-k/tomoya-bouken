@@ -759,7 +759,7 @@ function bossTorsoCenter(b,scale=BOSS_SCALE){
   return {x:cx-dy*Math.sin(spin),y:ry+dy*Math.cos(spin)};
 }
 function freezeBossFinisher(){
-  const center=bossTorsoCenter(boss);
+  const center=princessRound&&mode==='game'?{x:boss.x+boss.w/2,y:queenArtY(boss,50)}:bossTorsoCenter(boss);
   boom(center.x,center.y,14,['#fff','#ffdf50']);
   if(mode!=='game')return;
   boss.finisher=center;
@@ -2098,17 +2098,28 @@ function bossHelpHeart(b,p){if(mode!=='game'||b.st==='dead'||b.hp>2||lives>1)ret
   if(!hx)return;
   items.push({type:'heart',x:hx,y:ground-60,vx:0,vy:-5,t:BOSS_HEART_LIFE});b.heartCd=BOSS_HEART_GAP;
   sparkleFx(hx);popup(hx,ground-90,'ハートが出た！','#ff8ab0',22,70);sound('treasure');}
+const QUEEN_SCALE=1.24;
+function queenArtY(b,localY){return b.y+b.h+(localY-b.h)*QUEEN_SCALE;}
 function queenFight(p,oldY){const b=boss;b.t++;if(b.inv>0)b.inv--;if(b.flash>0)b.flash--;b.y=ground-b.h;b.landed=true;
  if(b.st==='intro'){b.hp=b.maxHp=3;if(b.t===1){rocks=[];waves=[];}if(b.t>75){bgo('walk');banner('闇の女王ノクス','二段ジャンプで 魔法をかわし 頭を3回ふめ！',240);if(canPause()){setPause(true);howto=true;howtoAt=performance.now();}}return;}
- if(b.st==='walk'&&b.t>150){bgo('throw');}
+ if(b.st==='walk'){
+   const left=AX+110,right=AX+850-b.w;
+   b.x+=b.dir*2.45;
+   if(b.x<=left||b.x>=right){
+     b.x=Math.max(left,Math.min(right,b.x));b.dir=b.x===left?1:-1;
+   }
+   if(b.t>145)bgo('throw');
+ }
  if(b.st==='throw'){if(b.t===35){const d=Math.sign(p.x-b.x)||-1;rocks.push({x:b.x+b.w/2,y:ground-36,vx:d*2.8,vy:0,r:20,magic:true});}if(b.t>80)bgo('walk');}
- const cx=p.x+p.w/2,feet=p.y+p.h;if(b.inv<=0&&p.vy>0&&oldY+p.h<=b.y+35&&feet>=b.y-12&&p.y<b.y+35&&cx>b.x-28&&cx<b.x+b.w+28){b.hp--;b.inv=65;b.flash=35;p.vy=-13;p.inv=Math.max(p.inv,90);score+=500;playBossStomp(b.hp<=0);boom(b.x+b.w/2,b.y,18,['#eac4ff','#fff']);if(b.hp<=0){rocks=[];bgo('dead');freezeBossFinisher();}else{bgo('walk');banner('','あと '+b.hp+'回！',90);}}
+ const cx=p.x+p.w/2,feet=p.y+p.h,headY=queenArtY(b,2);
+ const overHead=Math.abs(cx-(b.x+b.w/2))<26*QUEEN_SCALE+p.w/2;
+ if(b.inv<=0&&p.vy>0&&oldY+p.h<=headY+16&&feet>=headY&&overHead){b.hp--;b.inv=48;b.flash=35;p.vy=-13;p.inv=Math.max(p.inv,90);score+=500;playBossStomp(b.hp<=0);if(b.hp<=0){rocks=[];bgo('dead');freezeBossFinisher();}else{boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);bgo('walk');banner('','あと '+b.hp+'回！',90);}}
  for(const r of rocks){r.x+=r.vx;if(Math.hypot(cx-r.x,p.y+p.h/2-r.y)<r.r+22){if(doubleJumpActive(p)){r.dead=true;boom(r.x,r.y,8,['#eac4ff','#fff']);}else if(p.inv<=0){r.dead=true;die('魔法弾に当たった！');}}if(r.x<AX||r.x>AX+960)r.dead=true;}rocks=rocks.filter(r=>!r.dead);
 }
 function drawQueen(b){
   const cx=b.x+b.w/2,cy=b.y,h=b.h,casting=b.st==='throw';
   const t=Date.now(),castLight=casting?.72+.24*Math.sin(t*.018):.35;
-  x.save();x.translate(cx,cy);
+  x.save();x.translate(cx,cy+h);x.scale(QUEEN_SCALE,QUEEN_SCALE);x.translate(0,-h);
   if(b.st==='dead')x.globalAlpha=Math.max(0,1-b.t/130);
   const shade=(x0,y0,x1,y1,colors)=>{
     const g=x.createLinearGradient(x0,y0,x1,y1);
