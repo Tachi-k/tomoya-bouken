@@ -6670,37 +6670,53 @@ const DRONE_TREES=Array.from({length:26},(_,k)=>({x:(k*271)%960,y:(k*389)%DRONE_
 const DRONE_BALLOONS=[{x:640,y:120,r:50,pat:'koiTop',cols:['#2a6ad8']},{x:120,y:330,r:46,cols:['#f6f6f2','#ecece6']},{x:180,y:120,r:46,cols:['#d83a2a','#ffffff','#2a4aa8','#f0c020']},{x:520,y:60,r:38,cols:['#f2d02c','#f8e890']},{x:760,y:220,r:52,pat:'strawberry',cols:['#d8283a']},{x:340,y:300,r:34,cols:['#3a8a5a','#f2d040','#2a4aa8','#ffffff']},
   {x:620,y:380,r:46,pat:'pumpkin',cols:['#ff8a1a','#e86a10']},{x:90,y:420,r:30,cols:['#f05a9a','#ffe04a','#3a4aa8','#ffffff']},{x:880,y:430,r:36,cols:['#ff8a3a','#ffffff']},{x:450,y:170,r:44,pat:'yoshita',cols:['#c86a2a']},{x:250,y:480,r:40,cols:['#1e2a52','#e8603a','#ffffff']},{x:40,y:240,r:32,cols:['#8ac8f0','#f2e040','#ffffff','#2a5ab0']}];
 function riverX(wy){return 470+190*Math.sin(wy*.0039)+60*Math.sin(wy*.0113);}
+// ドローン映像の 地上を あらかじめ 描く（上下に つながる 1600px の 絵）：雪の 田んぼ・信濃川・道・家・林
+let droneLandCache=null;
+function droneRiverX(wy){const T=DRONE_TILE,P=Math.PI*2;return 470+170*Math.sin(wy/T*P)+55*Math.sin(wy/T*P*3+1.3);}
+function droneLand(){if(droneLandCache)return droneLandCache;const T=DRONE_TILE,cv=document.createElement('canvas');cv.width=W;cv.height=T;const g=cv.getContext('2d');
+  g.fillStyle='#edf1f7';g.fillRect(0,0,W,T);
+  // 田んぼ（区画ごとに 雪の 白さが 少し ちがう）とあぜ道
+  const rows=[];for(let y=0;y<T;){const h=70+Math.floor(fwH(y,71)*50);rows.push([y,h]);y+=h;}
+  for(const [y,h] of rows){for(let xx=-20;xx<W;){const w=90+Math.floor(fwH(xx+y,72)*90),v=fwH(xx,y+73);g.fillStyle=v<.3?'#f6f8fc':v<.6?'#eef2f8':v<.85?'#e6ecf5':'#f1f0ec';g.fillRect(xx,y,w,h);
+      if(fwH(xx,y+74)>.6){g.strokeStyle='rgba(170,185,210,.25)';g.lineWidth=1;for(let q=4;q<h;q+=5){g.beginPath();g.moveTo(xx+2,y+q);g.lineTo(xx+w-2,y+q);g.stroke();}}   // 雪の 下の 田の すじ
+      g.strokeStyle='rgba(150,165,195,.45)';g.lineWidth=2;g.strokeRect(xx+1,y+1,w-2,h-2);xx+=w;}}
+  for(let q=0;q<5000;q++){const px=fwH(q,75)*W,py=fwH(q,76)*T;g.fillStyle=fwH(q,77)>.5?'rgba(255,255,255,.8)':'rgba(150,165,195,.12)';g.fillRect(px,py,1.4,1.4);}   // 雪の ざらざら
+  // 道（車の わだち つき）
+  const road=(pts,w)=>{for(const [lw,col] of [[w+6,'#f7f9fc'],[w,'#a3adbb'],[w*.45,'#b7c0cc']]){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.stroke();}
+    g.strokeStyle='rgba(90,100,115,.35)';g.lineWidth=1.5;for(const off of [-w*.25,w*.25]){g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(px+off,py):g.moveTo(px+off,py));g.stroke();}};
+  for(const ry of [260,980]){road([[-20,ry],[W+20,ry+90]],10);}
+  {const pts=[];for(let y=-20;y<=T+20;y+=20)pts.push([800+50*Math.sin(y/T*Math.PI*2*2),y]);road(pts,12);}
+  // 信濃川（雪の 河原・水の 色の むら・さざなみ）
+  const riv=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();for(let y=-40;y<=T+40;y+=8){const xx=droneRiverX(y);y<-30?g.moveTo(xx,y):g.lineTo(xx,y);}g.stroke();};
+  riv(170,'#f4f6f9');riv(150,'#d6dde6');riv(122,'#8a9aad');riv(112,'#3d5878');riv(80,'#46628a');riv(40,'#4d6c94');
+  for(let q=0;q<420;q++){const y=fwH(q,78)*T,xx=droneRiverX(y)+(fwH(q,79)-.5)*96;g.strokeStyle=`rgba(255,255,255,${.12+fwH(q,80)*.2})`;g.lineWidth=1;g.beginPath();g.moveTo(xx-6,y);g.quadraticCurveTo(xx,y-1.5,xx+6,y);g.stroke();}   // さざなみ
+  // 林（雪を かぶった 木の あつまり）
+  for(let c=0;c<30;c++){const cx=fwH(c,82)*W,cy=fwH(c,83)*T;if(Math.abs(cx-droneRiverX(cy))<110)continue;const n=10+Math.floor(fwH(c,84)*22);
+    for(let q=0;q<n;q++){const tx=cx+(fwH(c,q+85)-.5)*90,ty=cy+(fwH(q,c+86)-.5)*60,r=5+fwH(c+q,87)*4;g.fillStyle='rgba(40,60,90,.25)';g.beginPath();g.arc(tx+4,ty+4,r,0,7);g.fill();
+      g.fillStyle=fwH(q,c)>.5?'#2c4034':'#22352b';g.beginPath();g.arc(tx,ty,r,0,7);g.fill();g.fillStyle='rgba(250,252,255,.75)';g.beginPath();g.arc(tx-r*.3,ty-r*.3,r*.45,0,7);g.fill();}}
+  // 家（雪の 屋根・むねの 線・かげ）：道ぞいに あつまる
+  for(let q=0;q<90;q++){const along=fwH(q,88),near=q%3;let hx,hy;if(near===0){hy=along*T;hx=800+50*Math.sin(hy/T*Math.PI*4)+(q%2?26:-50);}else{const ry=near===1?260:980;hx=along*W;hy=ry+along*90+(q%2?18:-36);}
+    if(Math.abs(hx-droneRiverX(hy))<100)continue;const w=22+fwH(q,89)*18,h=16+fwH(q,90)*10,rot=near===0?0:.09;
+    g.save();g.translate(hx,hy);g.rotate(rot);g.fillStyle='rgba(40,60,95,.35)';g.fillRect(4,5,w,h);g.fillStyle='#6b6f78';g.fillRect(0,0,w,h);g.fillStyle='#f7f9fc';g.fillRect(0,0,w,h/2);g.fillStyle='#dde4ee';g.fillRect(0,h/2,w,h/2);g.fillStyle='rgba(120,135,160,.6)';g.fillRect(0,h/2-.6,w,1.2);g.restore();}
+  droneLandCache=cv;return cv;}
 function drawDrone(t){const sc=t*.55;   // ドローンが ゆっくり 前へ 進む
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9eff7');g.addColorStop(1,'#f7f9fd');x.fillStyle=g;x.fillRect(0,0,W,H);
-  const wy0=-sc;   // 画面の y → 地上の y は y+sc
-  x.strokeStyle='rgba(150,170,200,.22)';x.lineWidth=1;   // 雪の下の 田んぼの あぜ
-  for(let gy=Math.floor(sc/70)*70;gy<sc+H+70;gy+=70){const yy=gy-sc;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy+18);x.stroke();}
-  for(let gx=0;gx<W;gx+=95){x.beginPath();x.moveTo(gx,0);x.lineTo(gx-30,H);x.stroke();}
-  // 道
-  x.strokeStyle='#b9c3d2';x.lineWidth=7;for(let ry=Math.floor(sc/400)*400;ry<sc+H+400;ry+=400){const yy=ry-sc+120;x.beginPath();x.moveTo(-10,yy);x.lineTo(W+10,yy+70);x.stroke();}
-  x.lineWidth=5;x.beginPath();for(let yy=-10;yy<=H+10;yy+=20){const xx=780+Math.sin((yy+sc)*.002)*60;yy<0?x.moveTo(xx,yy):x.lineTo(xx,yy);}x.stroke();
-  // 信濃川
-  for(const [w,col] of [[118,'#c6d4e4'],[92,'#6f8fb4'],[60,'#5a7ca6']]){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();for(let yy=-60;yy<=H+60;yy+=12){const xx=riverX(yy+sc);yy<-50?x.moveTo(xx,yy):x.lineTo(xx,yy);}x.stroke();}
-  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;for(let k=0;k<6;k++){const yy=((k*97-sc*1.6)%(H+60)+H+60)%(H+60)-30;const xx=riverX(yy+sc)+((k*37)%40-20);x.beginPath();x.moveTo(xx-14,yy);x.lineTo(xx+14,yy+4);x.stroke();}   // 川の きらめき
-  // 林と 家（タイルを くり返す）
-  for(const rep of [Math.floor(sc/DRONE_TILE)*DRONE_TILE,(Math.floor(sc/DRONE_TILE)+1)*DRONE_TILE]){
-    for(const tr of DRONE_TREES){const yy=tr.y+rep-sc;if(yy<-tr.r||yy>H+tr.r)continue;if(Math.abs(tr.x-riverX(tr.y+rep))<80)continue;
-      for(let q=0;q<9;q++){const a=q*.7,rr=tr.r*(.3+(q%3)*.25);ell(tr.x+Math.cos(a)*rr,yy+Math.sin(a)*rr*.8,9,8,q%2?'#24382e':'#1c2e26');}}
-    for(const h of DRONE_HOUSES){const yy=h.y+rep-sc;if(yy<-30||yy>H+30)continue;if(Math.abs(h.x+h.w/2-riverX(h.y+rep))<70)continue;
-      x.fillStyle='rgba(50,70,110,.3)';x.fillRect(h.x+6,yy+6,h.w,h.h);x.fillStyle=h.wall;x.fillRect(h.x,yy+h.h-7,h.w,7);x.fillStyle='#4a5a70';x.fillRect(h.x+3,yy+h.h-5,4,3);x.fillRect(h.x+h.w-8,yy+h.h-5,4,3);x.fillStyle=h.roof;x.fillRect(h.x,yy,h.w,h.h-7);x.fillStyle='rgba(110,130,165,.45)';x.fillRect(h.x,yy+(h.h-7)/2-1,h.w,2);x.strokeStyle='rgba(90,110,140,.5)';x.lineWidth=1;x.strokeRect(h.x+.5,yy+.5,h.w-1,h.h-1);}}
+  const L=droneLand(),oy=-(sc%DRONE_TILE);x.drawImage(L,0,oy);x.drawImage(L,0,oy+DRONE_TILE);
+  // 川の きらめき（動く）
+  x.fillStyle='rgba(255,255,255,.6)';for(let k=0;k<10;k++){const yy=((k*67-sc*.4+t*.3)%(H+40)+H+40)%(H+40)-20,xx=droneRiverX(yy+sc)+Math.sin(k*3+t*.02)*30;if(Math.sin(t*.1+k*2)>.6)x.fillRect(xx-3,yy,6,1.2);}
   // 空から 見た 気球（影は 地面に）
   for(const b of DRONE_BALLOONS){const bx=((b.x+t*.18)%(W+160))-80,by=((b.y+t*.12)%(H+160))-80;
-    ell(bx+b.r*.9,by+b.r*1.2,b.r*.9,b.r*.6,'rgba(40,60,100,.22)');}
+    ell(bx+b.r*1.5,by+b.r*1.9,b.r*.85,b.r*.55,'rgba(30,50,90,.2)');}
   for(const b of DRONE_BALLOONS){const bx=((b.x+t*.18)%(W+160))-80,by=((b.y+t*.12)%(H+160))-80,R=b.r,n=12;
     if(b.pat==='yoshita'){const im=FEST_YOSHITA_IMG;if(im.complete&&im.naturalWidth){const w=R*2.4;x.drawImage(im,bx-w/2,by-w/2,w,w*im.naturalHeight/im.naturalWidth);}continue;}
-    for(let k=0;k<n;k++){x.fillStyle=b.cols[k%b.cols.length];x.beginPath();x.moveTo(bx,by);x.arc(bx,by,R,k*Math.PI*2/n,(k+1)*Math.PI*2/n+.01);x.closePath();x.fill();}
+    x.strokeStyle='rgba(60,40,20,.7)';x.lineWidth=1;x.beginPath();x.moveTo(bx-R*.35,by+R*.75);x.lineTo(bx-R*.08,by+R*1.22);x.moveTo(bx+R*.35,by+R*.75);x.lineTo(bx+R*.08,by+R*1.22);x.stroke();x.fillStyle='#7a4a1e';x.fillRect(bx-R*.12,by+R*1.18,R*.24,R*.16);x.fillStyle='#5a3414';x.fillRect(bx-R*.12,by+R*1.18,R*.24,R*.04);   // かご
+    x.save();x.beginPath();x.ellipse(bx,by,R,R*1.04,0,0,7);x.clip();const cx2=bx,cy2=by-R*.32;for(let k=0;k<n;k++){x.fillStyle=b.cols[k%b.cols.length];x.beginPath();x.moveTo(cx2,cy2);x.arc(cx2,cy2,R*2.2,k*Math.PI*2/n,(k+1)*Math.PI*2/n+.01);x.closePath();x.fill();}x.restore();   // てっぺんから 広がる 布の すじ
     if(b.pat==='strawberry'){for(let k=0;k<22;k++){const a=k*2.4,rr=R*(.35+(k%5)*.13);ell(bx+Math.cos(a)*rr,by+Math.sin(a)*rr,R*.05,R*.05,'#fff6e0');}x.fillStyle='#2f8a3a';for(let k=0;k<6;k++){const a=k*Math.PI/3;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+Math.cos(a-.25)*R*.3,by+Math.sin(a-.25)*R*.3);x.lineTo(bx+Math.cos(a)*R*.48,by+Math.sin(a)*R*.48);x.lineTo(bx+Math.cos(a+.25)*R*.3,by+Math.sin(a+.25)*R*.3);x.closePath();x.fill();}}
     if(b.pat==='koiTop'){x.save();x.translate(bx,by);x.rotate(t*.002);ell(-R*.3,0,R*.5,R*.16,'#fff');ell(-R*.45,0,R*.13,R*.1,'#e0283a');ell(-R*.12,0,R*.12,R*.09,'#e0283a');ell(R*.3,R*.3,R*.4,R*.12,'#fff');ell(R*.3,R*.3,R*.1,R*.08,'#e0283a');x.restore();}
     if(b.pat==='pumpkin'){x.fillStyle='#3a7a2a';x.fillRect(bx-R*.08,by-R*.08,R*.16,R*.16);}
     const hg=x.createRadialGradient(bx-R*.35,by-R*.35,R*.05,bx,by,R);hg.addColorStop(0,'rgba(255,255,255,.45)');hg.addColorStop(.6,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(20,30,60,.3)');x.fillStyle=hg;x.beginPath();x.arc(bx,by,R,0,7);x.fill();
-    const sh=x.createRadialGradient(bx-R*.3,by-R*.3,R*.3,bx,by,R*1.02);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.75,'rgba(10,20,50,.12)');sh.addColorStop(1,'rgba(10,20,50,.45)');x.fillStyle=sh;x.beginPath();x.arc(bx,by,R,0,7);x.fill();ell(bx,by,R*.16,R*.16,'rgba(255,255,255,.7)');x.strokeStyle='rgba(60,40,20,.6)';x.lineWidth=1;x.beginPath();x.moveTo(bx+R*.62,by+R*.62);x.lineTo(bx+R*.9,by+R*.95);x.moveTo(bx+R*.45,by+R*.8);x.lineTo(bx+R*.82,by+R*1.02);x.stroke();x.fillStyle='#7a4a1e';x.fillRect(bx+R*.8,by+R*.92,R*.18,R*.16);x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=1;x.beginPath();x.arc(bx,by,R,0,7);x.stroke();}
-  // うすい 雲が 下を 流れる
-  x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<4;k++){const cy=((k*170-t*.9)%(H+200)+H+200)%(H+200)-100;x.beginPath();x.ellipse(((k*290)%W),cy,220,46,.2,0,7);x.fill();}
+    const sh=x.createRadialGradient(bx-R*.3,by-R*.3,R*.3,bx,by,R*1.02);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.75,'rgba(10,20,50,.12)');sh.addColorStop(1,'rgba(10,20,50,.45)');x.fillStyle=sh;x.beginPath();x.arc(bx,by,R,0,7);x.fill();ell(bx,by-R*.32,R*.14,R*.12,'rgba(255,255,255,.75)');x.strokeStyle='rgba(60,40,20,.6)';x.lineWidth=1;x.beginPath();x.moveTo(bx+R*.62,by+R*.62);x.lineTo(bx+R*.9,by+R*.95);x.moveTo(bx+R*.45,by+R*.8);x.lineTo(bx+R*.82,by+R*1.02);x.stroke();x.fillStyle='#7a4a1e';x.fillRect(bx+R*.8,by+R*.92,R*.18,R*.16);x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=1;x.beginPath();x.arc(bx,by,R,0,7);x.stroke();}
+  // うすい 雲が 下を 流れる（ふわっと した 雲の 絵）
+  {const CL=festClouds()[1],oy2=((t*1.1)%(H+CL.height+200))-CL.height-100;x.globalAlpha=.55;x.save();x.translate(W/2,H/2);x.rotate(.3);x.drawImage(CL,-CL.width/2+((t*.3)%400),-H/2-CL.height+oy2+H*.3);x.restore();x.globalAlpha=1;}
 }
 // ===== 夜の バルーングロー：地上に ならんだ 気球が バーナーの 火で 光り、うしろで 花火が あがる =====
 const GLOW_BALLOONS=[   // うしろの 列 → 前の 列（よし太くん・錦鯉・アルスくんが まん中）
@@ -6788,10 +6804,9 @@ function festClouds(){if(festCloudCache)return festCloudCache;const mk=(w,h,n,se
         const py=pass?top-r*.18:top+r*.25,gr=g.createRadialGradient(px-r*.25,py-r*.3,r*.1,px,py,r);
         if(pass){gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(240,244,252,.7)');gr.addColorStop(1,'rgba(225,232,246,0)');}else{gr.addColorStop(0,'rgba(160,178,210,.6)');gr.addColorStop(1,'rgba(150,170,205,0)');}
         g.fillStyle=gr;g.beginPath();g.arc(px,py,r,0,7);g.fill();}
-      if(!big)continue;const bs=g.createLinearGradient(0,cy,0,cy+ch*.6);bs.addColorStop(0,'rgba(170,186,215,.35)');bs.addColorStop(1,'rgba(170,186,215,0)');g.fillStyle=bs;g.beginPath();g.ellipse(cx,cy+ch*.15,cw*.8,ch*.35,0,0,7);g.fill();}   // 雲の 底の 影
-    for(let i=0;i<8;i++){const y=h*(.15+fwH(seed+9,i)*.7),x0=fwH(seed+10,i)*w,len=200+fwH(seed+11,i)*300;const st=g.createLinearGradient(x0,0,x0+len,0);st.addColorStop(0,'rgba(255,255,255,0)');st.addColorStop(.5,'rgba(255,255,255,.22)');st.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=st;g.beginPath();g.ellipse(x0+len/2,y,len/2,3+fwH(seed+12,i)*4,-.03,0,7);g.fill();}   // すじ雲
+      }
     return cv;};
-  festCloudCache=[mk(1920,180,6,11,false),mk(1920,260,4,23,true)];return festCloudCache;}
+  festCloudCache=[mk(1920,180,6,11,false),mk(1920,260,3,23,true)];return festCloudCache;}
 function festLand(){if(festLandCache)return festLandCache;const cv=document.createElement('canvas'),HZ=90;cv.width=W;cv.height=HZ+H-FEST_HZ+60;const g=cv.getContext('2d');
   // 遠くの 山なみ（空気で かすむ）
   for(const [base,amp,col,snow,sd] of [[HZ-14,46,'#8ea4c4','#eef3fa',31],[HZ-4,30,'#7488a8','#e2eaf5',37]]){g.fillStyle=col;g.beginPath();g.moveTo(0,HZ);for(let xx=0;xx<=W;xx+=8){const y=base-amp*(.5+.5*Math.sin(xx*.006+sd))*(.6+.4*Math.sin(xx*.021+sd*2))-Math.abs(Math.sin(xx*.05+sd))*6;g.lineTo(xx,y);}g.lineTo(W,HZ);g.closePath();g.fill();
@@ -6822,9 +6837,9 @@ function drawFestOverlay(){
     const f=Math.max(0,1-(ct-FEST_B)/70),dk=Math.max(0,(ct-(FEST_H-80))/80);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(dk>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,dk)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
     x.restore();return;}
   // 空（冬の 澄んだ 青。地平線の 近くは うすく かすむ。カメラが 上を 向くほど 濃い 青に）
-  const k=pan/900,g=x.createLinearGradient(0,-pan*.3,0,H);g.addColorStop(0,k>.5?'#0f2a5a':'#17386e');g.addColorStop(.55,'#2f5a94');g.addColorStop(.82,'#6f93c2');g.addColorStop(1,'#b9cce4');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const k=pan/900,g=x.createLinearGradient(0,-pan*.3,0,H);g.addColorStop(0,k>.5?'#062a7a':'#0a3a9c');g.addColorStop(.55,'#1d5cc8');g.addColorStop(.82,'#4f8ee0');g.addColorStop(1,'#a9c9f0');x.fillStyle=g;x.fillRect(0,0,W,H);
   {const sg=x.createRadialGradient(820,40+pan*.5,10,820,40+pan*.5,360);sg.addColorStop(0,'rgba(255,250,235,.35)');sg.addColorStop(1,'rgba(255,250,235,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);}   // 日の 光
-  const CL=festClouds();for(const [lay,sp,yy,al] of [[0,.05,-20,.75],[1,.12,90,.95]]){const ox=-((t*sp+lay*300)%CL[lay].width);x.globalAlpha=al;for(const dx of [ox,ox+CL[lay].width])x.drawImage(CL[lay],dx,yy+pan*(.55+lay*.2));}x.globalAlpha=1;   // 本物らしい 雲（あらかじめ 描いておいた 絵を 流す）
+  const CL=festClouds();for(const [lay,sp,yy,al] of [[1,.12,70,.92]]){const ox=-((t*sp+lay*300)%CL[lay].width);x.globalAlpha=al;for(const dx of [ox,ox+CL[lay].width])x.drawImage(CL[lay],dx,yy+pan*(.55+lay*.2));}x.globalAlpha=1;   // 本物らしい 雲（あらかじめ 描いておいた 絵を 流す）
   x.save();x.translate(0,pan);
   x.drawImage(festLand(),0,FEST_HZ-90);   // 遠くの 山・すぎ林・雪原（あらかじめ 描いた 絵）
   // 雪の きらめき
