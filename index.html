@@ -121,6 +121,24 @@ body.fest .topbtns #how{display:none!important}   /* エンディングの 気�
 /* 動画の窓（エンディングで「動画を見る」を押すと開く） */
 #rankBox,#nameBox{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:rgba(0,0,10,.75)}
 #rankBox[hidden],#nameBox[hidden]{display:none}
+/* 名前の 登録は 小さく、画面の はしに 出して エンディングを かくさない（うしろも 暗く しない） */
+#nameBox{background:none;pointer-events:none;place-items:start center;padding-top:calc(env(safe-area-inset-top) + 56px)}
+#nameBox .rk-panel{pointer-events:auto;width:min(400px,94vw);padding:8px 12px 10px;border-radius:14px;background:linear-gradient(#24365cee,#121c34ee)}
+#nameBox h2{font-size:16px;margin:0 0 2px}
+#nameBox .rk-msg{font-size:12px;margin:0 0 4px}
+#nameBox input{font-size:17px;padding:5px 8px;margin:0}
+#nameBox #nameDice{width:38px;height:38px;font-size:20px}
+#nameBox .rk-row{margin:2px 0 6px}
+#nameBox .rk-tip{display:none}
+#nameBox .rk-btns button{height:34px;font-size:14px;max-width:140px}
+@media (orientation:landscape){
+  #nameBox{place-items:end center;padding:0 0 calc(env(safe-area-inset-bottom) + 6px)}
+  #nameBox .rk-panel{width:min(560px,64vw);display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}
+  #nameBox h2{grid-column:1/3}
+  #nameBox .rk-msg{display:none}
+  #nameBox .rk-row{margin:0}
+  #nameBox .rk-btns{gap:6px}#nameBox .rk-btns button{width:96px}
+}
 .rk-panel{width:min(400px,92vw);max-height:92vh;overflow:auto;box-sizing:border-box;padding:16px 18px 14px;border-radius:18px;border:3px solid #ffd45a;background:linear-gradient(#24365c,#121c34);color:#fff;font-family:system-ui;box-shadow:0 8px 30px #000a,inset 0 2px 0 #ffffff30;text-align:center}
 .rk-panel{position:relative}
 .rk-x{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:#e23a4a;color:#fff;font:900 18px system-ui;cursor:pointer;box-shadow:0 2px 0 #0006;z-index:2}
