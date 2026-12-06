@@ -4295,7 +4295,7 @@ function startObservatoryTest(){
   unlockAudio();mp3Load(mp3Get('desert'));bgmTick();
 }
 const START_DESERT=(()=>{try{return /[?&]stage=desert(&|$)/.test(location.search)}catch(_){return false}})();
-function startFromCover(){if(mode!=='cover')return;if(START_QUEEN){startQueenTest();return;}if(START_OBSERVATORY){startObservatoryTest();return;}try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
+function startFromCover(){if(mode!=='cover')return;if(new URLSearchParams(location.search).get('stage')==='princess2'){clearCount=1;carry=null;beginGame();practice=true;document.body.classList.add('practice');loadStage(2);bgmTick();return;}if(START_QUEEN){startQueenTest();return;}if(START_OBSERVATORY){startObservatoryTest();return;}try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
 // 表紙の 紙人形：Tomoyaの 絵を 大きく 描いて、白い 紙の ふちと 影を つけた 絵を 作っておく（絵の 読みこみが 終わってから）
 const coverDollCache={};
 // 作った 紙人形の 絵が 空っぽでないか（iPhoneは 裏で 絵を 消すことが ある／読みこみ途中だと 空になる）
