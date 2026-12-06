@@ -2016,7 +2016,7 @@ function advanceTalk(){const L=villageLines(talk.v.kind),txt=L[talk.line%L.lengt
   if(talk.chars<txt.length){talk.chars=txt.length;return;}
   if(talk.v.kind==='girl'&&!signState&&talk.line===0){askSign();return;}
   talk.line=(talk.line+1)%L.length;talk.chars=0;tone(880,.04,'square',.03);}
-function dig(){if(kidHold())return;if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
+function dig(){if(kidHold())return;if(state==='play'&&!paused&&inBasement&&(roomKind==='village'||roomKind==='cafe')){interactDig=true;return;}if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
   if(state!=='play'||inBasement||paused)return;
   if(mode==='game'&&stage===2&&!arenaOn&&player.on&&!player.hole&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<40){enterTemple();return;}
   if(mode==='game'&&stage===2&&!inBasement&&!arenaOn&&!keyDoorUsed&&player.on&&Math.abs(player.x+17-KEY_DOOR_X)<40){   // 鍵つきドア
@@ -2374,7 +2374,7 @@ function exitBasement(){const p=player,sf=surface,h=sf.hole,wasVillage=roomKind=
   if(wasBonus)finishBonus();talk=null;if(wasVillage){bannerT=0;mealStreak=0;}
   platforms=sf.platforms;coins=sf.coins;enemies=sf.enemies;items=sf.items;spots=sf.spots;world=sf.world;camera=sf.camera;
   holes=h?sf.holes.filter(x=>x!==h):sf.holes;inBasement=false;surface=null;parts=[];roomKind='basement';balls=[];cannonWarn=null;cannonShot=null;cannonT=Math.max(cannonT,240);
-  p.x=h?h.x+h.w+6:sf.returnX;p.y=ground-p.h;p.vy=-8;p.moveLock=300;p.on=false;p.hole=null;p.inv=Math.max(p.inv,90);p.facing=1;lastSafeX=p.x;camera=followCamera(p.x);
+  p.x=h?h.x+h.w+6:sf.returnX;if(wasCafe||wasVillage){p.vx=0;p.jumpLock=true;p.jumpBuf=0;}p.y=ground-p.h;p.vy=-8;p.moveLock=300;p.on=false;p.hole=null;p.inv=Math.max(p.inv,wasCafe||wasVillage?180:90);p.facing=1;lastSafeX=p.x;camera=followCamera(p.x);
   for(const e of enemies){if(e.alive&&!e.trapHole&&Math.abs(e.x+16-(p.x+17))<170){e.x+=(e.x+16>=p.x+17?1:-1)*170;e.safe=90;}}
   popup(Math.max(camera+140,Math.min(camera+W-140,p.x+17)),ground-70,wasTemple?'気球で 大王の城に 到着！':wasCloud?'雲の上から もどった！':wasVillage||wasCafe?'大王の谷へ もどった！':wasBonus?'ボーナス終了！':'地上にもどった！','#fff',24,90);sound('jump');if(wasCafe&&mode==='game')shopFarewell('cafe',p.x+17);}
 // ===== 2面の 喫茶店（敵のいない 休けい所）=====
@@ -2387,7 +2387,7 @@ const CAFE_NAME={beer:'山本山高原ビール',amazake:'甘酒',amazakeG:'し�
 function cafeSweet(k){return k==='jelly'||k==='anmitsu'||k==='short'||k==='cheese'}   // スプーンで 食べる もの
 let cafe=null,cafeHearts=0;   // cafeHearts：喫茶店で もらった ハートの数（数に 上限なし。ハートは 7つまで）
 function enterCafe(){const p=player;
-  surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:null,returnX:CAFE_X+46-p.w/2};inBasement=true;roomKind='cafe';   /* 出たら とびらの 横（前だと また入ってしまう） */
+  surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:null,returnX:CAFE_X+72-p.w/2};inBasement=true;roomKind='cafe';   /* 出たら とびらの 横（前だと また入ってしまう） */
   world=W;camera=0;holes=[];spots=[];enemies=[];parts=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;items=[];coins=[];
   platforms=[{x:0,y:ground,w:W,h:75}];
   talk=null;cafe={w:{x:250,f:1,t:0,tx:null,idle:40,phase:'',walk:false},wmsg:'',wmsgT:0,t:0,asked:false,songAt:0,msg:princessRound?'これは 姫さま！ ようこそ いらっしゃいました':'いらっしゃい。ゆっくり していって',msgT:140,order:null,drink:null};
@@ -2397,7 +2397,7 @@ function cafeAsk(){cafe.asked=true;talk=null;
   const after=yes=>{cafe.msg=princessRound?(yes?'ありがとうございます！「雪原の気球」という 曲です':'かしこまりました。ごゆっくり どうぞ'):(yes?'そうこなくっちゃ！「雪原の気球」って 曲なんだ':'わかったよ。ゆっくり していってね');cafe.msgT=200;cafe.songAt=yes?cafe.t+70:0;tone(yes?880:330,.08,'square',.04);};
   openMenu(princessRound?'いい曲が 入ったのですが 聞きませんか？':'いい曲 入ったんだけど 聞かない？',[{name:'聞く'},{name:'聞かない'}],it=>after(it.name==='聞く'),()=>after(false),true);}
 // 喫茶店の中の うごき（true を返したら update を ここで おわる）
-function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/2,upNow=keys.jump||padJump,up=upNow&&!p.prevCafeUp;p.prevCafeUp=upNow;
+function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/2,upNow=keys.jump||padJump||interactDig,up=upNow&&!p.prevCafeUp;p.prevCafeUp=upNow;
   if(c.songAt&&c.t>=c.songAt){c.songAt=0;startEndSong('cafe');c.songT=1;}
   if(c.songT>0){c.songT++;   // 喫茶店では さわりだけ：約10秒で フェードアウト（つづきは Spotify などで）
     if(c.songT===600){try{if(endSong.gain&&audioCtx)endSong.gain.gain.setTargetAtTime(0,audioCtx.currentTime,.9);}catch(_){}}
@@ -2927,7 +2927,7 @@ function shopFarewell(key,fx){const m=SHOP_BYE[key];if(!m)return;const cx=Math.m
   tone(784,.06,'triangle',.04,.1);tone(988,.08,'triangle',.04,.2);}
 function exitHouse(){const p=player,s0=insideHouse,h=villageHouses()[s0.i];shop=null;onsen=null;p.bathing=false;shopMenu=null;p.seated=false;items=[];if(signState==='no')signState=null;
   world=s0.world;camera=s0.camera;platforms=s0.platforms;villagers=s0.villagers;talk=null;insideHouse=null;
-  p.x=houseDoorX(h)-p.w/2;p.y=ground-p.h;p.vy=0;p.on=true;p.facing=1;lastSafeX=p.x;camera=followCamera(p.x);playVillageSound(isShop(s0.i)||isOnsen(s0.i)?'sliding-door':'door-close');if(mode==='game'&&SHOP_BYE[s0.i]){shopFarewell(s0.i,houseDoorX(h));talkHold=130;}}
+  p.x=houseDoorX(h)+64-p.w/2;p.vx=0;p.jumpLock=true;p.jumpBuf=0;p.inv=Math.max(p.inv,120);p.y=ground-p.h;p.vy=0;p.on=true;p.facing=1;lastSafeX=p.x;camera=followCamera(p.x);playVillageSound(isShop(s0.i)||isOnsen(s0.i)?'sliding-door':'door-close');if(mode==='game'&&SHOP_BYE[s0.i]){shopFarewell(s0.i,houseDoorX(h));talkHold=130;}}
 // 伊米神社（冬バージョンの ひだまり村）：鳥居の前で ⬆ジャンプ → おみくじを ひく（1コイン）
 const SHRINE_X=VILLAGE_W-4650,OMIKUJI_PRICE=1;
 const OMIKUJI=[{k:'大吉',w:12,pts:1000,msg:'ねがいごと すべて かなう！',col:'#ff3a4a'},{k:'中吉',w:18,pts:500,msg:'まなびごと よし。がんばれば むくわれる',col:'#ff8a2a'},{k:'小吉',w:20,pts:300,msg:'まちびと おそいが きっと 来る',col:'#e8b020'},{k:'吉',w:22,pts:200,msg:'あせらず すすめば みち ひらける',col:'#3aa84a'},{k:'末吉',w:16,pts:100,msg:'のちに よし。いまは じっくり',col:'#3a7ad8'},{k:'凶',w:12,pts:0,msg:'足もとに 気をつけよ…（おみくじを むすんで かえろう）',col:'#7a6a8a'}];
@@ -4216,7 +4216,9 @@ function updateVictoryFlight(){
 }
 
 // ===== 更新 =====
-function update(){if(hitStop>0&&mode==='game'){hitStop--;return;}
+let interactDig=false;
+function update(){try{updateFrame();}finally{interactDig=false;}}
+function updateFrame(){if(hitStop>0&&mode==='game'){hitStop--;return;}
 if(endSong.on&&(endSong.where==='ending'?state!=='ending':endSong.where==='cafe'?!(inBasement&&roomKind==='cafe'&&mode==='game'&&state==='play'):endSong.where==='balloon'?!(mode==='game'&&(state==='goal'||state==='clear')):mode!=='title'||xmasIntro))stopEndSong();   // 気球の曲は 2面に入ったら止める   // 喫茶店の曲は 店を出たら止める
 {const quiet=mode==='title'||mode==='opening'||state==='ending'||state==='endingCut'||(state==='lose'&&mode==='game');   // 音楽が止まっている画面
   if(quiet&&audioCtx&&!keepAlive)startKeepAlive();else if(!quiet&&keepAlive)stopKeepAlive();}   // iPhoneは無音が続くと音が眠るので、聞こえない音を流しておく   // エンディング／デモ画面から出たら止める
@@ -4309,7 +4311,7 @@ if(!inBasement&&stage===2&&mode==='game'&&state==='play'&&p.on&&!p.hole&&!arenaO
 if(inBasement&&roomKind==='cafe'&&state==='play'&&cafe&&!shopMenu){if(updateCafe(p))return;}
 if(omikuji&&state==='play'&&updateOmikuji())return;
 // ひだまり村：家のとびらで ⬆ジャンプ → 家の中へ。家の中のとびらで ⬆ジャンプ → 外へ
-if(inBasement&&roomKind==='village'&&state==='play'&&p.on&&!p.hole){const upNow=keys.jump||padJump,pc=p.x+p.w/2,upPressed=upNow&&!p.prevUp;p.prevUp=upNow;
+if(inBasement&&roomKind==='village'&&state==='play'&&p.on&&!p.hole){const upNow=keys.jump||padJump||interactDig,pc=p.x+p.w/2,upPressed=upNow&&!p.prevUp;p.prevUp=upNow;
   if(upPressed&&!p.jumpLock){
     if(insideHouse&&Math.abs(pc-ROOM_DOOR_X)<30){p.prevJump=true;p.jumpLock=true;p.jumpBuf=0;exitHouse();return;}
     if(nearShrine(pc)&&!omikuji&&!shopMenu){p.prevJump=true;p.jumpLock=true;p.jumpBuf=0;openMenu('伊米神社 おみくじ（'+OMIKUJI_PRICE+'コイン）',[{name:'ひく',price:OMIKUJI_PRICE}],()=>startOmikuji());return;}
@@ -4317,7 +4319,7 @@ if(inBasement&&roomKind==='village'&&state==='play'&&p.on&&!p.hole){const upNow=
     if(talk&&!shopMenu&&!(insideHouse&&insideHouse.i===2&&Math.abs(pc-BREAD_X)<60)){p.prevJump=true;p.jumpLock=true;p.jumpBuf=0;advanceTalk();}}   // 会話中は ジャンプボタンも 掘るボタンと同じ（話の つづき）
   if(insideHouse&&!isShop(insideHouse.i)&&!isOnsen(insideHouse.i)&&!housePots[insideHouse.i]&&Math.abs(pc-(W-150))<30){housePots[insideHouse.i]=true;collectCoins(30,W-150,ground-110);popup(W-150,ground-80,'ツボの中に コインが30枚！ +300','#ffdf50',22,90);sound('treasure');sparkleFx(W-150);}}
 // メニューが ひらいているあいだは 動かない。◀▶で えらび、⬆ジャンプで 決める
-if(shopMenu&&state==='play'){const m=shopMenu,L=keys.left,R=keys.right,U=keys.jump||padJump,n=m.items.length;
+if(shopMenu&&state==='play'){const m=shopMenu,L=keys.left,R=keys.right,U=keys.jump||padJump||interactDig,n=m.items.length;
   p.vx=0;p.walking=false;if(m.msgT>0)m.msgT--;
   if(L&&!m.pl){m.cur=(m.cur+n-1)%n;tone(880,.03,'square',.03);}if(R&&!m.pr){m.cur=(m.cur+1)%n;tone(880,.03,'square',.03);}
   if(U&&!m.pu){const it=m.items[m.cur];
@@ -4328,11 +4330,11 @@ if(shopMenu&&state==='play'){const m=shopMenu,L=keys.left,R=keys.right,U=keys.ju
   if(p.seated){p.x=SHOP_SEATS[shop.seat]-p.w/2;p.y=ground-p.h-26;p.on=true;}
   return;}
 // パン屋：カウンターで ⬆ジャンプ → パンを えらんで 買う
-if(insideHouse&&insideHouse.i===2&&state==='play'&&p.on){const upNow=keys.jump||padJump,up=upNow&&!p.prevBreadUp;p.prevBreadUp=upNow;
+if(insideHouse&&insideHouse.i===2&&state==='play'&&p.on){const upNow=keys.jump||padJump||interactDig,up=upNow&&!p.prevBreadUp;p.prevBreadUp=upNow;
   if(up&&!p.jumpLock&&Math.abs(p.x+p.w/2-BREAD_X)<60){p.jumpLock=true;p.jumpBuf=0;
     openMenu('パン屋',BREADS,b=>{breadAnim={b,t:0};popup(BREAD_X,ground-170,b.name+'を 買った！','#ffdf50',20,90);tone(880,.05,'square',.05);tone(1320,.08,'triangle',.05,.08);});}}
 // 温泉：受付で ⬆ジャンプ → 入浴料を はらう → のれんの奥の お風呂で ⬆ジャンプ → つかる
-if(insideHouse&&onsen&&state==='play'){const pc=p.x+p.w/2,upNow=keys.jump||padJump,up=upNow&&!p.prevOnsenUp;p.prevOnsenUp=upNow;
+if(insideHouse&&onsen&&state==='play'){const pc=p.x+p.w/2,upNow=keys.jump||padJump||interactDig,up=upNow&&!p.prevOnsenUp;p.prevOnsenUp=upNow;
   if(onsen.msgT>0)onsen.msgT--;
   if(p.bathing){onsen.t++;p.vx=0;p.vy=0;p.on=true;p.walking=false;p.jumping=false;p.jumpLock=true;p.x=ONSEN_BATH_X-p.w/2;p.y=ground-p.h+ONSEN_SINK;
     if(onsen.t===30){popup(ONSEN_BATH_X,ground-150,'いい湯だな〜 ♪','#fff',24,110);[523,587,659,784,659].forEach((f,k)=>tone(f,.18,'triangle',.04,k*.2));}
@@ -4360,7 +4362,7 @@ if(insideHouse&&onsen&&state==='play'){const pc=p.x+p.w/2,upNow=keys.jump||padJu
     else if(onsen.paid&&Math.abs(pc-ONSEN_BATH_X)<150){p.jumpLock=true;p.jumpBuf=0;p.bathing=true;onsen.t=0;onsen.milkT=0;
       tone(300,.12,'sine',.06);tone(200,.18,'sine',.05,.08);boom(ONSEN_BATH_X,ground-24,18,['#bfe8ff','#ffffff','#8fd0f7'],7);}}}
 // お店：食券機で食券を買う（ラーメン屋）→ いすで ⬆ジャンプ → すわって待つ → 運ばれてきたら 食べる
-if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=keys.jump||padJump,up=upNow&&!p.prevShopUp;p.prevShopUp=upNow;
+if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=keys.jump||padJump||interactDig,up=upNow&&!p.prevShopUp;p.prevShopUp=upNow;
   if(shop.msgT>0)shop.msgT--;
   if(p.seated){p.vx=0;p.vy=0;p.x=SHOP_SEATS[shop.seat]-p.w/2;p.y=ground-p.h-26;p.on=true;p.walking=false;p.jumping=false;p.jumpLock=true;shop.t++;
     if(shop.phase==='menu'){shop.t=0;return;}
