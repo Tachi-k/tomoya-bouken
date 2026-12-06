@@ -654,7 +654,7 @@ function loadStage(n){
     {const hp=platforms.find(b=>b.h===18&&b.x===STAGE2_OFFSET+330+5*270+STAGE2_GAP+STAGE2_CAFE_PAD);if(hp)items.push({type:'heart',x:hp.x+hp.w/2,y:hp.y-55,baseY:hp.y-55,vx:0,vy:0,t:Infinity,float:true});}   // 宝物庫の 手前の 高い台の 上の 空中に ❤️（台から ジャンプで とる）
     spots=spots.filter(s=>!templeApronOverlaps(s.x-4,s.x+4));
     coins=coins.filter(c=>Math.abs(c.x-KEY_DOOR_X)>70&&Math.abs(c.x-TEMPLE_DOOR_X)>70);   // とびらの案内に コインが 重ならないように
-    banner('STAGE 2','大王の谷');
+    banner('STAGE 2',princessRound?'女王の城への道':'大王の谷');
   }
   guideKid=null;if(n!==2){kidInvited=false;kidLedVillage=false;}if(n===2&&mode==='game'&&realRandom()<1/3)startGuideKid();   // 3回に 1回くらい 村の 子どもが むかえに来る
   if(mode==='game')spreadStageEnemies();
@@ -1515,6 +1515,7 @@ function drawDesertIntroCard(){const t=desertIntro.t,a=Math.min(1,t/40)*Math.min
   x.globalAlpha=Math.max(0,a);x.textAlign='center';
   fancyText('新たな冒険 始まる',W/2,H/2-10,64,'gold');
   fancyText('〜 ゴビの砂漠 〜',W/2,H/2+50,26,'white');
+  fancyText('ソラ姫たちが 帰った空の国に、砂漠から 知らせが とどく。',W/2,H/2+96,22,'white');
   x.globalAlpha=1;x.textAlign='left';}
 function drawCamelSil(cx,gy){x.beginPath();x.ellipse(cx,gy-30,32,13,0,0,7);x.fill();x.beginPath();x.ellipse(cx-12,gy-44,10,10,0,0,7);x.ellipse(cx+12,gy-44,10,10,0,0,7);x.fill();
   x.fillRect(cx-22,gy-30,4,30);x.fillRect(cx-12,gy-30,4,30);x.fillRect(cx+12,gy-30,4,30);x.fillRect(cx+20,gy-30,4,30);
@@ -1960,7 +1961,7 @@ function gameOverMusic(){if(mode==='title')return;unlockAudio();if(!audioCtx)ret
   }else if(goKind==='boss'){   // ボス戦：ドーンという衝撃 → 重い和音 → 大王の笑い声
     tone(120,.9,'sawtooth',.13,.5,35);tone(60,1.2,'square',.07,.5,30);
     [[43,46,50],[42,45,49]].forEach((ch,k)=>ch.forEach(m=>tone(mf(m),.55,'sawtooth',.045,.95+k*.6)));
-    for(let k=0;k<5;k++)tone(560-k*30,.09,'square',.05,2.3+k*.15,380-k*30);
+    if(princessRound){tone(330,.85,'sine',.08,2.3,165);tone(495,.62,'triangle',.035,2.45,220);}else for(let k=0;k<5;k++)tone(560-k*30,.09,'square',.05,2.3+k*.15,380-k*30);
   }else{   // 1面：ちょっとさみしい下りメロディ
     [[67,0,.22],[64,.25,.22],[60,.5,.22],[55,.78,.7]].forEach(([m,at,d])=>tone(mf(m),d,'triangle',.12,.05+at))}
 }
@@ -2489,7 +2490,7 @@ function updateBoss(p,oldY){if(princessRound&&mode==='game'&&boss.st!=='dead'){q
     if(b.t<36){b.vy=0;shake=Math.max(shake,14);if(b.t===1){sound('bosshit');boom(bcx,bcy,30,['#fff','#ffdf50'],9);}}
     else if(b.t<130){b.spin=(b.spin||0)+.08+(b.t-36)*.004;b.y-=.4;
       if(b.t%6===0){boom(b.x+Math.random()*b.w,b.y+Math.random()*b.h,14,['#ffdf50','#ff655e','#fff']);if(b.t%12===0)sound('boom');shake=Math.max(shake,8);}
-      if(b.t===60&&!b.crownFly){b.crownFly={x:bcx,y:b.y+5,vx:3.5,vy:-11,spin:0};sound('boing');}}
+      if(b.t===60){if(princessRound){boom(bcx,queenArtY(b,55),24,['#ecd7ff','#b56cee','#7544c7'],9);}else if(!b.crownFly){b.crownFly={x:bcx,y:b.y+5,vx:3.5,vy:-11,spin:0};sound('boing');}}}
     else{if(b.t===130){b.vy=-12;shake=30;sound('slam');sound('boom');boom(bcx,bcy,60,['#fff','#ffdf50','#ff655e','#7fe3ff'],12);}
       b.spin=(b.spin||0)+.35;b.vy+=.3;b.y+=b.vy;b.x+=4;}
     if(b.crownFly){const cf=b.crownFly;cf.vy+=.35;cf.x+=cf.vx;cf.y+=cf.vy;cf.spin+=.2;if(cf.y>ground-10&&cf.vy>0){cf.y=ground-10;cf.vy*=-.45;cf.vx*=.6;if(Math.abs(cf.vy)<1){cf.vy=0;cf.vx=0;}}}
@@ -2716,7 +2717,7 @@ function exitBasement(){cafePreviewStop();const p=player,sf=surface,h=sf.hole,wa
   holes=h?sf.holes.filter(x=>x!==h):sf.holes;inBasement=false;surface=null;parts=[];roomKind='basement';balls=[];cannonWarn=null;cannonShot=null;cannonT=Math.max(cannonT,240);
   p.x=h?h.x+h.w+6:sf.returnX;if(wasCafe||wasVillage){p.vx=0;p.jumpLock=true;p.jumpBuf=0;}p.y=ground-p.h;p.vy=-8;p.moveLock=300;p.on=false;p.hole=null;p.inv=Math.max(p.inv,wasCafe||wasVillage?180:90);p.facing=1;lastSafeX=p.x;camera=followCamera(p.x);
   for(const e of enemies){if(e.alive&&!e.trapHole&&Math.abs(e.x+16-(p.x+17))<170){e.x+=(e.x+16>=p.x+17?1:-1)*170;e.safe=90;}}
-  popup(Math.max(camera+140,Math.min(camera+W-140,p.x+17)),ground-70,wasTemple?'気球で 大王の城に 到着！':wasCloud?'雲の上から もどった！':wasVillage||wasCafe?'大王の谷へ もどった！':wasBonus?'ボーナス終了！':'地上にもどった！','#fff',24,90);sound('jump');if(wasCafe&&mode==='game')shopFarewell('cafe',p.x+17);}
+  popup(Math.max(camera+140,Math.min(camera+W-140,p.x+17)),ground-70,wasTemple?(princessRound?'気球で 女王の城に 到着！':'気球で 大王の城に 到着！'):wasCloud?'雲の上から もどった！':wasVillage||wasCafe?(princessRound?'谷へ もどった！':'大王の谷へ もどった！'):wasBonus?'ボーナス終了！':'地上にもどった！','#fff',24,90);sound('jump');if(wasCafe&&mode==='game')shopFarewell('cafe',p.x+17);}
 // ===== 2面の 喫茶店（敵のいない 休けい所）=====
 // マスター「いい曲 入ったんだけど 聞かない？」→ 聞いても 聞かなくても「雪原の気球」が流れる（Spotify などの リンクつき）
 const CAFE_X=STAGE2_OFFSET+1300+STAGE2_CAFE_PAD,CAFE_SAFE=190,CAFE_DOOR_X=90,CAFE_MASTER_X=640;
@@ -3333,26 +3334,26 @@ function newYearLines(kind,hero){
 function villageLines(kind){if(kind==='child'&&kidInvited&&!villageLines.inner&&!insideHouse){villageLines.inner=true;const L=villageLines(kind);villageLines.inner=false;return ['あっ、ほんとに 来てくれたんだ！ うれしいな〜！',...L];}   // 2面で むかえに来た 子ども
   return villageLines0(kind);}
 function villageLines0(kind){if(kind==='guest')return GUEST.lines;const hero=princessRound?'ソラ姫さま':'Tomoya';
-  if(NEWYEAR){const nl=newYearLines(kind,hero);if(nl)return nl;}
-  if(XMAS){const wl=winterLines(kind,hero);if(wl)return wl;}
+  if(!princessRound&&NEWYEAR){const nl=newYearLines(kind,hero);if(nl)return nl;}
+  if(!princessRound&&XMAS){const wl=winterLines(kind,hero);if(wl)return wl;}
   if(kind==='master')return princessRound?['これは ソラ姫さま。ようこそ、喫茶 ゆきあかりへ。',...cafeHeartLines(),'Tomoyaも よく ここで ココアを のんでいったんですよ。','この曲を 聞きながら、いつも 姫さまの はなしを していました…','姫さま、きっと Tomoyaを つれもどしてくださいね。','ご注文は ウエイトレスに どうぞ。']
     :['いらっしゃい。ここは 谷で いちばん しずかな 喫茶店さ。',...cafeHeartLines(),'雪景色の 空に うかぶ 気球を 思って 作られた 曲なんだって。','大王の 城は この先だ。ここで ひと休みして いきな。','そうそう、空の 上には 雲の せかいが あるって うわさだよ。','注文は うちの ウエイトレスに たのんでくれよ。'];
-  // 3周目（ソラ姫の周）：姫が 大王に つれさられた Tomoyaを さがしにきた
+  // ソラ姫の周：姫が ノクスに つれさられた Tomoyaを さがしにきた
   const insideP={grandma:['おや、ソラ姫さま。こんな ところまで よく来なすった。','Tomoyaを さがしておいでかい？ あの子は この前、お茶を のみに 来てくれたよ…','あったかい お茶でも のんで、元気を だしておいき。'],
-    girl:signState==='yes'?['わあい！ 姫さまの サイン！ 一生の たからものに するね！','おれいに とくべつな ハートを あげる！ Tomoyaを ぜったい たすけてね！']:signState==='no'?['ふーんだ！ 姫さまの ケチ！','…もう しらないっ！ （ぷいっ）']:['わあ、ほんものの ソラ姫さまだ！ ねえねえ、サイン かいて！','Tomoya、大王に つれていかれちゃったんでしょ…？','姫さま、Tomoyaを たすけてあげてね！'],
+    girl:signState==='yes'?['わあい！ 姫さまの サイン！ 一生の たからものに するね！','おれいに とくべつな ハートを あげる！ Tomoyaを ぜったい たすけてね！']:signState==='no'?['ふーんだ！ 姫さまの ケチ！','…もう しらないっ！ （ぷいっ）']:['わあ、ほんものの ソラ姫さまだ！ ねえねえ、サイン かいて！','Tomoya、紫の 魔法陣に すいこまれちゃったんでしょ…？','姫さま、Tomoyaを たすけてあげてね！'],
     baker:['ひ、姫さま！ いらっしゃいませ！','Tomoyaは うちの メロンパンが 大すきでね…','やきたての パンで 力を つけて、Tomoyaを たすけてやってください！'],
-    scholar:['ひ、姫さま！ 本官は この村の おまわりさんで あります！（ビシッ）','Tomoyaが 大王に つれさられたと 本官も 聞いております！','2面の 宝物庫は、ダイヤを 3こ あつめると ひらくらしいであります。']};
+    scholar:['ひ、姫さま！ 本官は この村の おまわりさんで あります！（ビシッ）','紫の 魔法陣は 闇の女王ノクスの しわざで あります！','2面の 宝物庫は、ダイヤを 3こ あつめると ひらくらしいであります。']};
   if(princessRound&&insideP[kind])return insideP[kind];
   const inside={grandma:['おや、いらっしゃい。あったかい お茶でも のんでおいき。','むかしは この谷も 花で いっぱいだったんだよ…','大王を こらしめたら、また 花が さくかねえ。'],
     girl:signState==='yes'?['わあい！ サイン ありがとう！ 一生の たからものに するね！','おれいに とくべつな ハートを あげる！ 大王なんかに まけないでね！']:signState==='no'?['ふーんだ！ '+hero+'の ケチ！','…もう しらないっ！ （ぷいっ）']:['わあ、'+hero+'だ！ ねえねえ、サイン かいて！','ソラ姫さまって、とっても やさしいんだよ。','大王なんかに まけないでね！'],
     baker:['いらっしゃい！ やきたての パンの いいにおい だろ？','力が でる パンを たくさん 食べて、大王を やっつけてくれよ！'],
     scholar:['本官は この村の おまわりさんで あります！（ビシッ）','2面の 宝物庫は、ダイヤを 3こ あつめると ひらくらしいであります。','雲の上の せかいには、ふしぎな カギが あるとか ないとか…']};
   if(inside[kind])return inside[kind];
-  if(princessRound)return {man:['これは これは、ソラ姫さま！ どうして こんな 谷に…？','なんと、Tomoyaが 大王に つれさられたと！？','Tomoyaは この村の 恩人だ。姫さま、どうか たすけてやってくだされ！'],
+  if(princessRound)return {man:['これは これは、ソラ姫さま！ どうして こんな 谷に…？','なんと、Tomoyaが 闇の女王ノクスに さらわれたと！？','Tomoyaは この村の 恩人だ。姫さま、どうか たすけてやってくだされ！'],
     woman:['まあ、ソラ姫さま！ Tomoyaを さがしに いらしたのね。','Tomoyaは いつも 姫さまの おはなしを していましたよ。','きっと 姫さまが 来てくれるのを まっているわ。'],
     child:['お姫さまだ！ ほんものの お姫さまだ！','Tomoyaにいちゃんを たすけに いくの？','にいちゃんを つれて かえってきてね！ やくそくだよ！'],
     elder:['ほっほっほ。姫さまみずから Tomoyaを さがしに 来なさるとは。','闇の女王ノクスが Tomoyaを とじこめておるらしい。','女王は 二段ジャンプで 魔法をかわし 頭を3回ふむのじゃ。'],
-    farmer:['ひ、姫さま！ Tomoyaのやつ、大王に つかまったんだってな…','あいつが 帰ってきたら、うちの野菜を 山ほど ごちそうしてやるんだ。','姫さま、Tomoyaを たのんますよ！ これ、とれたての にんじん もってきな！'],
+    farmer:['ひ、姫さま！ Tomoyaのやつ、女王に つかまったんだってな…','あいつが 帰ってきたら、うちの野菜を 山ほど ごちそうしてやるんだ。','姫さま、Tomoyaを たのんますよ！ これ、とれたての にんじん もってきな！'],
     dog:['ワン！','クゥーン… （Tomoyaの においを さがしている）','ワンワン！ （谷の おくの ほうを 見て ほえている）']}[kind];
   return {man:['ここは 大王の谷の はずれにある、ひだまり村 だよ。','モグラ大王が ソラ姫さまを さらって いったんだ…','どうか 姫を とりもどしてくれ！ '+hero+'！'],
     woman:['あら、旅のかた？ ゆっくりして いってね。','ソラ姫さまは 村のみんなの あこがれなの。','きっと 姫さまを 助けてあげてね。'],
@@ -3368,7 +3369,7 @@ function enterVillage(){const p=player;insideHouse=null;if(guideKid&&mode==='gam
   villagers=[{kind:'farmer',x:world-1480},{kind:'dog',x:world-1600},{kind:'man',x:world-2050},{kind:'woman',x:world-2650},{kind:'child',x:world-3250},{kind:'elder',x:world-3950},{kind:'guest',x:world-2350}].map((v,i)=>({...v,home:v.x,f:-1,t:i*37}));
   talk=null;p.x=world-p.w-8;p.y=ground-p.h;p.vy=0;p.on=true;p.hole=null;p.facing=-1;lastSafeX=p.x;camera=followCamera(p.x);
   if(kidInvited&&!kidLedVillage&&mode==='game'){kidLedVillage=true;const ch=villagers.find(v=>v.kind==='child');if(ch){ch.x=p.x-110;ch.f=-1;ch.guide=true;ch.say='こっちだよ！ ぼくの うちは この先なんだ！';ch.sayT=170;}}   // 子どもが 村の 入口から うちまで 先導する
-  if(!villageSeen){villageSeen=true;banner('ひだまり村への道','大王の谷を はなれて、左へ 進んでみよう',150);}}
+  if(!villageSeen){villageSeen=true;banner('ひだまり村への道',princessRound?'谷を はなれて、左へ 進んでみよう':'大王の谷を はなれて、左へ 進んでみよう',150);}}
 function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
   for(const v of villagers){v.t++;if(v.sayT>0)v.sayT--;
     if(v.guide){v.walk=false;v.run=false;const gap=pc-v.x;
@@ -3391,7 +3392,7 @@ function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
     if(talk.chars<txt.length){if(near.t%2===0){talk.chars++;if(talk.chars%2===0&&txt[talk.chars-1]!==' ')tone(near.kind==='child'?820:near.kind==='woman'?660:near.kind==='elder'?330:near.kind==='dog'?980:near.kind==='farmer'?380:440,.025,'square',.018);}}   // 1文字ずつ（ピピピ）
     }
   else talk=null;
-  if(villageCalm()>.35&&!p.villageBanner){p.villageBanner=true;banner('ひだまり村','大王の谷の はずれにある 小さな村',150);}}   // 最後に安全な地面に立っていた位置（ミスした時の再開地点）
+  if(villageCalm()>.35&&!p.villageBanner){p.villageBanner=true;banner('ひだまり村',princessRound?'谷の はずれにある 小さな村':'大王の谷の はずれにある 小さな村',150);}}   // 最後に安全な地面に立っていた位置（ミスした時の再開地点）
 // ===== エンディングでも主人公を動かせる =====
 // オープニングとエンディングでは、Tomoyaとソラ姫を同じ倍率で描く。
 const STORY_CHAR_SCALE=2.4;
@@ -4435,7 +4436,7 @@ function drawTitle(){
 // ===== 3周目（砂漠）の あと：TO BE CONTINUED → デモ画面を うしろに エンドロール → タイトルへ =====
 let tbc=null,demoCredits=null;
 // 砂漠の面の さいごの エンドロール：キャスト と 曲を ぜんぶ 出す
-function desertCastCredits(hero){const V=VILLAGER_NAME;return ['— CAST —','',hero,'PRINCESS　ソラ姫','MYSTERY　謎の人物','BOSS　モグラ大王 ドリモグ','GUEST　'+V.guest,'',
+function desertCastCredits(hero){const V=VILLAGER_NAME;return ['— CAST —','',hero,'PRINCESS　ソラ姫','MYSTERY　謎の人物','GUEST　'+V.guest,'',
   V.master,'喫茶店の ウエイトレス',V.elder,V.grandma,V.man,V.woman,V.farmer,V.baker,V.scholar,V.girl,V.child,V.dog]}
 function desertMusicCredits(){return ['— MUSIC —','',   // さいごの エンドロール：ぜんぶの 曲を 場面ごとに 分けて
   'オープニング　bgm-opening-v2','デモ　Bouncy Adventure','',
@@ -4652,7 +4653,7 @@ if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_R
     templeLandingClear=true;exitBasement();
     state='play';p.y=ground-p.h;p.vx=p.vy=0;p.on=true;p.moveLock=0;p.jumpLock=!!(keys.jump||padJump);
     holes=holes.filter(h=>h.x+h.w<p.x-32||h.x>p.x+p.w+32);
-    banner('大王の城','右へ進むと ボス戦！',125);return;
+    banner(princessRound?'闇の女王の城':'大王の城','右へ進むと ボス戦！',125);return;
   }
   if(goalTick>230&&desertRound&&mode==='game'&&!practice){addTimeBonus();clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();stopEndSong();startTbc();return;}   // 砂漠の周は 大王と 戦わずに、気球で 飛びたったところで「TO BE CONTINUED」
   if(goalTick>230){state='clear';clearT=0;addTimeBonus();if(!(endSong.on&&endSong.where==='balloon'))victoryMusic();}return;}
@@ -6154,7 +6155,7 @@ function drawHouseInterior(){const i=insideHouse.i,t=Date.now();if(isShop(i)){dr
     x.fillStyle='#24345a';x.font='bold 13px system-ui';x.textAlign='center';x.fillText('ひだまり村 地図',670,ground-258);
     x.fillStyle='#8a5a34';x.fillRect(200,ground-260,120,90);x.fillStyle='#c8a878';x.fillRect(206,ground-254,108,78);   // おしらせ
     x.fillStyle='#fff';x.fillRect(214,ground-246,44,32);x.fillRect(264,ground-240,42,30);x.fillStyle='#c83a3a';ell(236,ground-246,3,3,'#c83a3a');ell(285,ground-240,3,3,'#c83a3a');
-    x.fillStyle='#24345a';x.font='bold 8px system-ui';x.fillText('大王に',236,ground-232);x.fillText('ちゅうい',236,ground-222);x.fillText('ひめを',285,ground-226);x.fillText('さがしてます',285,ground-216);
+    x.fillStyle='#24345a';x.font='bold 8px system-ui';x.fillText(princessRound?'女王に':'大王に',236,ground-232);x.fillText('ちゅうい',236,ground-222);x.fillText(princessRound?'旅人を':'ひめを',285,ground-226);x.fillText('さがしてます',285,ground-216);
     x.fillStyle='#c89a4a';x.fillRect(230,ground-60,70,60);x.fillStyle='#24345a';x.font='bold 10px system-ui';x.fillText('おとしもの',265,ground-28);x.textAlign='left';   // 落とし物の箱
   }
   if(false){x.fillStyle='#6a4224';x.fillRect(560,ground-260,220,260);for(let r=0;r<5;r++){x.fillStyle='#4a2a14';x.fillRect(566,ground-254+r*50,208,6);for(let k=0;k<10;k++){x.fillStyle=['#c83a3a','#3a6ac8','#3a9a4a','#e8b040','#8a4aa8'][(k+r)%5];x.fillRect(570+k*20,ground-244+r*50,14,38-(k%3)*4);}}   // 本だな
@@ -6447,7 +6448,7 @@ const VILLAGER_IMG={},VILLAGER_IMG_SCALE=.5;
 // 1面に 出てくる ゲスト（トモヤ版：よし太くん／よし太くん版：トモヤ）。うろうろ 歩いて、近づくと 話しかけてくる
 let cameo=null;const CAMEO_X=760;
 function cameoActive(){return !!cameo&&mode==='game'&&stage===1&&!westSide&&!inBasement&&!desertRound&&!arenaOn;}   // 西の道（左）には 出さない（崖の上に 浮いて見えるため）
-function cameoLines(){return [`あっ、${princessRound?'ソラ姫さま':'Tomoyaくん'}！ やっほ〜！`,'ぼく、よし太くん。 ここで ひとやすみ 中なんだ。','モグラ大王の 谷は この 先だよ。 気をつけてね！','ひだまり村にも あそびに 行こうかな〜'];}
+function cameoLines(){return [`あっ、${princessRound?'ソラ姫さま':'Tomoyaくん'}！ やっほ〜！`,'ぼく、よし太くん。 ここで ひとやすみ 中なんだ。',princessRound?'女王の 城は この 先だよ。 気をつけてね！':'モグラ大王の 谷は この 先だよ。 気をつけてね！','ひだまり村にも あそびに 行こうかな〜'];}
 function updateCameo(p){const v=cameo,pc=p.x+p.w/2,d=Math.abs(pc-v.x);v.t++;v.walk=false;if(v.sayT>0)v.sayT--;
   for(const e of enemies){if(!e.alive||e.trapHole||e===boss||e.y+e.h<ground-70)continue;const dd=e.x+e.w/2-v.x;if(Math.abs(dd)>=150)continue;   // ゲストの まわりには 敵を 近づけない
     const sg=dd<0?-1:1;e.dir=sg;e.chasing=false;e.home=v.x+sg*(150+e.range*.6);e.windup=0;e.charge=0;e.chargeDir=sg;if(e.x+e.w<camera-20||e.x>camera+W+20)e.x=v.x+sg*152-e.w/2;}   // 向きを かえて、はなれた ところを 行ったり来たり（止まらない）
@@ -6830,7 +6831,7 @@ function draw(){
   if(state==='goal')fancyText('GOAL!',W/2,140,56,'gold');
   // ミスの理由を表示
   if(state==='dying'&&deathCause)fancyText(deathCause,W/2,state==='lose'?150:200,36,'red');
-  if(state==='clear'){x.fillStyle='#0008';x.fillRect(0,0,W,H);fancyText('STAGE 1 CLEAR!',W/2,215,62,'gold');fancyText('TIME BONUS  +'+timeBonus,W/2,268,30,'white');fancyText('つぎは 大王の谷へ…',W/2,312,24,'blue');}
+  if(state==='clear'){x.fillStyle='#0008';x.fillRect(0,0,W,H);fancyText('STAGE 1 CLEAR!',W/2,215,62,'gold');fancyText('TIME BONUS  +'+timeBonus,W/2,268,30,'white');fancyText(princessRound?'つぎは 女王の城へ…':'つぎは 大王の谷へ…',W/2,312,24,'blue');}
   if(state==='lose')drawGameOver();
   x.textAlign='left';
 }
@@ -6883,7 +6884,7 @@ function drawGameOver(){
   const sub=k==='s1'?54:k==='s2'?40:56;
   if(t>sub){x.globalAlpha=Math.min(1,(t-sub)/20);fancyText('ゲームオーバー',W/2,cy+48,28,'white');x.globalAlpha=1;}
   if(deathCause&&t>sub+10){x.globalAlpha=Math.min(1,(t-sub-10)/20);fancyText(deathCause,W/2,136,32,k==='boss'?'gold':'red');x.globalAlpha=1;}
-  if(k==='boss'&&t>130){const b=Math.sin(t*.25)*4;x.globalAlpha=Math.min(1,(t-130)/15);fancyText('ガハハハ！',W/2+250,96+b,30,'red');x.globalAlpha=1;}
+  if(k==='boss'&&t>130){const b=Math.sin(t*.25)*4;x.globalAlpha=Math.min(1,(t-130)/15);fancyText(princessRound?'闇は まだ消えぬ…':'ガハハハ！',W/2+250,96+b,30,princessRound?'blue':'red');x.globalAlpha=1;}
   if(t>sub+20){x.globalAlpha=Math.min(1,(t-sub-20)/20);fancyText('SCORE '+score+'　　HIGH SCORE '+hiScore,W/2,cy+82,22,'white');
     if(newRecord&&Math.floor(t/12)%2)fancyText('★ NEW RECORD! ★',W/2,cy-74,30,'gold');x.globalAlpha=1;}
   if(t>100&&Math.floor(t/28)%2===0)fancyText(stage===2?'タップで ステージ2から再挑戦':'画面をタップ / Rキーで再挑戦',W/2,cy+122,24,'white');
