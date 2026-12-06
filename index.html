@@ -727,7 +727,7 @@ function noteHiScore(){if(mode!=='game'||practice||score<=hiScore)return;hiScore
 let loseT=0,goKind='s1';const LOSE_TO_TITLE=600;   // goKind：'s1'＝1面／'s2'＝2面／'boss'＝ボス戦（それぞれ演出がちがう）
 function loseTap(){if(rankOn()&&rankAsked!==score&&rankPlace(score))maybeAskName();else retry();}
 function retry(){   // ゲームオーバーから再挑戦：スコアは0から（ステージ2からの再挑戦でも）
-  roundBase=null;cafeHearts=0;newRankRun();   // ゲームオーバーしたら 喫茶店の ハートも また 2つまで もらえる
+  roundBase=null;cafeHearts=0;newRankRun();   
   if(stage===2){score=0;coinProgress=stageStartCoinProgress;coinEarned=coinProgress;diamonds=stageStartDiamonds;lives=3;keys={};loadStage(2)}else{reset();lives=3;score=0;stageStartScore=0}}
 function rect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function trappedIn(h){return enemies.some(e=>e.alive&&e.trapHole===h)||(boss&&boss.hole===h)}
@@ -2383,7 +2383,7 @@ const CAFE_MENU_X=[{name:'甘酒',price:3,kind:'amazake'},{name:'しょうが甘
 function cafeMenu(){return WINTER?CAFE_MENU_X:CAFE_MENU}
 const CAFE_NAME={beer:'山本山高原ビール',amazake:'甘酒',amazakeG:'しょうが甘酒',coffee:'コーヒー',cocoa:'ココア',jelly:'エスプレッソゼリー',anmitsu:'あんみつコーヒー',short:'ショートケーキ',cheese:'チーズケーキ'};
 function cafeSweet(k){return k==='jelly'||k==='anmitsu'||k==='short'||k==='cheese'}   // スプーンで 食べる もの
-let cafe=null,cafeHearts=0;   // cafeHearts：喫茶店で もらった ハートの数（1ゲーム 2つまで）
+let cafe=null,cafeHearts=0;   // cafeHearts：喫茶店で もらった ハートの数（数に 上限なし。ハートは 7つまで）
 function enterCafe(){const p=player;
   surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:null,returnX:CAFE_X+46-p.w/2};inBasement=true;roomKind='cafe';   /* 出たら とびらの 横（前だと また入ってしまう） */
   world=W;camera=0;holes=[];spots=[];enemies=[];parts=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;items=[];coins=[];
@@ -2420,7 +2420,7 @@ function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/
     if(c.order.t>=999&&p.on){c.drink={kind:c.order.kind,t:0};c.order=null;}}
   if(c.drink){const d=c.drink,m=d.t++;p.vx=0;p.vy=0;p.walking=false;p.facing=1;p.jumpLock=true;p.standT=999;
     if(m>=40&&m<=130&&(m-40)%30===0){popup(pc+30,ground-190-((m-40)/30%2)*14,cafeSweet(d.kind)?'ぱくっ':d.kind==='beer'?'ごくっ':'ずずっ','#fff',20,30);if(cafeSweet(d.kind))tone(520,.08,'sine',.05);else if(m===40)playVillageSound('drink');}
-    if(m===150){popup(pc,ground-215,{beer:'ぷはーっ！ 山本山の めぐみ！',amazake:'ほっ… やさしい あまさ',amazakeG:'ぽかぽか あったまる〜',coffee:'ほっ… いい かおり',cocoa:'ほっ… あまくて あったかい',jelly:'ほろにがくて おいしい！',anmitsu:'あまくて しあわせ〜',short:'ふわふわで おいしい！',cheese:'しっとり なめらか〜'}[d.kind],'#ffe0b0',24,110);sparkleFx(pc);if(cafeHearts<2&&lives<CAFE_MAX_LIVES){cafeHearts++;const sp=lives>=MAX_LIVES;lives++;popup(pc,ground-250,sp?'とくべつ 1UP！':'1UP！',sp?'#ffd24a':'#ff6b8a',sp?32:30,100);sound('oneup');}   /* 飲むと ハート（2つまで）。ライフ5でも とくべつに ふえる（最大7） */tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
+    if(m===150){popup(pc,ground-215,{beer:'ぷはーっ！ 山本山の めぐみ！',amazake:'ほっ… やさしい あまさ',amazakeG:'ぽかぽか あったまる〜',coffee:'ほっ… いい かおり',cocoa:'ほっ… あまくて あったかい',jelly:'ほろにがくて おいしい！',anmitsu:'あまくて しあわせ〜',short:'ふわふわで おいしい！',cheese:'しっとり なめらか〜'}[d.kind],'#ffe0b0',24,110);sparkleFx(pc);if(lives<CAFE_MAX_LIVES){cafeHearts++;const sp=lives>=MAX_LIVES;lives++;popup(pc,ground-250,sp?'とくべつ 1UP！':'1UP！',sp?'#ffd24a':'#ff6b8a',sp?32:30,100);sound('oneup');}   /* 飲むと ハート（どこの 喫茶店でも 何回でも）。ライフ5でも とくべつに ふえる（最大7） */tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
     if(m>=220){if(!cafeSweet(d.kind))stopJingle(villageSounds.drink);c.drink=null;}
     return true;}
   if(up&&!p.jumpLock){
@@ -2436,11 +2436,11 @@ function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/
   else talk=null;
   return false;}
 const CAFE_MASTER_V={kind:'master'};
-function cafeHeartFull(){return lives>=CAFE_MAX_LIVES||cafeHearts>=2}   // もう ふやせないときは ハートの話は しない
+function cafeHeartFull(){return lives>=CAFE_MAX_LIVES}   // もう ふやせないときは ハートの話は しない
 function cafeHeartLines(){return cafeHeartFull()?[]:[cafeHeartLine(),cafeHeartLine2()]}
 function cafeDrinkName(){return WINTER?'甘酒':'コーヒー'}
-function cafeHeartLine(){return princessRound?'こちらで '+cafeDrinkName()+'を めしあがると ハートが ふえますよ。2つまで ですけどね。':'うちで '+cafeDrinkName()+'を のむと ハートが ふえるよ。2つまで だけどね。'}
-function cafeHeartLine2(){return princessRound?'ハートが 5つ あっても、ここだけは とくべつに 2つ ふやせますよ。':'ハートが 5つ あっても、うちのは とくべつに 2つ ふやせるんだ。'}
+function cafeHeartLine(){return princessRound?'こちらで '+cafeDrinkName()+'を めしあがると ハートが ふえますよ。':'うちで '+cafeDrinkName()+'を のむと ハートが ふえるよ。'}
+function cafeHeartLine2(){return princessRound?'ハートが 5つ あっても、とくべつに 7つまで ふやせますよ。':'ハートが 5つ あっても、うちのは とくべつに 7つまで ふやせるんだ。'}
 function cafeDancing(){return inBasement&&roomKind==='cafe'&&endSong.on&&endSong.where==='cafe'}
 function cafeOrder(){const c=cafe;if(!c||c.order||c.drink)return;
   c.wmsg=princessRound?'姫さま、ご注文は おきまりですか？':'いらっしゃいませ！ ご注文は？';c.wmsgT=90;
