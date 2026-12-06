@@ -661,7 +661,7 @@ function loadStage(n){
 // 2周目・3周目…は、前の周のスコア・ハート・コイン・ダイヤを引きついで始まる
 let carry=null,roundBase=null;   // carry：エンディングから次の周へ持ちこむ値／roundBase：今の周のスタート時の値
 function reset(){score=0;coinProgress=0;coinEarned=0;diamonds=0;lives=3;keys={};bonusUsed={};housePots={};signState=null;cafeHearts=0;onsenDone=false;onsen=null;shopEaten={};mealStreak=0;mealCount={};breadAnim=null;shopMenu=null;hasKey=false;keyDoorUsed=false;
-  if(roundBase){score=roundBase.score;lives=Math.max(1,Math.min(CAFE_MAX_LIVES,roundBase.lives));coinProgress=roundBase.coinProgress;coinEarned=coinProgress;diamonds=roundBase.diamonds;cafeHearts=roundBase.cafeHearts||0;}   // 喫茶店で もらった ハートの数は ゲームオーバーまで 持ちこす
+  if(roundBase){score=roundBase.score;lives=Math.max(1,Math.min(GOLD_MAX_LIVES,roundBase.lives));coinProgress=roundBase.coinProgress;coinEarned=coinProgress;diamonds=roundBase.diamonds;cafeHearts=roundBase.cafeHearts||0;}   // 喫茶店で もらった ハートの数は ゲームオーバーまで 持ちこす
   loadStage(1)}
 // ハイスコア（この端末に記録）
 const HI_KEY='tomoya-hiscore';let hiScore=0,newRecord=false;try{hiScore=Number(localStorage.getItem(HI_KEY))||0}catch(_){}
@@ -795,9 +795,9 @@ function landDust(p,v){const cx=p.x+p.w/2,fy=p.y+p.h,c=dustCols(),n=v>13?14:9;fo
 function stompFx(x0,y0){for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({x:x0,y:y0,vx:Math.cos(a)*3.4,vy:Math.sin(a)*2.4-1,life:16+Math.random()*8,max:24,col:['#ffffff','#ffdf50','#ffe9a8'][i%3],s:3+Math.random()*3,g:.08});}}   // 敵を ふんだ ときの 星
 function sparkleFx(x0){boom(x0,ground,16,['#fff','#7fe3ff','#ffdf50'],5)}
 // ライフは最大5まで（ふえすぎると かんたんになるので）。いっぱいの時は、かわりに +300点
-const MAX_LIVES=5,CAFE_MAX_LIVES=7;   // 喫茶店でだけ とくべつに 7まで（次の周にも 持ちこせる）
-function addLife(cx,cy,n=1){
-  const gained=Math.min(n,Math.max(0,MAX_LIVES-lives));
+const MAX_LIVES=5,GOLD_MAX_LIVES=7;   // ハートは 5つまで。金のハートだけは あと 2つ（7まで）ためられる   // 喫茶店でだけ とくべつに 7まで（次の周にも 持ちこせる）
+function addLife(cx,cy,n=1,gold=false){
+  const gained=Math.min(n,Math.max(0,(gold?GOLD_MAX_LIVES:MAX_LIVES)-lives));
   if(gained<=0){score+=LIFE_FULL_BONUS;popup(cx,cy,'ライフMAX +'+LIFE_FULL_BONUS,'#ffd24a',24,90);sound('treasure');return;}
   lives+=gained;
   popup(cx,cy,gained+'UP！',n>1?'#ffd24a':'#ff6b8a',n>1?38:30,100);
@@ -827,7 +827,7 @@ function collectItem(it){const cx=it.x;
   else if(it.type==='doc'){collectDoc(it);}
   else if(it.type==='signHeart'){addLife(cx,it.y-30,1);score+=SIGN_HEART_BONUS;sound('oneup');boom(cx,it.y,30,['#ff9ad5','#fff','#ffd24a']);popup(cx,it.y-70,'ありがとうの ハート！ +'+SIGN_HEART_BONUS,'#ff9ad5',24,120);}
   else if(it.type==='key'){hasKey=true;keyCelebrate={t:0};sound('treasure');sound('oneup');boom(cx,it.y,40,['#ffdf50','#fff','#ff9ad5'],8);}
-  else if(it.type==='goldHeart'){addLife(cx,it.y-30,1);score+=GOLD_HEART_BONUS;sound('treasure');boom(cx,it.y,28,['#ffd24a','#fff','#ff9ad5']);popup(cx,it.y-70,'金のハート！ +'+GOLD_HEART_BONUS,'#ffd24a',24,110);}
+  else if(it.type==='goldHeart'){addLife(cx,it.y-30,1,true);score+=GOLD_HEART_BONUS;sound('treasure');boom(cx,it.y,28,['#ffd24a','#fff','#ff9ad5']);popup(cx,it.y-70,'金のハート！ +'+GOLD_HEART_BONUS,'#ffd24a',24,110);}
 }
 function updateItems(p){for(const it of items){it.t--;if(it.float){it.y=it.baseY+Math.sin(Date.now()*.004)*5;if(Math.hypot(p.x+p.w/2-it.x,p.y+p.h/2-it.y)<36){it.got=true;collectItem(it)}continue;}   // 空中に うかぶ アイテム（ふわふわ 上下するだけ）
   it.vy=Math.min(14,it.vy+.45);it.x+=it.vx;it.y+=it.vy;
@@ -2420,7 +2420,7 @@ function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/
     if(c.order.t>=999&&p.on){c.drink={kind:c.order.kind,t:0};c.order=null;}}
   if(c.drink){const d=c.drink,m=d.t++;p.vx=0;p.vy=0;p.walking=false;p.facing=1;p.jumpLock=true;p.standT=999;
     if(m>=40&&m<=130&&(m-40)%30===0){popup(pc+30,ground-190-((m-40)/30%2)*14,cafeSweet(d.kind)?'ぱくっ':d.kind==='beer'?'ごくっ':'ずずっ','#fff',20,30);if(cafeSweet(d.kind))tone(520,.08,'sine',.05);else if(m===40)playVillageSound('drink');}
-    if(m===150){popup(pc,ground-215,{beer:'ぷはーっ！ 山本山の めぐみ！',amazake:'ほっ… やさしい あまさ',amazakeG:'ぽかぽか あったまる〜',coffee:'ほっ… いい かおり',cocoa:'ほっ… あまくて あったかい',jelly:'ほろにがくて おいしい！',anmitsu:'あまくて しあわせ〜',short:'ふわふわで おいしい！',cheese:'しっとり なめらか〜'}[d.kind],'#ffe0b0',24,110);sparkleFx(pc);if(lives<CAFE_MAX_LIVES){cafeHearts++;const sp=lives>=MAX_LIVES;lives++;popup(pc,ground-250,sp?'とくべつ 1UP！':'1UP！',sp?'#ffd24a':'#ff6b8a',sp?32:30,100);sound('oneup');}   /* 飲むと ハート（どこの 喫茶店でも 何回でも）。ライフ5でも とくべつに ふえる（最大7） */tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
+    if(m===150){popup(pc,ground-215,{beer:'ぷはーっ！ 山本山の めぐみ！',amazake:'ほっ… やさしい あまさ',amazakeG:'ぽかぽか あったまる〜',coffee:'ほっ… いい かおり',cocoa:'ほっ… あまくて あったかい',jelly:'ほろにがくて おいしい！',anmitsu:'あまくて しあわせ〜',short:'ふわふわで おいしい！',cheese:'しっとり なめらか〜'}[d.kind],'#ffe0b0',24,110);sparkleFx(pc);if(lives<MAX_LIVES){cafeHearts++;const sp=lives>=MAX_LIVES;lives++;popup(pc,ground-250,sp?'とくべつ 1UP！':'1UP！',sp?'#ffd24a':'#ff6b8a',sp?32:30,100);sound('oneup');}   /* 飲むと ハート（どこの 喫茶店でも 何回でも）。ライフ5でも とくべつに ふえる（最大7） */tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
     if(m>=220){if(!cafeSweet(d.kind))stopJingle(villageSounds.drink);c.drink=null;}
     return true;}
   if(up&&!p.jumpLock){
@@ -2436,11 +2436,11 @@ function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/
   else talk=null;
   return false;}
 const CAFE_MASTER_V={kind:'master'};
-function cafeHeartFull(){return lives>=CAFE_MAX_LIVES}   // もう ふやせないときは ハートの話は しない
+function cafeHeartFull(){return lives>=MAX_LIVES}   // もう ふやせないときは ハートの話は しない
 function cafeHeartLines(){return cafeHeartFull()?[]:[cafeHeartLine(),cafeHeartLine2()]}
 function cafeDrinkName(){return WINTER?'甘酒':'コーヒー'}
 function cafeHeartLine(){return princessRound?'こちらで '+cafeDrinkName()+'を めしあがると ハートが ふえますよ。':'うちで '+cafeDrinkName()+'を のむと ハートが ふえるよ。'}
-function cafeHeartLine2(){return princessRound?'ハートが 5つ あっても、とくべつに 7つまで ふやせますよ。':'ハートが 5つ あっても、うちのは とくべつに 7つまで ふやせるんだ。'}
+function cafeHeartLine2(){return princessRound?'ハートは 5つまで。金のハートなら あと 2つ ためられますよ。':'ハートは 5つまで。金のハートなら あと 2つ ためられるよ。'}
 function cafeDancing(){return inBasement&&roomKind==='cafe'&&endSong.on&&endSong.where==='cafe'}
 function cafeOrder(){const c=cafe;if(!c||c.order||c.drink)return;
   c.wmsg=princessRound?'姫さま、ご注文は おきまりですか？':'いらっしゃいませ！ ご注文は？';c.wmsgT=90;
@@ -2957,7 +2957,7 @@ function startOmikuji(){omikuji={t:0,res:drawOmikujiPick()};tone(988,.12,'triang
 function updateOmikuji(){const o=omikuji;if(!o)return false;const p=player;o.t++;p.vx=0;p.walking=false;p.jumpLock=true;
   if(o.t<60&&o.t%12===0)tone(700+Math.random()*200,.04,'square',.03);   // おみくじ箱を ふる シャカシャカ
   if(o.t===70){const r=o.res;banner(r.k,r.msg,170);
-    if(r.k==='大吉'){sound('treasure');sparkleFx(p.x+p.w/2);if(lives<CAFE_MAX_LIVES){omikujiLife=true;lives++;popup(p.x+17,ground-150,'大吉！ ライフ+1','#ff8ab0',26,120);sound('oneup');}else{score+=r.pts;popup(p.x+17,ground-150,'大吉！ +'+r.pts,'#ffdf50',26,120);}}
+    if(r.k==='大吉'){sound('treasure');sparkleFx(p.x+p.w/2);if(lives<MAX_LIVES){omikujiLife=true;lives++;popup(p.x+17,ground-150,'大吉！ ライフ+1','#ff8ab0',26,120);sound('oneup');}else{score+=r.pts;popup(p.x+17,ground-150,'大吉！ +'+r.pts,'#ffdf50',26,120);}}
     else if(r.pts>0){score+=r.pts;popup(p.x+17,ground-150,r.k+'！ +'+r.pts,'#ffdf50',24,110);tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
     else{popup(p.x+17,ground-150,'凶… むすんで かえろう','#c8c8e8',22,110);tone(330,.14,'square',.05);tone(247,.2,'square',.05,.14);}}
   if(o.t>=110){omikuji=null;}
@@ -4337,7 +4337,7 @@ if(insideHouse&&onsen&&state==='play'){const pc=p.x+p.w/2,upNow=keys.jump||padJu
     if(onsen.t===150)popup(ONSEN_BATH_X+40,ground-130,'ぽかぽか〜','#ffb0c8',22,90);
     if(onsen.t%40===0)tone(900+Math.random()*300,.03,'sine',.02);   // ちゃぷん
     if(onsen.t>=300){p.bathing=false;p.y=ground-p.h;p.x=ONSEN_BATH_X-240-p.w/2;p.facing=1;
-      if(!onsenDone||lives<CAFE_MAX_LIVES){onsenDone=true;if(lives<CAFE_MAX_LIVES){lives++;popup(p.x+17,ground-170,'ぽかぽか！ ライフ+1','#ff8ab0',24,110);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,ground-170,'ぽかぽか！ +'+LIFE_FULL_BONUS,'#ffdf50',24,110);}sound('oneup');}
+      if(!onsenDone||lives<MAX_LIVES){onsenDone=true;if(lives<MAX_LIVES){lives++;popup(p.x+17,ground-170,'ぽかぽか！ ライフ+1','#ff8ab0',24,110);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,ground-170,'ぽかぽか！ +'+LIFE_FULL_BONUS,'#ffdf50',24,110);}sound('oneup');}
       else popup(p.x+17,ground-170,'さっぱり！','#fff',22,90);
       onsen.milk=onsen.paid&&onsen.paid.milk?'coffee':'plain';onsen.milkT=1;   // おふろあがりは 牛乳（コーヒー牛乳つきなら コーヒー牛乳）
       onsen.paid=null;onsen.after=true;onsen.t=0;tone(660,.06,'triangle',.05);}
@@ -4371,7 +4371,7 @@ if(insideHouse&&shop&&state==='play'){const i=insideHouse.i,pc=p.x+p.w/2,upNow=k
     if(shop.phase==='eat'&&shop.t>100&&shop.t%24===12){popup(p.x+p.w/2+14,p.y-30,i===4?'ツルツル':'ズルズル','#fff',18,30);if(shop.t===108)playVillageSound('noodle-slurp');}
     if(shop.phase==='eat'&&shop.t>=320){stopJingle(villageSounds['noodle-slurp']);shop.phase='done';shop.t=0;
       if(shop.deluxe){popup(p.x+17,p.y-80,'豪華セット！ まんぞく！','#ffdf50',20,100);}
-      if(!shopEaten[i]||lives<CAFE_MAX_LIVES){shopEaten[i]=true;if(lives<CAFE_MAX_LIVES){lives++;popup(p.x+17,p.y-50,'おなか いっぱい！ ライフ+1','#ff8ab0',22,100);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,p.y-50,'おなか いっぱい！ +'+LIFE_FULL_BONUS,'#ffdf50',22,100);}sound('oneup');}
+      if(!shopEaten[i]||lives<MAX_LIVES){shopEaten[i]=true;if(lives<MAX_LIVES){lives++;popup(p.x+17,p.y-50,'おなか いっぱい！ ライフ+1','#ff8ab0',22,100);}else{score+=LIFE_FULL_BONUS;popup(p.x+17,p.y-50,'おなか いっぱい！ +'+LIFE_FULL_BONUS,'#ffdf50',22,100);}sound('oneup');}
       else popup(p.x+17,p.y-50,'ごちそうさま！','#fff',22,80);
       mealStreak++;mealCount[i]=(mealCount[i]||0)+1;shop.msg=i===4?'まいど！ また 来てね':'ありがとうございましたー！';shop.msgT=120;}
     if(shop.phase==='done'&&shop.t>=70){p.seated=false;shop.seat=-1;shop.phase='';shop.ticket=false;shop.dish=null;p.y=ground-p.h;p.x+=30;}
@@ -6349,7 +6349,7 @@ function draw(){
   // 見出しは小さな金色、数字は大きな白で、どちらもふちどり＋奥行きのある文字
   {let hx=22;const w=(t,size)=>{x.font='900 '+size+'px system-ui';return x.measureText(t).width;};
     const put=(label,value)=>{if(label){fancyText(label,hx,42,19,'gold');hx+=w(label,19)+6;}fancyText(String(value),hx,42,30,'white');hx+=w(String(value),30)+20;};
-    if(mode!=='title'){put('SCORE',score);{const slots=lives>MAX_LIVES?CAFE_MAX_LIVES:MAX_LIVES;const hs=slots>MAX_LIVES?22:26,st=hs+3;for(let i=0;i<slots;i++){if(i<lives)drawLifeHeart(hx+hs/2,33,hs,false);else drawEmptyHeart(hx+hs/2,33,hs);hx+=st;}hx+=12;}/* ハートは 数字ではなく ❤️（ある分）と 白ハート（へった分）で 見せる。6つ以上は 7つ分の わく */{const sn=sceneName()||(desertStage()?'ゴビの砂漠':'STAGE '+stage);if(sn){x.font='900 26px system-ui';const fs=Math.max(16,Math.min(25,Math.floor(26*118/x.measureText(sn).width)));x.font='900 '+fs+'px system-ui';const tw=x.measureText(sn).width,bx=hx-4,bw=tw+18;x.save();const bg=x.createLinearGradient(0,14,0,52);bg.addColorStop(0,'#5a2a10');bg.addColorStop(1,'#2a1206');x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,14,bw,38,10);else x.rect(bx,14,bw,38);x.fill();x.lineWidth=3;x.strokeStyle='#ffd24a';x.stroke();x.lineWidth=1;x.strokeStyle='#fff3b0aa';x.beginPath();if(x.roundRect)x.roundRect(bx+3,17,bw-6,32,7);else x.rect(bx+3,17,bw-6,32);x.stroke();x.restore();fancyText(sn,bx+9,33+fs*.36,fs,'gold');hx=bx+bw+12;}/* 場所の 名前は 金色の ふだに 入れて 目立たせる */else if(!desertStage())put('STAGE',stage);}if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}hudRight=hx;}}   // 画面上のダイヤも絵で描く
+    if(mode!=='title'){put('SCORE',score);{const slots=lives>MAX_LIVES?GOLD_MAX_LIVES:MAX_LIVES;const hs=slots>MAX_LIVES?22:26,st=hs+3;for(let i=0;i<slots;i++){if(i<lives)drawLifeHeart(hx+hs/2,33,hs,i>=MAX_LIVES);else drawEmptyHeart(hx+hs/2,33,hs);hx+=st;}hx+=12;}/* ハートは 数字ではなく ❤️（ある分）と 白ハート（へった分）で 見せる。6つ以上は 7つ分の わく */{const sn=sceneName()||(desertStage()?'ゴビの砂漠':'STAGE '+stage);if(sn){x.font='900 26px system-ui';const fs=Math.max(16,Math.min(25,Math.floor(26*118/x.measureText(sn).width)));x.font='900 '+fs+'px system-ui';const tw=x.measureText(sn).width,bx=hx-4,bw=tw+18;x.save();const bg=x.createLinearGradient(0,14,0,52);bg.addColorStop(0,'#5a2a10');bg.addColorStop(1,'#2a1206');x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(bx,14,bw,38,10);else x.rect(bx,14,bw,38);x.fill();x.lineWidth=3;x.strokeStyle='#ffd24a';x.stroke();x.lineWidth=1;x.strokeStyle='#fff3b0aa';x.beginPath();if(x.roundRect)x.roundRect(bx+3,17,bw-6,32,7);else x.rect(bx+3,17,bw-6,32);x.stroke();x.restore();fancyText(sn,bx+9,33+fs*.36,fs,'gold');hx=bx+bw+12;}/* 場所の 名前は 金色の ふだに 入れて 目立たせる */else if(!desertStage())put('STAGE',stage);}if(!arenaOn){drawGem(hx+15,50,28,false);hx+=36;put('',diamonds);}if(hasKey){drawKeyIcon(hx+14,34,1);hx+=34;}hudRight=hx;}}   // 画面上のダイヤも絵で描く
   if(mode==='game'){fancyText('コイン',22,72,16,'gold');x.font='900 16px system-ui';{const cx0=22+x.measureText('コイン').width+6,ct=String(coinProgress);fancyText(ct,cx0,72,20,'white');x.font='900 20px system-ui';const hx0=cx0+x.measureText(ct).width+26;fancyText('HI',hx0,72,16,'gold');fancyText(String(hiScore),hx0+28,72,20,newRecord?'gold':'white');if(desertStage()){x.font='900 20px system-ui';const dx=hx0+28+x.measureText(String(hiScore)).width+22;drawDocIcon(dx+9,66,.85);fancyText(desertDocs()+'/3',dx+24,72,20,'white');}/* 砂漠の 機密文書の 数は 2行目に */}const roomTimer=inBonus()&&!inTemple()&&!inObservatory()&&roomKind!=='cloud'&&roomKind!=='village'&&roomKind!=='cafe',sec=Math.ceil((roomTimer?roomT:timeLeft)/60),warn=sec<=30&&!arenaOn&&!inBonus(),blink=warn&&Math.floor(Date.now()/250)%2;
     // タイム表示：大きな箱。ボス戦では「BONUS」（残り時間がボーナスになる）
     const bx0=arenaOn?Math.max(420,hudRight+8):610,by0=6,bw=arenaOn?165:170,bh=52;x.save();x.fillStyle=blink?'#e64040':(arenaOn||inBonus())?'#7a4a00cc':'#20304acc';x.beginPath();if(x.roundRect)x.roundRect(bx0,by0,bw,bh,12);else x.rect(bx0,by0,bw,bh);x.fill();
