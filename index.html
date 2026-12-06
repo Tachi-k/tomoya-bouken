@@ -7126,7 +7126,7 @@ for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,endSw
 c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX,t0:performance.now()};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
 
 // スクロール・ズーム・長押しメニューを防止
-document.addEventListener('touchmove',e=>{if(!arcade.open)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',e=>{if(!arcade.open&&!(e.target instanceof Element&&e.target.closest('[data-cafe-preview]')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -7243,7 +7243,7 @@ let cafePreview=null,cafePreviewPanel=null,cafePreviewChip=null,cafePreviewNext=
 function cafePreviewStop(close=true){
  if(cafePreview){cafePreview.pause();cafePreview.removeAttribute('src');cafePreview.load();cafePreview=null;}
  cafePreviewChip=null;cafePreviewNext=0;bgmNext=0;curSong=null;
- if(cafePreviewPanel){if(close){cafePreviewPanel.remove();cafePreviewPanel=null;}else cafePreviewPanel.querySelector('[data-status]').textContent='停止中';}
+ if(cafePreviewPanel){if(close){cafePreviewPanel.remove();cafePreviewPanel=null;document.documentElement.style.touchAction='';document.body.style.touchAction='';}else cafePreviewPanel.querySelector('[data-status]').textContent='停止中';}
 }
 function cafePreviewTick(){
  if(!cafePreviewPanel)return false;
@@ -7263,11 +7263,11 @@ function cafePreviewOpen(){
  cafe.asked=true;talk=null;cafe.songAt=0;cafe.songT=0;
  const labels={field1:'ステージ1',field:'ステージ1',field2:'ステージ2',boss:'ボス戦',temple:'地下神殿',bonus:'ボーナスステージ',village:'ひだまり村',ending:'一人エンディング',wedding:'二人エンディング',rare:'レアエンディング',homecoming:'帰郷',princess1:'姫のワルツ',princess2:'姫の冒険',princessBoss:'姫のボス戦',desert:'ゴビの砂漠',basement:'地下通路'};
  const tracks=[['オープニング','audio/bgm-opening-v2.mp3'],['デモ','audio/bgm-demo-v2.mp3'],...Object.entries(MP3_BGM).map(([k,v])=>[labels[k]||k,v.src]),['雪原の気球','audio/ending-song.mp3'],['雪原の気球（スカ）','audio/雪原の気球スカ.mp3'],...Object.keys(SONGS).map(k=>[(labels[k]||k)+'（ゲーム音源）',null,k])];
- const panel=document.createElement('section');cafePreviewPanel=panel;panel.setAttribute('aria-label','BGM試聴');
+ const panel=document.createElement('section');cafePreviewPanel=panel;panel.dataset.cafePreview='';document.documentElement.style.touchAction='pan-y';document.body.style.touchAction='pan-y';panel.setAttribute('aria-label','BGM試聴');
  panel.style.cssText='position:fixed;z-index:9999;top:8%;left:50%;transform:translateX(-50%);width:min(76vw,420px);max-height:65vh;display:flex;flex-direction:column;gap:6px;padding:12px;background:#38251b;color:#fff4dc;border:2px solid #d9b77b;border-radius:14px;box-shadow:0 4px 20px #0009;font: bold 15px system-ui;box-sizing:border-box;';
  const heading=document.createElement('div');heading.textContent='喫茶 雪あかり — BGM試聴';panel.append(heading);
  const status=document.createElement('div');status.dataset.status='';status.textContent='曲を選んでください（無料）';panel.append(status);
- const list=document.createElement('div');list.style.cssText='overflow-y:auto;min-height:0;display:grid;gap:5px;touch-action:pan-y;';panel.append(list);
+ const list=document.createElement('div');list.style.cssText='overflow-y:auto;min-height:0;flex:1 1 auto;display:grid;gap:5px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;';panel.append(list);
  function button(label,fn,parent){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;padding:6px;color:#38251b;background:#fff0d2;border:1px solid #d9b77b;border-radius:7px;font:bold 14px system-ui;touch-action:manipulation;';b.addEventListener('click',fn);parent.append(b);}
  for(const [label,src,chip] of tracks)button(label,()=>{
  cafePreviewStop(false);unlockAudio();status.textContent='再生中：'+label;
@@ -7279,7 +7279,7 @@ function cafePreviewOpen(){
  a.addEventListener('error',fail);const pr=a.play();if(pr&&pr.catch)pr.catch(fail);
  },list);
  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;justify-content:center';panel.append(controls);
- button('停止',()=>cafePreviewStop(false),controls);button('閉じる',()=>cafePreviewStop(),controls);
+ button('▲',()=>list.scrollBy(0,-Math.max(100,list.clientHeight-45)),controls);button('▼',()=>list.scrollBy(0,Math.max(100,list.clientHeight-45)),controls);button('停止',()=>cafePreviewStop(false),controls);button('閉じる',()=>cafePreviewStop(),controls);
  for(const event of ['pointerdown','pointerup','click','touchstart','touchend','keydown','keyup'])panel.addEventListener(event,e=>e.stopPropagation());
  document.body.append(panel);
 }
