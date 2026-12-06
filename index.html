@@ -7241,6 +7241,7 @@ if(root.requestFullscreen&&document.fullscreenEnabled){fs.style.display='block';
 
 let cafePreview=null,cafePreviewPanel=null,cafePreviewChip=null,cafePreviewNext=0,cafePreviewStep=0;
 function cafePreviewStop(close=true){
+ if(cafePreviewPanel)for(const b of cafePreviewPanel.querySelectorAll('[data-playing]')){b.removeAttribute('data-playing');b.setAttribute('aria-pressed','false');b.style.background='#fff0d2';b.style.color='#38251b';b.style.boxShadow='none';b.textContent=b.dataset.trackLabel;}
  if(cafePreview){cafePreview.pause();cafePreview.removeAttribute('src');cafePreview.load();cafePreview=null;}
  cafePreviewChip=null;cafePreviewNext=0;bgmNext=0;curSong=null;
  if(cafePreviewPanel){if(close){cafePreviewPanel.remove();cafePreviewPanel=null;document.documentElement.style.touchAction='';document.body.style.touchAction='';}else cafePreviewPanel.querySelector('[data-status]').textContent='停止中';}
@@ -7268,9 +7269,9 @@ function cafePreviewOpen(){
  const heading=document.createElement('div');heading.textContent='喫茶 雪あかり — BGM試聴';panel.append(heading);
  const status=document.createElement('div');status.dataset.status='';status.textContent='曲を選んでください（無料）';panel.append(status);
  const list=document.createElement('div');list.style.cssText='overflow-y:auto;min-height:0;flex:1 1 auto;display:grid;gap:5px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;';panel.append(list);
- function button(label,fn,parent){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;padding:6px;color:#38251b;background:#fff0d2;border:1px solid #d9b77b;border-radius:7px;font:bold 14px system-ui;touch-action:manipulation;';b.addEventListener('click',fn);parent.append(b);}
- for(const [label,src,chip] of tracks)button(label,()=>{
- cafePreviewStop(false);unlockAudio();status.textContent='再生中：'+label;
+ function button(label,fn,parent){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;padding:6px;color:#38251b;background:#fff0d2;border:1px solid #d9b77b;border-radius:7px;font:bold 14px system-ui;touch-action:manipulation;';b.addEventListener('click',()=>fn(b));parent.append(b);}
+ for(const [label,src,chip] of tracks)button(label,(b)=>{
+ cafePreviewStop(false);unlockAudio();status.textContent='再生中：'+label;b.dataset.trackLabel=label;b.dataset.playing='';b.setAttribute('aria-pressed','true');b.style.background='#ffd45a';b.style.color='#38251b';b.style.boxShadow='inset 0 0 0 2px #b87919';b.textContent='▶ '+label;
  if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}stopDemoBgm();
  if(chip){cafePreviewChip=chip;cafePreviewStep=0;return;}
  const a=new Audio(src);cafePreview=a;a.muted=!musicOn;a.volume=0.8;
