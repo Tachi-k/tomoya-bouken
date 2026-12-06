@@ -6575,6 +6575,18 @@ function endNightBg(){if(endNightCache)return endNightCache;const cv=document.cr
   const gr=g.createLinearGradient(0,ground,0,H);gr.addColorStop(0,'#3a7450');gr.addColorStop(1,'#132a1e');g.fillStyle=gr;g.fillRect(0,ground,W,H-ground);
   g.fillStyle='#5a9a62';g.fillRect(0,ground,W,4);
   for(let gx=0;gx<W;gx+=3){const h=4+fwH(gx,215)*9;g.strokeStyle=fwH(gx,216)>.5?'#4a8a56':'#3a7448';g.lineWidth=1.3;g.beginPath();g.moveTo(gx,ground+3);g.quadraticCurveTo(gx+(fwH(gx,217)-.5)*4,ground-h*.5,gx+(fwH(gx,218)-.5)*5,ground-h);g.stroke();}   // 草
+  // 花畑（遠くは 小さく、手前は 大きく。マーガレット・コスモス・チューリップ・すずらん風の 青い 花。月あかりで 少し 青く）
+  {const fl=[];for(let q=0;q<520;q++){const v=fwH(q,501),y=ground+4+v*v*(H-ground-2);fl.push([fwH(q,502)*W,y,Math.floor(fwH(q,503)*5),.55+((y-ground)/(H-ground))*1.9,q]);}fl.sort((a,b)=>a[1]-b[1]);
+    for(const [fx,fy,kind,sc,q] of fl){const st=6*sc;g.strokeStyle='#2c5a3a';g.lineWidth=Math.max(.6,sc*.7);g.beginPath();g.moveTo(fx,fy+st*.4);g.quadraticCurveTo(fx+(fwH(q,504)-.5)*3,fy+st*.1,fx,fy-st*.3);g.stroke();   // くき
+      if(sc>.9){g.fillStyle='#2f6a40';g.beginPath();g.ellipse(fx+2*sc,fy+st*.05,2.6*sc,1*sc,-.5,0,7);g.fill();}   // 葉
+      const cx=fx,cy=fy-st*.35,r=2.6*sc;
+      if(kind===0||kind===1){const col=kind?['#f7b4d0','#ffd0e4']:['#f4f6fb','#ffffff'],n=kind?8:10;for(let k=0;k<n;k++){const a=k*Math.PI*2/n+q;g.fillStyle=col[k%2];g.beginPath();g.ellipse(cx+Math.cos(a)*r*.9,cy+Math.sin(a)*r*.55,r*.62,r*.26,a,0,7);g.fill();}g.fillStyle='#f2c230';g.beginPath();g.arc(cx,cy,r*.38,0,7);g.fill();g.fillStyle='#b8861a';g.beginPath();g.arc(cx+r*.1,cy+r*.1,r*.18,0,7);g.fill();}   // マーガレット・コスモス
+      else if(kind===2){const col=['#ff5a6a','#ffd23a','#ff8ac0'][q%3];g.fillStyle=col;g.beginPath();g.moveTo(cx-r*.8,cy-r*.6);g.lineTo(cx-r*.45,cy-r*.95);g.lineTo(cx,cy-r*.55);g.lineTo(cx+r*.45,cy-r*.95);g.lineTo(cx+r*.8,cy-r*.6);g.quadraticCurveTo(cx+r*.85,cy+r*.6,cx,cy+r*.7);g.quadraticCurveTo(cx-r*.85,cy+r*.6,cx-r*.8,cy-r*.6);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(cx-r*.3,cy,r*.15,r*.45,0,0,7);g.fill();}   // チューリップ
+      else if(kind===3){g.fillStyle='#8fb4ff';for(let k=0;k<3;k++){g.beginPath();g.arc(cx+(k-1)*r*.55,cy+Math.abs(k-1)*r*.3,r*.42,0,7);g.fill();}g.fillStyle='#d8e6ff';g.beginPath();g.arc(cx-r*.1,cy-r*.1,r*.18,0,7);g.fill();}   // 青い 小花
+      else{g.fillStyle='#ffe06a';for(let k=0;k<5;k++){const a=k*Math.PI*2/5+q;g.beginPath();g.ellipse(cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.4,r*.45,r*.3,a,0,7);g.fill();}g.fillStyle='#e89a20';g.beginPath();g.arc(cx,cy,r*.25,0,7);g.fill();}}   // 黄色い 花
+    for(let q=0;q<900;q++){const v=fwH(q,505),y=ground+2+v*(H-ground),sc=.5+v*1.2,gx=fwH(q,506)*W;g.strokeStyle=fwH(q,507)>.5?'rgba(70,130,80,.9)':'rgba(50,100,62,.9)';g.lineWidth=.8*sc;g.beginPath();g.moveTo(gx,y+4);g.quadraticCurveTo(gx+(fwH(q,508)-.5)*5,y-4*sc,gx+(fwH(q,509)-.5)*7,y-8*sc);g.stroke();}   // 手前の 草
+    const night=g.createLinearGradient(0,ground,0,H);night.addColorStop(0,'rgba(30,40,90,.22)');night.addColorStop(1,'rgba(10,15,40,.12)');g.fillStyle=night;g.fillRect(0,ground,W,H-ground);   // 夜の 青い かげ
+    const mg=g.createRadialGradient(150,ground,10,150,ground,420);mg.addColorStop(0,'rgba(220,230,255,.14)');mg.addColorStop(1,'rgba(220,230,255,0)');g.fillStyle=mg;g.fillRect(0,ground,W,H-ground);}   // 月の 側が 少し 明るい
   endNightCache=cv;return cv;}
 function drawEndingBg(){
   x.drawImage(endNightBg(),0,0);
@@ -6583,7 +6595,7 @@ function drawEndingBg(){
   const cx0=W-230,cy0=ground-150;
   for(const [wx,wy] of[[-48,-5],[46,-5],[-4,-30],[-30,30],[20,30],[0,45]])if(Math.sin(endT*.02+wx)>-.7){const wg=x.createRadialGradient(cx0+wx+2.5,cy0+wy+4,1,cx0+wx+2.5,cy0+wy+4,14);wg.addColorStop(0,'rgba(255,210,130,.45)');wg.addColorStop(1,'rgba(255,210,130,0)');x.fillStyle=wg;x.fillRect(cx0+wx-12,cy0+wy-10,30,28);x.fillStyle='#ffd88a';x.fillRect(cx0+wx,cy0+wy,5,8);}   // 明かりの ともる 窓
   x.fillStyle='#ff7aa8';x.beginPath();x.moveTo(cx0-7,cy0-100);x.lineTo(cx0+12,cy0-94+Math.sin(endT*.1)*2);x.lineTo(cx0-7,cy0-88);x.closePath();x.fill();x.fillStyle='#3a3170';x.fillRect(cx0-8,cy0-104,2,30);   // 旗
-  for(const f of END_FLOWERS){for(let k=0;k<5;k++){const a=k*Math.PI*2/5;ell(f.x+Math.cos(a)*f.s,f.y+Math.sin(a)*f.s,f.s*.8,f.s*.8,f.c);}ell(f.x,f.y,f.s*.6,f.s*.6,'#ffcf40');}
+  for(let k=0;k<26;k++){const gx=(k*173.3)%W,gy=ground+12+((k*61)%60);if(Math.sin(endT*.05+k*1.9)>.8){x.globalAlpha=(Math.sin(endT*.05+k*1.9)-.8)*5;ell(gx,gy,1.2,1.2,'#ffffff');x.fillStyle='#ffffff';x.fillRect(gx-3,gy-.3,6,.6);x.fillRect(gx-.3,gy-3,.6,6);x.globalAlpha=1;}}   // 花の つゆが 月あかりで 光る
   // ホタル
   for(let k=0;k<14;k++){const fx=(k*97+Math.sin(endT*.01+k)*60+endT*.2)%W,fy=ground-40-((k*53)%160)+Math.sin(endT*.03+k*2)*14,a=.4+.6*Math.abs(Math.sin(endT*.05+k));
     const fg=x.createRadialGradient(fx,fy,0,fx,fy,9);fg.addColorStop(0,`rgba(240,255,140,${a})`);fg.addColorStop(1,'rgba(200,255,100,0)');x.fillStyle=fg;x.fillRect(fx-9,fy-9,18,18);ell(fx,fy,1.8,1.8,'#ffffd0');}
