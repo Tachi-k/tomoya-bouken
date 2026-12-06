@@ -6287,7 +6287,7 @@ function draw(){
   if(arenaOn){x.fillStyle='#2a1d36';x.fillRect(AX-24,140,28,ground-140);}
   x.restore();
   if(boss&&boss.st==='dead'&&mode==='game'){const t=boss.t,a=t<36?(1-t/36)*.75:(t>=130&&t<160)?(1-(t-130)/30)*.85:0;if(a>0){x.fillStyle=`rgba(255,255,255,${a})`;x.fillRect(0,0,W,H);}
-    if(t>=36&&t<130){x.save();x.translate(W/2,H/2);x.rotate(t*.02);x.globalAlpha=.18;for(let k=0;k<12;k++){x.rotate(Math.PI/6);x.fillStyle='#ffe9a0';x.beginPath();x.moveTo(0,0);x.lineTo(-40,-700);x.lineTo(40,-700);x.closePath();x.fill();}x.restore();}}   // 倒したときの光
+    if(t>=36&&t<130){x.save();x.translate(boss.x+boss.w/2-camera,boss.y+boss.h*.5+cameraLift);x.rotate(t*.02);x.globalAlpha=.18;for(let k=0;k<12;k++){x.rotate(Math.PI/6);x.fillStyle='#ffe9a0';x.beginPath();x.moveTo(0,0);x.lineTo(-40,-700);x.lineTo(40,-700);x.closePath();x.fill();}x.restore();}}   // 倒したときの光
   if(!inBasement&&!desertOut())drawSnowfall();   // クリスマス：ときどき雪が降る
   if(desertOut())drawSandstorm();
   // HUD
