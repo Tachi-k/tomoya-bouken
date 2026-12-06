@@ -6738,6 +6738,7 @@ function fwShell(n,t0,t){const age=t-t0;if(age<0)return;const type=FW_TYPES[n%FW
   x.globalAlpha=1;}
 function fwSmoke(n,t0,t){const a=t-t0-34;if(a<0||a>420)return;const cx=110+fwH(n,1)*740+a*.05,cy=50+fwH(n,2)*110+a*.04,r=60+a*.35;   // 花火の あとの けむり（光に 照らされる）
   const gl=x.createRadialGradient(cx,cy,0,cx,cy,r);gl.addColorStop(0,`rgba(150,140,170,${.10*(1-a/420)})`);gl.addColorStop(1,'rgba(150,140,170,0)');x.fillStyle=gl;x.fillRect(cx-r,cy-r,r*2,r*2);}
+function glowOrange(t){const k=Math.sin(t*Math.PI/200);return Math.max(0,Math.min(1,.5+k*1.4));}   // 約3秒ずつ：オレンジの 光 ⇄ いまの 光
 function drawGlow(t){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03040f');g.addColorStop(.6,'#0a0d2a');g.addColorStop(1,'#1a1430');x.fillStyle=g;x.fillRect(0,0,W,H);
   for(let q=0;q<60;q++){x.globalAlpha=.3+.5*Math.abs(Math.sin(t*.03+q));x.fillStyle='#fff';x.fillRect((q*157)%W,(q*89)%260,1.5,1.5);}x.globalAlpha=1;
@@ -6756,6 +6757,7 @@ function drawGlow(t){
     const ecx=bx,ecy=mouthY-R*1.25,erx=R*1.18,ery=R*1.32;
     x.save();x.beginPath();x.ellipse(ecx,ecy,erx,ery,0,0,7);x.clip();
     x.fillStyle=`rgba(8,10,30,${.62*(1-gl)})`;x.fillRect(ecx-erx,ecy-ery,erx*2,ery*2);   // 火が 消えると 暗い
+    {const og=gl*glowOrange(t);if(og>0){x.fillStyle=`rgba(255,110,20,${.5*og})`;x.fillRect(ecx-erx,ecy-ery,erx*2,ery*2);}}   // オレンジの 時間は 球皮ぜんたいが オレンジに 光る
     x.globalCompositeOperation='lighter';const hg=x.createRadialGradient(bx,mouthY-R*.4,R*.1,bx,mouthY-R*1.1,R*1.5);hg.addColorStop(0,`rgba(255,200,110,${.75*gl})`);hg.addColorStop(.5,`rgba(255,150,60,${.4*gl})`);hg.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=hg;x.fillRect(ecx-erx,ecy-ery,erx*2,ery*2);   // 中から 光る
     x.restore();
     if(gl>.15){x.save();x.globalCompositeOperation='lighter';const fg=x.createRadialGradient(bx,mouthY,0,bx,mouthY,R*.6);fg.addColorStop(0,`rgba(255,240,180,${gl})`);fg.addColorStop(1,'rgba(255,140,40,0)');x.fillStyle=fg;x.fillRect(bx-R*.6,mouthY-R*.6,R*1.2,R*1.2);x.restore();}}   // バーナーの 炎
