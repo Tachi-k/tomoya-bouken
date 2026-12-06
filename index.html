@@ -4267,6 +4267,22 @@ function drawGameLogo(ly,t){
 // ===== 表紙（ページを ひらいた さいしょの 画面）：タップで オープニングの ムービー（音楽つき）を はじめる =====
 let coverT=0;
 // ?stage=desert で 開くと、表紙を タップしたら すぐ 砂漠の 周（3周目）から 始まる
+const START_QUEEN=(()=>{try{return new URLSearchParams(location.search).get('stage')==='queen'}catch(_){return false}})();
+function startQueenTest(){
+  stopEndSong();stopOpeningBgm();stopDemoBgm();
+  if(paused)setPause(false);
+  mode='game';practice=true;princessRound=true;desertRound=false;secondRound=false;
+  carry=null;roundBase=null;desertIntro=null;newRecord=false;
+  Math.random=realRandom;clearInput();
+  document.body.classList.add('practice');
+  const button=document.getElementById('startBtn');if(button)button.style.display='none';
+  reset();loadStage(2);
+  arenaOn=true;boss=newBoss(3);boss.lv='weak';
+  timeLeft=BOSS_TIME*60;bannerT=0;enemies=[];coins=[];items=[];spots=[];balls=[];
+  player.x=AX+94;player.y=ground-player.h;player.on=true;
+  lastSafeX=player.x;camera=followCamera(player.x);
+  unlockAudio();mp3Load(mp3Get('princessBoss'));bgmTick();
+}
 const START_OBSERVATORY=(()=>{try{return new URLSearchParams(location.search).get('stage')==='observatory'}catch(_){return false}})();
 function startObservatoryTest(){
   stopEndSong();stopOpeningBgm();stopDemoBgm();
@@ -4279,7 +4295,7 @@ function startObservatoryTest(){
   unlockAudio();mp3Load(mp3Get('desert'));bgmTick();
 }
 const START_DESERT=(()=>{try{return /[?&]stage=desert(&|$)/.test(location.search)}catch(_){return false}})();
-function startFromCover(){if(mode!=='cover')return;if(START_OBSERVATORY){startObservatoryTest();return;}try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
+function startFromCover(){if(mode!=='cover')return;if(START_QUEEN){startQueenTest();return;}if(START_OBSERVATORY){startObservatoryTest();return;}try{unlockAudio()}catch(_){}primeDemoBgm();if(START_DESERT){clearCount=2;carry=null;beginGame();return;}startOpening();}
 // 表紙の 紙人形：Tomoyaの 絵を 大きく 描いて、白い 紙の ふちと 影を つけた 絵を 作っておく（絵の 読みこみが 終わってから）
 const coverDollCache={};
 // 作った 紙人形の 絵が 空っぽでないか（iPhoneは 裏で 絵を 消すことが ある／読みこみ途中だと 空になる）
@@ -6660,7 +6676,7 @@ function draw(){
   x.font='700 18px system-ui';x.lineWidth=4;
   const hint=inObservatory()?'星の観測所 — 装置 '+observatory.relays.filter(Boolean).length+'/2 ／ 光る床を ジャンプでこえよう':inTemple()?'地下神殿 — トゲを ジャンプでこえて、右の気球へ':!inBasement&&stage===2&&!arenaOn&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<115?'地下神殿 — 石のとびらの前で ⛏掘る':inBasement&&roomKind==='cafe'?'喫茶 ゆきあかり — ウエイトレスに ⬆ジャンプで 注文。マスターとも 話せるよ。左のとびらで ⬆ジャンプで 外へ':!inBasement&&stage===2&&Math.abs(player.x+player.w/2-CAFE_X)<260?'喫茶店が ある！ とびらの前で ⬆ジャンプで 入れるよ':inBasement&&roomKind==='village'&&insideHouse&&isOnsen(insideHouse.i)?'ひだまり温泉 — 受付で ⬆ジャンプ → のれんの奥の お風呂で ⬆ジャンプ':inBasement&&roomKind==='village'&&insideHouse&&insideHouse.i===2?'パン屋 — カウンターで ⬆ジャンプして パンを えらぼう':inBasement&&roomKind==='village'&&insideHouse&&isShop(insideHouse.i)?(insideHouse.i===5?'ラーメン屋 — 入口の食券機で ⬆ジャンプ → いすで ⬆ジャンプして すわろう':(WINTER?seasonTag()+'そば屋':'へぎそば屋')+' — いすで ⬆ジャンプして すわろう'):inBasement&&roomKind==='village'&&insideHouse?'家の中 — 話しかけたり、ツボを しらべたり。左のとびらで ⬆ジャンプで 外へ':inBasement&&roomKind==='village'?'ひだまり村への道 — 村人に近づくと 話しかけてくるよ。⬆か⛏で 話のつづき（右へ進むと 谷へもどる）':inBasement?(roomKind==='basement'?'隠し地下室！ お宝を集めたら 右のはしごで ⬆ジャンプ':(roomKind==='cloud'?'雲の上！ タイムが止まっている 🔑と右のゴールをめざそう':'ボーナス！ 時間内に たくさん集めよう')):player.hole?'穴の中！ジャンプで脱出（敵が落ちてくるとミス）':arenaOn?(princessRound?bossTip():boss&&boss.st==='stun'?'いまだ！ ⬆ジャンプで 大王の頭をふめ！':'⛏掘る を1回で 穴 → 大王を落として 頭をふめ！'):holes.some(h=>inHole(h).length)?'敵をまとめて埋めると得点アップ！ 穴の前で「掘る」をタップで埋める':'キラキラ光る地面を掘るとお宝が出る！';
   if(!bossIntroLong())hudT(hint,22,mode==='game'?98:100);
-  if(practice&&arenaOn&&boss&&boss.st!=='dead'&&boss.st!=='intro'&&!(bannerT>0&&(bannerText||bannerSub))){const done=holes.some(h=>h.stage===3&&h.x>AX),st=boss.st==='stun';x.save();x.textAlign='center';   // れんしゅうの 手順を 大きく 出す
+  if(practice&&!princessRound&&arenaOn&&boss&&boss.st!=='dead'&&boss.st!=='intro'&&!(bannerT>0&&(bannerText||bannerSub))){const done=holes.some(h=>h.stage===3&&h.x>AX),st=boss.st==='stun';x.save();x.textAlign='center';   // れんしゅうの 手順を 大きく 出す
     fancyText(st?'③ いまだ！ ⬆ジャンプで 頭を ふめ！':done?'② 穴が できた！ 大王が 落ちるのを まとう':'① 大王の 前で ⛏掘る を 1回',W/2,178,st?30:26,st?'red':'gold');fancyText('のこり '+boss.hp+'回 ふめば クリア',W/2,212,18,'white');x.restore();}
   if(arenaOn&&boss&&boss.st!=='dead'&&!bossIntroLong()){fancyText(princessRound?'闇の女王ノクス':boss.lv==='legend'?'黒大王 ドリモグ':'モグラ大王 ドリモグ',Math.max(595,Math.max(420,hudRight+8)+177),28,20,boss.lv==='legend'?'blue':'red');}
   x.restore();
@@ -7413,7 +7429,7 @@ mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オー
 requestAnimationFrame(loop);
 
 // キーボード
-document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&inObservatory())startObservatoryTest();else reset()}});
+document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&START_QUEEN&&princessRound&&arenaOn)startQueenTest();else if(practice&&inObservatory())startObservatoryTest();else reset()}});
 document.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')keys.crouch=false;if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false;if([' ','arrowup','w'].includes(k))keys.jump=false});
 
 // 方向パッド：大きな ◀ ▶ の2つ。指を離さずスライドで左右を切り替え（ジャンプは右のジャンプボタンで）
