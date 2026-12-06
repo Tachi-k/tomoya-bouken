@@ -6870,9 +6870,18 @@ function festClouds(){if(festCloudCache)return festCloudCache;const mk=(w,h,n,se
     return cv;};
   festCloudCache=[mk(1920,180,6,11,false),mk(1920,260,3,23,true)];return festCloudCache;}
 function festLand(){if(festLandCache)return festLandCache;const cv=document.createElement('canvas'),HZ=90;cv.width=W;cv.height=HZ+H-FEST_HZ+60;const g=cv.getContext('2d');
-  // 遠くの 山なみ（空気で かすむ）
-  for(const [base,amp,col,snow,sd] of [[HZ-14,46,'#8ea4c4','#eef3fa',31],[HZ-4,30,'#7488a8','#e2eaf5',37]]){g.fillStyle=col;g.beginPath();g.moveTo(0,HZ);for(let xx=0;xx<=W;xx+=8){const y=base-amp*(.5+.5*Math.sin(xx*.006+sd))*(.6+.4*Math.sin(xx*.021+sd*2))-Math.abs(Math.sin(xx*.05+sd))*6;g.lineTo(xx,y);}g.lineTo(W,HZ);g.closePath();g.fill();
-    g.save();g.clip();const sg=g.createLinearGradient(0,base-amp,0,base);sg.addColorStop(0,snow);sg.addColorStop(.55,snow+'aa');sg.addColorStop(1,snow+'00');g.fillStyle=sg;g.fillRect(0,base-amp-10,W,amp+10);g.restore();}   // 山の 雪
+  // 遠くの 雪山（とがった 峰・岩はだ・雪の 稜線・日の あたらない 側の かげ。遠い 列ほど かすむ）
+  for(const [L,base,col,rock,snow,shade,n,hMax] of [[0,HZ-6,'#8fa3c2','#7d93b6','#f2f6fc','rgba(110,135,180,.38)',7,78],[1,HZ+2,'#6f84a8','#5d7298','#eef3fa','rgba(90,115,165,.42)',9,52]]){
+    const pk=[];for(let i=0;i<n;i++)pk.push([(i+.15+fwH(L,i+400)*.7)*W/n,hMax*(.45+fwH(L,i+410)*.55),(.6+fwH(L,i+420)*.5)*W/n]);   // 峰：[位置, 高さ, はば]
+    const ridge=xx=>{let h=0;for(const [px,ph,pw] of pk){const d=Math.abs(xx-px)/pw;if(d<1)h=Math.max(h,ph*(1-d)*(1-d*.15));}return base-h-Math.abs(Math.sin(xx*.21+L))*2.2-Math.abs(Math.sin(xx*.083+L*3))*3;};
+    g.fillStyle=col;g.beginPath();g.moveTo(0,HZ+4);for(let xx=0;xx<=W;xx+=3)g.lineTo(xx,ridge(xx));g.lineTo(W,HZ+4);g.closePath();g.fill();
+    g.save();g.clip();
+    g.fillStyle=rock;for(let q=0;q<160;q++){const xx=fwH(L,q+430)*W,yy=ridge(xx)+6+fwH(L,q+440)*30;g.fillRect(xx,yy,1.5+fwH(q,L+450)*3,1);}   // 岩はだ
+    g.fillStyle=snow;g.beginPath();g.moveTo(0,ridge(0));for(let xx=0;xx<=W;xx+=3)g.lineTo(xx,ridge(xx));for(let xx=W;xx>=0;xx-=3){const top=ridge(xx),dep=(base-top)*.55+4+Math.abs(Math.sin(xx*.37+L))*6+Math.abs(Math.sin(xx*.13))*5;g.lineTo(xx,top+dep);}g.closePath();g.fill();   // 雪（ぎざぎざの 雪線）
+    g.fillStyle=shade;for(const [px,ph] of pk){g.beginPath();g.moveTo(px,base-ph-1);g.lineTo(px-ph*1.4,base+4);g.lineTo(px+ph*.15,base+4);g.closePath();g.fill();}   // 峰の 左がわ（日かげ）
+    g.restore();
+    g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;g.beginPath();for(let xx=0;xx<=W;xx+=3){const y=ridge(xx);xx?g.lineTo(xx,y):g.moveTo(xx,y);}g.stroke();   // 稜線が 日に 光る
+    const hz=g.createLinearGradient(0,base-hMax,0,HZ+4);hz.addColorStop(0,'rgba(190,210,240,0)');hz.addColorStop(1,`rgba(200,218,242,${L?.35:.5})`);g.fillStyle=hz;g.fillRect(0,base-hMax-4,W,HZ+8-(base-hMax));}   // ふもとが かすむ
   // すぎ林（雪を かぶった）
   const tree=(tx,ty,th,w)=>{const tg=g.createLinearGradient(tx-w,0,tx+w,0);tg.addColorStop(0,'#2a3d36');tg.addColorStop(.5,'#1a2a24');tg.addColorStop(1,'#101a16');g.fillStyle=tg;g.beginPath();g.moveTo(tx,ty-th);for(let k2=0;k2<5;k2++){const yy=ty-th+th*(k2+1)/5,ww=w*(k2+1)/5;g.lineTo(tx+ww,yy);g.lineTo(tx+ww*.6,yy-2);}g.lineTo(tx-w*.6,ty-2);for(let k2=4;k2>=0;k2--){const yy=ty-th+th*(k2+1)/5,ww=w*(k2+1)/5;g.lineTo(tx-ww*.6,yy-2);g.lineTo(tx-ww,yy);}g.closePath();g.fill();
     g.fillStyle='rgba(245,248,255,.85)';for(let k2=0;k2<4;k2++){const yy=ty-th+th*(k2+1)/5,ww=w*(k2+1)/5;g.beginPath();g.ellipse(tx-ww*.3,yy-2,ww*.35,1.6,-.2,0,7);g.fill();}};
