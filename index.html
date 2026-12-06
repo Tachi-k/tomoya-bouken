@@ -414,7 +414,10 @@ let musicCreditsMemo={base:null,key:'',out:null};
 function withMusic(base){const key=(endingRare?'bgm-ending-rare':endingPair?'bgm-ending-pair':'bgm-ending-solo');const m=musicCreditsMemo;if(m.base===base&&m.key===key&&m.pr===princessRound)return m.out;
   let i=base.length-1;while(i>=0&&!/^(HERO|PRINCESS|FRIEND)/.test(base[i]||''))i--;
   const out=i<0?base:[...base.slice(0,i+1),...musicCredits(),...base.slice(i+1)];musicCreditsMemo={base,key,out,pr:princessRound};return out}
-function credits(){return withMusic(princessRound&&endingRare?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS)}
+function credits(){return endStory(princessRound&&endingRare?CREDITS_PRINCESS:endingRare?CREDITS_RARE:endingPair?CREDITS_PAIR:CREDITS)}
+// 1周目・2周目の おわりは スタッフロール（曲の クレジットなど）を 流さず、お話の 数行だけ 出して すぐ「雪原の気球」へ（全部の クレジットは 砂漠の 最後に）
+let endStoryMemo={base:null,out:null};
+function endStory(base){if(endStoryMemo.base===base)return endStoryMemo.out;let i=base.findIndex(l=>/^(STAGE |— |HERO)/.test(l||''));if(i<0)i=base.length;while(i>0&&!base[i-1])i--;const out=base.slice(0,i);endStoryMemo={base,out};return out}
 
 // ===== ステージ =====
 function newPlayer(inv){return {x:60,y:300,w:34,h:42,vx:0,vy:0,on:false,inv:inv,facing:1,hole:null}}
@@ -6491,8 +6494,8 @@ function drawTitleScores(){
   if(ranking&&ranking[0]){x.textAlign='right';fancyText('★みんなの1位',W-20,32,20,'gold');fancyText(ranking[0].name+' '+ranking[0].score,W-20,68,28,'white');}
   x.restore();
 }
-function endDoneAt(){return Math.ceil((H+40+credits().length*46-110)/.75)}   // スタッフロールが流れ終わるフレーム（このあと約1秒で「雪原の気球」）
-function creditsY(){return H+40-endT*.75}
+function endDoneAt(){return Math.ceil((360+credits().length*46-110)/1.0)}   // スタッフロールが流れ終わるフレーム（このあと約1秒で「雪原の気球」）
+function creditsY(){return 360-endT*1.0}   // すぐ 見えはじめて、少し はやめに 流れる
 function endingDone(){return creditsY()+credits().length*46<110}
 // レアエンディングのドリモグ：ボスと同じよろい・マント・王冠で、なかよしの笑顔
 function drawMoleFriend(cx,y,s,t){const d=-1;
