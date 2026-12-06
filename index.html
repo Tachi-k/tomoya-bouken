@@ -2145,6 +2145,11 @@ function queenTouchesPlayer(b,p){
   }
   return false;
 }
+function escapeQueenHole(b){
+  b.dir=b.x+b.w/2<AX+480?1:-1;
+  b.vy=-10;b.landed=false;
+  bgo('queenJump');sound('boing');
+}
 function queenFight(p,oldY){
   const b=boss,top=ground-b.h,left=AX+90,right=AX+870-b.w;
   const cx=p.x+p.w/2,feet=p.y+p.h;
@@ -2174,9 +2179,13 @@ function queenFight(p,oldY){
     tone(590,.22,'triangle',.065,0,175);
   }else if(b.st==='jumpReady'&&b.t>=21){
     b.vy=-12;b.landed=false;bgo('queenJump');sound('jump');
+  }else if(b.st==='queenTrapped'){
+    b.y=top+48*Math.min(1,b.t/8);
+    if(b.t>=19)escapeQueenHole(b);
   }else if(b.st==='queenJump'){
     b.x=Math.max(left,Math.min(right,b.x+b.dir*3.5));b.vy+=.55;b.y+=b.vy;
-    if(b.y>=top){b.y=top;b.vy=0;b.landed=true;bgo('recover');shake=8;sound('slam');}
+    if(b.queenHole&&b.y<=top)b.queenHole=null;
+    if(b.y>=top&&b.vy>0){b.y=top;b.vy=0;b.landed=true;bgo('recover');shake=8;sound('slam');}
   }else if(b.st==='dashReady'&&b.t>=17){
     bgo('queenDash');sound('whistle');
   }else if(b.st==='queenDash'){
@@ -2185,14 +2194,26 @@ function queenFight(p,oldY){
   }else if(b.st==='recover'&&b.t>=58)bgo('walk');
   if(b.st==='walk'&&b.t>=QUEEN_WARP_TAIL)b.warpEcho=null;
 
+  const bc=b.x+b.w/2;
+  if(b.lastQueenHole&&(bc<b.lastQueenHole.x-12||bc>b.lastQueenHole.x+b.lastQueenHole.w+12))b.lastQueenHole=null;
+  if(b.y===top&&['walk','queenDash','recover'].includes(b.st)){
+    const hole=holes.find(h=>h.stage===3&&h!==b.lastQueenHole&&bc>h.x+15&&bc<h.x+h.w-15&&!inHole(h).length);
+    if(hole){
+      b.queenHole=b.lastQueenHole=hole;b.x=hole.x+hole.w/2-b.w/2;b.y=top+5;b.landed=false;
+      hole.t=Math.max(hole.t,70);b.warpEcho=null;bgo('queenTrapped');
+      sound('bury');popup(b.x+b.w/2,queenArtY(b,8)-26,'落ちた！','#eac4ff',21,36);
+    }
+  }
+
   const headY=queenArtY(b,2);
   const overHead=Math.abs(cx-(b.x+b.w/2))<26*QUEEN_SCALE+p.w/2;
   if(b.inv<=0&&(p.vy>0||p.y>oldY)&&oldY+p.h<=headY+16&&feet>=headY-3&&overHead){
     b.hp--;b.inv=48;b.flash=35;p.vy=-13;p.on=false;p.canCut=false;p.inv=Math.max(p.inv,90);score+=500;
     playBossStomp(b.hp<=0);
-    if(b.hp<=0){rocks=[];b.warpEcho=null;bgo('dead');freezeBossFinisher();return;}
+    if(b.hp<=0){rocks=[];b.warpEcho=null;b.queenHole=null;bgo('dead');freezeBossFinisher();return;}
     boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);
-    if(b.st!=='queenJump')bgo('recover');
+    if(b.st==='queenTrapped')escapeQueenHole(b);
+    else if(b.st!=='queenJump')bgo('recover');
     banner('','あと '+b.hp+'回！',90);
   }else if(p.inv<=0&&queenTouchesPlayer(b,p)){
     die(b.st==='queenDash'?'女王の突進に 当たった！':'女王に ぶつかった！');return;
@@ -2272,6 +2293,10 @@ function drawQueen(b){
   }
   x.save();
   if(b.st==='warp'&&Math.floor(b.t/12)%2)x.globalAlpha*=.42;
+  if(b.queenHole){
+    const h=b.queenHole;
+    x.beginPath();x.rect(b.x-230,-H,b.w+460,ground+H);x.rect(h.x,ground,h.w,h.h);x.clip();
+  }
   drawQueenBody(b);x.restore();
 }
 function drawQueenBody(b){
