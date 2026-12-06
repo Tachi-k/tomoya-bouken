@@ -4030,10 +4030,10 @@ function pickOpeningChase(){
 }
 let opening=null;
 // rescue：2周目（ソラ姫が 主人公）の オープニング。Tomoyaが さらわれ、ソラ姫が 追いかける。終わったら そのまま ゲーム開始
-function startOpening(rescue=false){mode='opening';if(!rescue)playOpeningBgm();const chase=rescue?(realRandom()<.5?'run':'jump'):pickOpeningChase();opening={t:0,chase,rescue,end:rescue?680:OP_LEN+(chase==='trip'?OP_TRIP_HOLD-14:0)};stage=1;camera=0;parts=[];shake=0;state='play';
+function startOpening(rescue=false){mode='opening';if(!rescue)playOpeningBgm();const chase=rescue?(realRandom()<.5?'run':'jump'):pickOpeningChase();opening={t:0,chase,rescue,end:rescue?820:OP_LEN+(chase==='trip'?OP_TRIP_HOLD-14:0)};stage=1;camera=0;parts=[];shake=0;state='play';
   const b=document.getElementById('startBtn');if(b)b.style.display='none';}   // オープニング中はSTARTをかくす（絵がかくれないように）
 function endOpening(){try{if(openingBgmOn&&openingAudio.currentTime<11)stopOpeningBgm()}catch(_){}const rescue=opening&&opening.rescue;opening=null;parts=[];shake=0;if(rescue){unlockAudio();beginGame();}else toTitle();}
-function updateOpening(){const o=opening,t=++o.t;if(o.rescue){if(t>=o.end)endOpening();return;}updateParts();if(shake>0)shake--;
+function updateOpening(){const o=opening,t=++o.t;if(o.rescue){if(t===150)tone(110,.9,'sawtooth',.06,0,70);if(t===225)tone(520,.6,'sine',.05,0,1040);if(t===300)tone(300,.5,'triangle',.06,0,900);if(t===430)tone(1200,.5,'sine',.05,0,200);if(t>=o.end)endOpening();return;}   // 女王・魔法陣・さらう 音updateParts();if(shake>0)shake--;
   if(t>=150&&t<240){shake=Math.max(shake,3+(t-150)/12);if(t%6===0)boom(760+(Math.random()-.5)*120,ground,3,['#c9a27a','#8a6a4a'],4);}
   if(t===240){shake=26;boom(760,ground,46,['#c9a27a','#8a6a4a','#5e3a22'],10);}
   if(t===380)boom(560,ground-60,16,['#fff','#ffdf50'],5);
@@ -4044,8 +4044,16 @@ function opBubble(text,cx,cy,col='#fff'){x.save();x.font='900 22px system-ui';co
   x.fillStyle='#10182e';x.textAlign='center';x.fillText(text,cx,cy+3);x.restore();}
 const BOSS_SCALE=1.3;
 const OP_BOSS_SCALE=BOSS_SCALE*1.6;
-function drawRescueOpening(o){const t=o.t,cx=W*.62,cy=ground-65;
- x.save();drawSky();
+const RESCUE_HERO_NAME='トモヤ';
+function drawMagicCircle(cx,cy,r,a,t){x.save();x.translate(cx,cy);x.scale(1,.32);x.globalAlpha*=a;
+  const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#f2d6ff99');g.addColorStop(.6,'#b060ff55');g.addColorStop(1,'#6b27b900');x.fillStyle=g;x.beginPath();x.arc(0,0,r*1.15,0,7);x.fill();
+  x.strokeStyle='#e6c1ff';x.lineWidth=3;x.shadowColor='#c070ff';x.shadowBlur=14;for(const rr of[r,r*.78]){x.beginPath();x.arc(0,0,rr,0,7);x.stroke();}
+  x.lineWidth=2;x.save();x.rotate(t*.03);x.beginPath();for(let k=0;k<6;k++){const a1=k*Math.PI/3,a2=a1+Math.PI*2/3;x.moveTo(Math.cos(a1)*r*.78,Math.sin(a1)*r*.78);x.lineTo(Math.cos(a2)*r*.78,Math.sin(a2)*r*.78);}x.stroke();x.restore();   // 六芒星
+  x.save();x.rotate(-t*.02);x.fillStyle='#f4dcff';x.font='bold '+Math.round(r*.16)+'px serif';x.textAlign='center';x.textBaseline='middle';const runes='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ';for(let k=0;k<12;k++){const a1=k*Math.PI/6;x.save();x.translate(Math.cos(a1)*r*.89,Math.sin(a1)*r*.89);x.rotate(a1+Math.PI/2);x.fillText(runes[k],0,0);x.restore();}x.restore();   // 文字の 輪
+  x.restore();}
+function drawRescueOpening(o){const t=o.t,hx=W*.52,qx=W*.79,HN=RESCUE_HERO_NAME;
+ x.save();
+ const dark=Math.max(0,Math.min(1,(t-120)/60))*(1-Math.max(0,Math.min(1,(t-470)/60)));   // 女王が いる 間は 空が くらく なる
  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#3d9be9');sky.addColorStop(.65,'#a5d9f8');sky.addColorStop(1,'#eaf8ff');x.fillStyle=sky;x.fillRect(0,0,W,H);
  const glow=x.createRadialGradient(W*.82,85,12,W*.82,85,150);glow.addColorStop(0,'#fffbe0dd');glow.addColorStop(1,'#fff0');x.fillStyle=glow;x.fillRect(0,0,W,H);ell(W*.82,85,30,30,'#fffbe6');
  for(const c of CLOUD_SET)drawCloud(c.x,c.y,c.s*.85,'#c9dcef','#ffffff','#ffffff');
@@ -4053,17 +4061,36 @@ function drawRescueOpening(o){const t=o.t,cx=W*.62,cy=ground-65;
  x.fillStyle='#7cc47a';for(let i=0;i<6;i++){x.beginPath();x.arc(i*W/5,ground+30,170,Math.PI,0);x.fill();}
  const soil=x.createLinearGradient(0,ground,0,H);soil.addColorStop(0,'#8a6440');soil.addColorStop(1,'#5a3e26');x.fillStyle=soil;x.fillRect(0,ground,W,H-ground);x.fillStyle='#5fbf55';x.fillRect(0,ground-4,W,10);x.fillStyle='#d8c08a';x.fillRect(0,ground+14,W,16);
  for(let i=0;i<5;i++)drawTree(W*(.03+i*.24),t*16);
- const roofs=['#b8483a','#3a5aa8','#3a8a4a','#b8783a'];for(let i=0;i<4;i++){const hx=W*(.12+i*.25);drawVillageHouse(hx,roofs[i],'#f4e6cc',t*16);}
+ const roofs=['#b8483a','#3a5aa8','#3a8a4a','#b8783a'];for(let i=0;i<4;i++){const hx2=W*(.12+i*.25);drawVillageHouse(hx2,roofs[i],'#f4e6cc',t*16);}
  for(let i=0;i<24;i++){const fx=i*W/24;ell(fx,ground-5,3,3,['#ff9ad5','#fff','#ffd84d'][i%3]);}
+ if(dark>0){x.fillStyle='rgba(28,8,52,'+(.62*dark)+')';x.fillRect(0,0,W,H);
+   for(let k=0;k<4;k++){const lx=((k*311+t*1.3)%(W+200))-100;x.globalAlpha=.25*dark;ell(lx,70+k*22,160,18,'#3a1a5a');x.globalAlpha=1;}}   // 闇の 雲
+ // 闇の女王ノクス：黒い 霧の 中から あらわれ、魔法陣を 出し、さいごは 消える
+ const qIn=Math.max(0,Math.min(1,(t-150)/50)),qOut=Math.max(0,Math.min(1,(t-430)/40));
+ if(qIn>0&&qOut<1){x.save();x.globalAlpha=qIn*(1-qOut);
+   for(let k=0;k<10;k++){const a=k*.63+t*.02,rr=30+((t*.6+k*13)%50);ell(qx+Math.cos(a)*rr,ground-50+Math.sin(a)*rr*.5,10,7,'rgba(40,10,60,.45)');}   // 黒い 霧
+   const casting=t>215&&t<400;drawQueen({x:qx-48,y:ground-88-(1-qIn)*30,w:96,h:88,st:casting?'throw':'intro',dir:-1,t,flash:0});x.restore();}
+ // 魔法陣
+ const mc=Math.max(0,Math.min(1,(t-220)/40))*(1-Math.max(0,Math.min(1,(t-410)/30)));
+ if(mc>0){drawMagicCircle(hx,ground-2,70+10*Math.sin(t*.1),mc,t);
+   const pg=x.createLinearGradient(0,ground-260,0,ground);pg.addColorStop(0,'#c080ff00');pg.addColorStop(1,'#d8a8ff88');x.save();x.globalAlpha=mc*Math.max(0,Math.min(1,(t-260)/30));x.fillStyle=pg;x.fillRect(hx-46,ground-260,92,260);x.restore();   // 光の 柱
+   if(t>215&&t<400){x.save();x.strokeStyle='#e6c1ff';x.lineWidth=2;x.globalAlpha=.6*mc;x.beginPath();x.moveTo(qx-40,ground-150);for(let k=1;k<=8;k++){x.lineTo(qx-40+(hx-qx+40)*k/8,ground-150+Math.sin(t*.4+k)*8+(k/8)*100);}x.stroke();x.restore();}}   // 杖から のびる 魔力
+ // 勇者：魔法陣に つかまって うき上がり、闇の 玉に とじこめられて 女王の もとへ
+ const lift=Math.max(0,Math.min(1,(t-290)/60)),fly=Math.max(0,Math.min(1,(t-360)/50));
+ if(t<420){const px=hx+(qx-hx)*fly,py=ground-lift*90-fly*60;
+   if(fly<1){x.save();x.globalAlpha=1-fly;x.translate(px,py);x.rotate(lift*Math.sin(t*.25)*.25);x.scale(STORY_CHAR_SCALE*(1-fly*.6),STORY_CHAR_SCALE*(1-fly*.6));drawPlayerAt(-17,-42,1,t>230?'jump':'front');x.restore();}
+   if(t>330){const rr=18+lift*14,og=x.createRadialGradient(px,py-30,2,px,py-30,rr+10);og.addColorStop(0,'#1a0a2a88');og.addColorStop(.7,'#7a3ab888');og.addColorStop(1,'#c080ff00');x.fillStyle=og;x.beginPath();x.arc(px,py-30,rr+10,0,7);x.fill();x.strokeStyle='#e6c1ffaa';x.lineWidth=2;x.beginPath();x.arc(px,py-30,rr,0,7);x.stroke();}}
+ if(t>=420&&t<470){const f=(t-420)/50;x.save();x.globalAlpha=1-f;const fg=x.createRadialGradient(qx,ground-80,0,qx,ground-80,180*f+20);fg.addColorStop(0,'#ffffff');fg.addColorStop(.4,'#d8a8ff');fg.addColorStop(1,'#6b27b900');x.fillStyle=fg;x.fillRect(0,0,W,H);x.restore();}   // 光って 消える
+ // ソラ姫
+ const run=Math.max(0,t-640)*5,ppx=W*.2+run;x.save();x.translate(ppx,ground);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);drawPartner(-17,-46,1,x,t>640?'walk':'front',run);x.restore();
  x.textAlign='center';
- const p=Math.max(0,Math.min(1,(t-130)/100)),q=Math.max(0,Math.min(1,(t-300)/90)),r=65*p*(1-q);
- if(r>0){x.fillStyle='rgba(35,12,68,'+(.35*p*(1-q))+')';x.fillRect(0,0,W,ground);x.save();x.translate(cx,cy);x.scale(.65,1.35);const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#d7aaff');g.addColorStop(1,'#6b27b900');x.fillStyle=g;x.fillRect(-r,-r,r*2,r*2);x.strokeStyle='#e6c1ff';x.lineWidth=3;x.rotate(t*.035);x.beginPath();x.arc(0,0,r*.85,0,Math.PI*2);x.stroke();for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.strokeRect(-r*.4,-r*.4,r*.8,r*.8);}x.restore();}
- if(t<310){x.save();x.globalAlpha=1-Math.max(0,(t-230)/80);x.translate(cx,ground-Math.max(0,t-180)*.35);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);drawPlayerAt(-17,-42,1,t>150?'jump':'front');x.restore();}
- const run=Math.max(0,t-480)*5;const px=W*.28+run;x.save();x.translate(px,ground);x.scale(STORY_CHAR_SCALE,STORY_CHAR_SCALE);drawPartner(-17,-46,1,x,t>480?'walk':'front',run);x.restore();
- if(t<130)fancyText('ひだまり村に 平和が戻った…',W/2,100,36,'white');
- else if(t<310)fancyText('突然、謎の魔法陣が！',W/2,100,40,'gold');
- else if(t<480){fancyText('今度は 私が助ける番！',W/2,100,40,'white');opBubble('待ってて、トモヤ！',W*.28,ground-150,'#ffe0ef');}
- else {fancyText('ソラ姫の大冒険',W/2,120,56,'gold');fancyText('トモヤを たすけだせ！',W/2,175,30,'white');}
+ if(t<120)fancyText('ひだまり村に 平和が戻った…',W/2,100,36,'white');
+ else if(t<220){fancyText('闇の女王ノクス あらわる！',W/2,100,40,'gold');if(t>170)opBubble('ふふふ… その 勇者、いただいていくわ！',W*.6,ground-200,'#e8d6ff');}
+ else if(t<330){fancyText('足もとに 魔法陣が！',W/2,100,40,'gold');opBubble(HN+'、にげて！',W*.27,ground-150,'#ffe0ef');}
+ else if(t<420){fancyText(HN+'が 闇の玉に…！',W/2,100,40,'white');if(t<390)opBubble('うわあっ！',hx,ground-200,'#fff');}
+ else if(t<520)fancyText(HN+'が さらわれた！',W/2,100,44,'red');
+ else if(t<640){fancyText('今度は 私が助ける番！',W/2,100,40,'white');opBubble('待ってて、'+HN+'！',W*.3,ground-150,'#ffe0ef');}
+ else {fancyText('ソラ姫の大冒険',W/2,120,56,'gold');fancyText(HN+'を たすけだせ！',W/2,175,30,'white');}
  x.restore();if(t>o.end-40){x.fillStyle='rgba(0,0,0,'+Math.min(1,(t-o.end+40)/40)+')';x.fillRect(0,0,W,H);}x.font='bold 16px system-ui';x.fillStyle='#ffffffcc';x.textAlign='right';x.fillText('タップで スキップ ▶▶',W-16,H-14);x.textAlign='left';
 }
 function drawOpening(){const o=opening,t=o.t;if(o.rescue){drawRescueOpening(o);return;}
