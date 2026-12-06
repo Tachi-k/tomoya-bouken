@@ -2133,8 +2133,8 @@ function throwQueenSeal(b,p){
   const aimX=Math.max(AX+15,Math.min(AX+945,p.x+p.w/2+p.vx*lead));
   const aimY=Math.max(60,Math.min(ground-16,p.y+p.h/2+(p.on?0:p.vy*4)));
   const dx=aimX-bx,dy=aimY-by,len=Math.hypot(dx,dy)||1;
-  const speed=b.hp===1?4.3:3.7;
-  rocks.push({x:bx,y:by,vx:speed*dx/len,vy:speed*dy/len,r:24,magic:true,age:0});
+  const speed=b.hp===1?6.4:5.5;
+  rocks.push({x:bx,y:by,vx:speed*dx/len,vy:speed*dy/len,r:48,magic:true,age:0});
   tone(430,.18,'sine',.065,0,200);
 }
 function queenTouchesPlayer(b,p){
@@ -2164,7 +2164,7 @@ function queenFight(p,oldY){
     if(b.x<=left||b.x>=right){
       b.x=Math.max(left,Math.min(right,b.x));b.dir=b.x===left?1:-1;
     }
-    if(b.t>102)queenAttack(b,p);
+    if(b.t>86)queenAttack(b,p);
   }else if(b.st==='throw'){
     if((b.t===38||b.hp===1&&b.t===62)&&rocks.length<3)throwQueenSeal(b,p);
     if(b.t>83)bgo('walk');
@@ -2180,8 +2180,8 @@ function queenFight(p,oldY){
   }else if(b.st==='dashReady'&&b.t>=17){
     bgo('queenDash');sound('whistle');
   }else if(b.st==='queenDash'){
-    b.x=Math.max(left,Math.min(right,b.x+b.dir*9.2));
-    if(b.t>=26||b.x===left||b.x===right)bgo('recover');
+    b.x=Math.max(left,Math.min(right,b.x+b.dir*12.7));
+    if(b.t>=21||b.x===left||b.x===right)bgo('recover');
   }else if(b.st==='recover'&&b.t>=58)bgo('walk');
   if(b.st==='walk'&&b.t>=QUEEN_WARP_TAIL)b.warpEcho=null;
 
