@@ -3084,11 +3084,11 @@ function updateEndPlayer(){
   const q=endP;
   if(pairHug()){updatePairHug(q);return;}else if(q.hugT){q.hugT=0;}   // この間は 自動で よりそう（操作は お休み）
   if(keys.left||keys.right||keys.jump||padJump)q.idle=0;else q.idle=(q.idle||0)+1;   // 操作していない時間（長いと踊りだす）
-  const vx=(keys.right?4:0)-(keys.left?4:0),oldX=q.x;
+  const vis=festPan()<120,vx=vis?(keys.right?4:0)-(keys.left?4:0):0,oldX=q.x;   // 主人公が 画面に 出ている 間だけ 動ける（空・ドローン映像などの 間は 動かない）
   q.x=Math.max(0,Math.min(W-34,q.x+vx));
   q.walking=q.x!==oldX;
   if(q.walking){q.f=Math.sign(vx);q.stride=(q.stride||0)+Math.abs(q.x-oldX);}
-  if((keys.jump||padJump)&&q.on){q.vy=-14;q.on=false;sound('jump');}
+  if(vis&&(keys.jump||padJump)&&q.on){q.vy=-14;q.on=false;sound('jump');}
   q.vy=Math.min(16,q.vy+.65);q.y+=q.vy;if(q.y>=ground-42){q.y=ground-42;q.vy=0;q.on=true;}
   if(q.cool>0)q.cool--;
   const near=(tx,w)=>q.x+34>tx&&q.x<tx+w;
