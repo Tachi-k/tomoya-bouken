@@ -2101,6 +2101,37 @@ function bossHelpHeart(b,p){if(mode!=='game'||b.st==='dead'||b.hp>2||lives>1)ret
 const QUEEN_SCALE=1.872,QUEEN_WARP_WARN=42,QUEEN_WARP_TAIL=18;
 const QUEEN_INTRO_TIME=110;
 function queenArtY(b,localY){return b.y+b.h+(localY-b.h)*QUEEN_SCALE;}
+function startQueenWarp(b,p,retreat=false){
+  const pc=p.x+p.w/2,bc=b.x+b.w/2;
+  const motion=Math.sign(p.vx),side=retreat?(pc<AX+480?1:-1):motion||Math.sign(pc-bc)||1;
+  const ahead=Math.max(-90,Math.min(90,p.vx*17));
+  const predicted=Math.max(AX+65,Math.min(AX+895,pc+ahead));
+  const low=AX+90+b.w/2,high=AX+870-b.w/2;
+  const gaps=retreat?[205,254,310]:[112,146,182];
+  const points=gaps.flatMap(gap=>[side,-side].map(d=>Math.max(low,Math.min(high,predicted+d*gap))));
+  const unique=[...new Set(points)];
+  const safe=unique.filter(px=>Math.abs(px-pc)>=(retreat?175:88)&&Math.abs(px-bc)>=125);
+  const usable=safe.length?safe:unique.filter(px=>Math.abs(px-pc)>=(retreat?150:76));
+  const fresh=usable.filter(px=>b.lastWarpX==null||Math.abs(px-b.w/2-b.lastWarpX)>=24);
+  const preferred=predicted+side*(retreat?260:126);
+  const options=(fresh.length?fresh:usable).sort((u,v)=>Math.abs(u-preferred)-Math.abs(v-preferred)).slice(0,2);
+  const target=options.length?options[Math.floor(Math.random()*options.length)]:Math.abs(high-pc)>Math.abs(low-pc)?high:low;
+  const feet=p.y+p.h;
+  const ledges=platforms.filter(ledge=>ledge.y<ground-45&&ledge.y>=235&&ledge.w>=70&&
+    ledge.x>=AX&&ledge.x+ledge.w<=AX+960&&Math.abs(ledge.x+ledge.w/2-pc)>=(retreat?175:86));
+  const ledge=ledges.sort((u,v)=>Math.abs(u.x+u.w/2-predicted)-Math.abs(v.x+v.w/2-predicted))[0];
+  const highJump=!p.on&&feet<ground-65;
+  const standOnLedge=ledge&&!highJump&&(feet<ground-42||Math.random()<.32);
+  const airWarp=!standOnLedge&&(highJump||Math.random()<.2);
+  b.warpPerch=standOnLedge?ledge:null;
+  b.warpX=(standOnLedge?ledge.x+ledge.w/2:target)-b.w/2;
+  b.warpFeet=standOnLedge?ledge.y:airWarp?Math.max(245,Math.min(ground-82,feet+22)):ground;
+  b.lastWarpX=b.warpX;
+  tone(230,.45,'sine',.055,0,510);
+  b.lastAttack='warp';
+  if(retreat)b.inv=Math.max(b.inv,QUEEN_WARP_WARN+12);
+  bgo('warp');
+}
 function queenAttack(b,p){
   const pc=p.x+p.w/2,bc=b.x+b.w/2,dx=pc-bc,distance=Math.abs(dx);
   const running=Math.abs(p.vx)>3,above=!p.on&&p.y+p.h<queenArtY(b,31);
@@ -2111,31 +2142,7 @@ function queenAttack(b,p){
   const next=choices.filter(st=>st!==b.lastAttack);
   const attack=next[Math.floor(Math.random()*next.length)];
   b.lastAttack=attack;b.dir=Math.sign(dx)||b.dir;
-  if(attack==='warp'){
-    const motion=Math.sign(p.vx),side=motion||Math.sign(dx)||1;
-    const ahead=Math.max(-90,Math.min(90,p.vx*17));
-    const predicted=Math.max(AX+65,Math.min(AX+895,pc+ahead));
-    const low=AX+90+b.w/2,high=AX+870-b.w/2;
-    const points=[112,146,182].flatMap(gap=>[side,-side].map(d=>Math.max(low,Math.min(high,predicted+d*gap))));
-    const unique=[...new Set(points)];
-    const safe=unique.filter(px=>Math.abs(px-pc)>=88&&Math.abs(px-bc)>=125);
-    const usable=safe.length?safe:unique.filter(px=>Math.abs(px-pc)>=76);
-    const fresh=usable.filter(px=>b.lastWarpX==null||Math.abs(px-b.w/2-b.lastWarpX)>=24);
-    const preferred=predicted+side*126;
-    const options=(fresh.length?fresh:usable).sort((u,v)=>Math.abs(u-preferred)-Math.abs(v-preferred)).slice(0,2);
-    const target=options.length?options[Math.floor(Math.random()*options.length)]:Math.abs(high-pc)>Math.abs(low-pc)?high:low;
-    const feet=p.y+p.h;
-    const ledges=platforms.filter(ledge=>ledge.y<ground-45&&ledge.y>=235&&ledge.w>=70&&
-      ledge.x>=AX&&ledge.x+ledge.w<=AX+960&&Math.abs(ledge.x+ledge.w/2-pc)>=86);
-    const ledge=ledges.sort((u,v)=>Math.abs(u.x+u.w/2-predicted)-Math.abs(v.x+v.w/2-predicted))[0];
-    const highJump=!p.on&&feet<ground-65;
-    const standOnLedge=ledge&&!highJump&&(feet<ground-42||Math.random()<.32);
-    const airWarp=!standOnLedge&&(highJump||Math.random()<.2);
-    b.warpPerch=standOnLedge?ledge:null;
-    b.warpX=(standOnLedge?ledge.x+ledge.w/2:target)-b.w/2;
-    b.warpFeet=standOnLedge?ledge.y:airWarp?Math.max(245,Math.min(ground-82,feet+22)):ground;
-    b.lastWarpX=b.warpX;
-    tone(230,.45,'sine',.055,0,510);
+  if(attack==='warp'){startQueenWarp(b,p);return;
   }else if(attack==='dashReady'||attack==='jumpReady'){
     if(attack==='jumpReady'&&above&&distance<120)b.dir=-b.dir;
     popup(b.x+b.w/2,queenArtY(b,-23)-12,'！','#efd0ff',25,28);
@@ -2222,6 +2229,7 @@ function queenFight(p,oldY){
         boom(hole.x+hole.w/2,ground,9,['#b89469','#d4aa79','#856343'],4);
         sound('bury');
       }
+      if(b.counterWarpPending){b.counterWarpPending=false;startQueenWarp(b,p,true);}
     }
     if(b.y>=top&&b.vy>0){b.y=top;b.vy=0;b.landed=true;bgo('recover');shake=8;sound('slam');}
   }else if(b.st==='dashReady'&&b.t>=17){
@@ -2249,9 +2257,10 @@ function queenFight(p,oldY){
     playBossStomp(b.hp<=0);b.warpEcho=null;
     if(b.hp<=0){rocks=[];b.queenHole=null;bgo('dead');freezeBossFinisher();return;}
     boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);
-    if(b.st==='queenTrapped')escapeQueenHole(b);
-    else if(b.y<top&&b.st!=='queenJump'){b.warpPerch=null;b.vy=1;b.landed=false;bgo('queenJump');}
-    else if(b.st!=='queenJump')bgo('recover');
+    if(b.queenHole){
+      b.counterWarpPending=true;
+      if(b.st==='queenTrapped')escapeQueenHole(b);
+    }else startQueenWarp(b,p,true);
     banner('','あと '+b.hp+'回！',90);
   }else if(p.inv<=0&&!(b.warpEcho&&b.t<10)&&queenTouchesPlayer(b,p)){
     die(b.st==='queenDash'?'女王の突進に 当たった！':'女王に ぶつかった！');return;
