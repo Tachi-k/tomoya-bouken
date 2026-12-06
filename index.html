@@ -6781,6 +6781,36 @@ function drawHalloweenCut(t){const D=FEST_G-FEST_H;x.fillStyle='#05040e';x.fillR
   x.save();x.globalCompositeOperation='lighter';for(let q=0;q<26;q++){const px=(q*173+t*(.6+q%3*.3))%W,py=(q*97+Math.sin(t*.02+q)*20)%H,a=.4+.6*Math.abs(Math.sin(t*.06+q));x.globalAlpha=a*.8;ell(W-px,py,1.6,1.6,'#fff2c0');}x.restore();x.globalAlpha=1;
   const f=Math.max(0,1-t/40,(t-(D-50))/50);if(f>0){x.fillStyle=`rgba(5,4,14,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}   // 暗い ところから 出て、暗く なって 夜の 会場へ
 }
+// ---- 風船一揆の 背景を あらかじめ 1回だけ 描いておく（雲・山・雪原）----
+let festCloudCache=null,festLandCache=null;
+function festClouds(){if(festCloudCache)return festCloudCache;const mk=(w,h,n,seed,big)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+    for(let i=0;i<n;i++){const cx=(i+.3+fwH(seed,i)*.5)*w/n,cy=h*(.45+fwH(seed+1,i)*.25),cw=(big?150:90)+fwH(seed+2,i)*(big?120:80),ch=cw*(big?.42:.25);
+      const puffs=big?26:14;for(let pass=0;pass<2;pass++)for(let j=0;j<puffs;j++){const u=fwH(seed+3+i,j),v=fwH(seed+4+i,j),px=cx+(u-.5)*cw*1.6,top=cy-ch*(1-Math.abs(u-.5)*1.6)*v,r=(big?26:16)+fwH(seed+5+i,j)*(big?34:20)*(1-Math.abs(u-.5));
+        const py=pass?top-r*.18:top+r*.25,gr=g.createRadialGradient(px-r*.25,py-r*.3,r*.1,px,py,r);
+        if(pass){gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(240,244,252,.7)');gr.addColorStop(1,'rgba(225,232,246,0)');}else{gr.addColorStop(0,'rgba(160,178,210,.6)');gr.addColorStop(1,'rgba(150,170,205,0)');}
+        g.fillStyle=gr;g.beginPath();g.arc(px,py,r,0,7);g.fill();}
+      if(!big)continue;const bs=g.createLinearGradient(0,cy,0,cy+ch*.6);bs.addColorStop(0,'rgba(170,186,215,.35)');bs.addColorStop(1,'rgba(170,186,215,0)');g.fillStyle=bs;g.beginPath();g.ellipse(cx,cy+ch*.15,cw*.8,ch*.35,0,0,7);g.fill();}   // 雲の 底の 影
+    for(let i=0;i<8;i++){const y=h*(.15+fwH(seed+9,i)*.7),x0=fwH(seed+10,i)*w,len=200+fwH(seed+11,i)*300;const st=g.createLinearGradient(x0,0,x0+len,0);st.addColorStop(0,'rgba(255,255,255,0)');st.addColorStop(.5,'rgba(255,255,255,.22)');st.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=st;g.beginPath();g.ellipse(x0+len/2,y,len/2,3+fwH(seed+12,i)*4,-.03,0,7);g.fill();}   // すじ雲
+    return cv;};
+  festCloudCache=[mk(1920,180,6,11,false),mk(1920,260,4,23,true)];return festCloudCache;}
+function festLand(){if(festLandCache)return festLandCache;const cv=document.createElement('canvas'),HZ=90;cv.width=W;cv.height=HZ+H-FEST_HZ+60;const g=cv.getContext('2d');
+  // 遠くの 山なみ（空気で かすむ）
+  for(const [base,amp,col,snow,sd] of [[HZ-14,46,'#8ea4c4','#eef3fa',31],[HZ-4,30,'#7488a8','#e2eaf5',37]]){g.fillStyle=col;g.beginPath();g.moveTo(0,HZ);for(let xx=0;xx<=W;xx+=8){const y=base-amp*(.5+.5*Math.sin(xx*.006+sd))*(.6+.4*Math.sin(xx*.021+sd*2))-Math.abs(Math.sin(xx*.05+sd))*6;g.lineTo(xx,y);}g.lineTo(W,HZ);g.closePath();g.fill();
+    g.save();g.clip();const sg=g.createLinearGradient(0,base-amp,0,base);sg.addColorStop(0,snow);sg.addColorStop(.55,snow+'aa');sg.addColorStop(1,snow+'00');g.fillStyle=sg;g.fillRect(0,base-amp-10,W,amp+10);g.restore();}   // 山の 雪
+  // すぎ林（雪を かぶった）
+  const tree=(tx,ty,th,w)=>{const tg=g.createLinearGradient(tx-w,0,tx+w,0);tg.addColorStop(0,'#2a3d36');tg.addColorStop(.5,'#1a2a24');tg.addColorStop(1,'#101a16');g.fillStyle=tg;g.beginPath();g.moveTo(tx,ty-th);for(let k2=0;k2<5;k2++){const yy=ty-th+th*(k2+1)/5,ww=w*(k2+1)/5;g.lineTo(tx+ww,yy);g.lineTo(tx+ww*.6,yy-2);}g.lineTo(tx-w*.6,ty-2);for(let k2=4;k2>=0;k2--){const yy=ty-th+th*(k2+1)/5,ww=w*(k2+1)/5;g.lineTo(tx-ww*.6,yy-2);g.lineTo(tx-ww,yy);}g.closePath();g.fill();
+    g.fillStyle='rgba(245,248,255,.85)';for(let k2=0;k2<4;k2++){const yy=ty-th+th*(k2+1)/5,ww=w*(k2+1)/5;g.beginPath();g.ellipse(tx-ww*.3,yy-2,ww*.35,1.6,-.2,0,7);g.fill();}};
+  for(let q=0;q<70;q++){const tx=20+q*5.2+fwH(q,41)*6,th=22+fwH(q,42)*30*(1-Math.abs(q-35)/50);tree(tx,HZ+2,th,5+th*.16);}
+  for(let q=0;q<14;q++){const tx=780+q*12+fwH(q,43)*6,th=12+fwH(q,44)*14;tree(tx,HZ+2,th,3+th*.16);}
+  g.fillStyle='#cfd8e6';g.fillRect(4,HZ-12,30,12);g.fillStyle='#b8c4d6';g.fillRect(4,HZ-14,30,3);g.fillStyle='#d6dde8';g.fillRect(372,HZ-9,42,9);   // 遠くの 建物
+  // 雪原（遠くは 青く かすみ、手前は 白く、ふきだまりの 波と 青い かげ）
+  const sn=g.createLinearGradient(0,HZ,0,cv.height);sn.addColorStop(0,'#c9d6e8');sn.addColorStop(.12,'#e3eaf5');sn.addColorStop(.45,'#f5f8fd');sn.addColorStop(1,'#eaf0f8');g.fillStyle=sn;g.fillRect(0,HZ,W,cv.height-HZ);
+  for(let r=0;r<16;r++){const yy=HZ+4+Math.pow(r/16,1.7)*(cv.height-HZ),amp=1+r*.5,wl=.004+fwH(r,51)*.006,ph=fwH(r,52)*9;   // ふきだまりの 波（手前ほど 大きく）
+    g.strokeStyle=`rgba(150,170,210,${.05+r*.004})`;g.lineWidth=2+r*.8;g.beginPath();for(let xx=0;xx<=W;xx+=6){const y=yy+Math.sin(xx*wl+ph)*amp*2+Math.sin(xx*wl*3.1+ph)*amp*.6;xx?g.lineTo(xx,y):g.moveTo(xx,y);}g.stroke();
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.5+r*.5;g.beginPath();for(let xx=0;xx<=W;xx+=6){const y=yy-1.5-r*.15+Math.sin(xx*wl+ph)*amp*2+Math.sin(xx*wl*3.1+ph)*amp*.6;xx?g.lineTo(xx,y):g.moveTo(xx,y);}g.stroke();}
+  for(let q=0;q<1400;q++){const px=fwH(q,61)*W,ry=fwH(q,62),py=HZ+ry*ry*(cv.height-HZ),sz=.6+ry*1.6;g.fillStyle=fwH(q,63)>.5?'rgba(255,255,255,.7)':'rgba(140,160,200,.18)';g.fillRect(px,py,sz,sz*.6);}   // 雪の 表面の ざらざら
+  g.fillStyle='rgba(120,140,185,.22)';for(let q=0;q<46;q++){const fx=610+q*8+Math.sin(q*.5)*26,fy=HZ+10+q*2.2;g.beginPath();g.ellipse(fx,fy,1.6+q*.05,.8+q*.03,0,0,7);g.fill();g.beginPath();g.ellipse(fx+5,fy+1,1.6+q*.05,.8+q*.03,0,0,7);g.fill();}   // 足あと
+  festLandCache=cv;return cv;}
 function drawFestOverlay(){
   if(festOn()){if(festT0===null)festT0=endT;}else{festT0=null;return;}
   const t=endT-festT0,a=Math.min(1,t/120),ct=t%FEST_END,pan=festPan();if(a<=0)return;
@@ -6792,19 +6822,14 @@ function drawFestOverlay(){
   if(ct>=FEST_B){drawDrone(ct-FEST_B);
     const f=Math.max(0,1-(ct-FEST_B)/70),dk=Math.max(0,(ct-(FEST_H-80))/80);if(f>0){x.fillStyle=`rgba(255,255,255,${Math.min(1,f)})`;x.fillRect(0,0,W,H);}if(dk>0){x.fillStyle=`rgba(6,8,24,${Math.min(1,dk)})`;x.fillRect(0,0,W,H);}   // 雲を ぬけて ドローン映像へ／さいごは 白く とじる
     x.restore();return;}
-  // 空（カメラが 上を 向くほど 濃い 青に）
-  const k=pan/900,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,k>.5?'#14305e':'#1f3f74');g.addColorStop(.75,'#3f6496');g.addColorStop(1,k>.6?'#5a7cac':'#7f9cc0');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle='rgba(255,255,255,.12)';for(const [cx,cy,rw] of [[220,70,260],[640,150,320],[880,60,200],[400,-300,300],[760,-560,260]]){const ox=((cx+t*.08)%(W+300))-150;x.beginPath();x.ellipse(ox,cy+pan,rw,14,-.05,0,7);x.fill();}
+  // 空（冬の 澄んだ 青。地平線の 近くは うすく かすむ。カメラが 上を 向くほど 濃い 青に）
+  const k=pan/900,g=x.createLinearGradient(0,-pan*.3,0,H);g.addColorStop(0,k>.5?'#0f2a5a':'#17386e');g.addColorStop(.55,'#2f5a94');g.addColorStop(.82,'#6f93c2');g.addColorStop(1,'#b9cce4');x.fillStyle=g;x.fillRect(0,0,W,H);
+  {const sg=x.createRadialGradient(820,40+pan*.5,10,820,40+pan*.5,360);sg.addColorStop(0,'rgba(255,250,235,.35)');sg.addColorStop(1,'rgba(255,250,235,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);}   // 日の 光
+  const CL=festClouds();for(const [lay,sp,yy,al] of [[0,.05,-20,.75],[1,.12,90,.95]]){const ox=-((t*sp+lay*300)%CL[lay].width);x.globalAlpha=al;for(const dx of [ox,ox+CL[lay].width])x.drawImage(CL[lay],dx,yy+pan*(.55+lay*.2));}x.globalAlpha=1;   // 本物らしい 雲（あらかじめ 描いておいた 絵を 流す）
   x.save();x.translate(0,pan);
-  // 右の 雪山・左の すぎ林・遠くの 建物
-  x.fillStyle='#5a6f8c';x.beginPath();x.moveTo(760,FEST_HZ);x.quadraticCurveTo(900,FEST_HZ-46,W,FEST_HZ-38);x.lineTo(W,FEST_HZ);x.closePath();x.fill();
-  x.fillStyle='#e8f0fa';x.beginPath();x.moveTo(880,FEST_HZ-38);x.quadraticCurveTo(920,FEST_HZ-46,W,FEST_HZ-40);x.lineTo(W,FEST_HZ-30);x.quadraticCurveTo(930,FEST_HZ-34,880,FEST_HZ-38);x.fill();
-  x.fillStyle='#e4ecf6';x.beginPath();x.moveTo(300,FEST_HZ);x.quadraticCurveTo(360,FEST_HZ-26,440,FEST_HZ);x.fill();
-  x.fillStyle='#16241e';for(let q=0;q<34;q++){const tx=40+q*8.5+((q*37)%5),th=26+((q*53)%26);x.beginPath();x.moveTo(tx-7,FEST_HZ+1);x.lineTo(tx,FEST_HZ-th);x.lineTo(tx+7,FEST_HZ+1);x.fill();}
-  for(let q=0;q<6;q++){const tx=820+q*10,th=14+(q*7)%10;x.beginPath();x.moveTo(tx-5,FEST_HZ+1);x.lineTo(tx,FEST_HZ-th);x.lineTo(tx+5,FEST_HZ+1);x.fill();}
-  x.fillStyle='#c8d2e0';x.fillRect(0,FEST_HZ-10,34,10);x.fillRect(370,FEST_HZ-8,40,8);
-  // 雪原
-  const sn=x.createLinearGradient(0,FEST_HZ,0,H);sn.addColorStop(0,'#dfe7f2');sn.addColorStop(.25,'#f4f7fc');sn.addColorStop(1,'#e6edf7');x.fillStyle=sn;x.fillRect(0,FEST_HZ,W,H-FEST_HZ+40);
+  x.drawImage(festLand(),0,FEST_HZ-90);   // 遠くの 山・すぎ林・雪原（あらかじめ 描いた 絵）
+  // 雪の きらめき
+  for(let q=0;q<46;q++){const px=(q*211.7)%W,py=FEST_HZ+8+((q*97)%150)*(.4+((q*97)%150)/250),a2=Math.max(0,Math.sin(t*.07+q*2.3));if(a2>.82){x.globalAlpha=(a2-.82)*5;ell(px,py,1.4,1.4,'#fff');x.fillStyle='#fff';x.fillRect(px-4,py-.4,8,.8);x.fillRect(px-.4,py-4,.8,8);}}x.globalAlpha=1;
   // 見物の 人たち
   for(let q=0;q<150;q++){const px=(q*61.7)%W,py=FEST_HZ+3+(q%3)*1.5,col=['#1a1e2a','#3a2a2a','#2a3a5a','#5a1a2a'][q%4];x.fillStyle=col;x.fillRect(px,py-7,3,7);ell(px+1.5,py-8.5,1.6,1.6,'#2a2020');}
   x.restore();
