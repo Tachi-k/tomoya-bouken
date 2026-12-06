@@ -2004,7 +2004,8 @@ function digSpot(){if(bossIntroLong())return null;if(inBasement)return null;
   return null}
 const BURY_WAIT=40;   // 穴が できてから 埋められるまでの 時間（フレーム・約0.7秒）
 const DIG_ANIM=18;   // スコップで掘る動きの長さ（フレーム）
-function doDig(){const s=digSpot();if(!s)return false;player.digAnim=DIG_ANIM;
+function doDig(){const s=digSpot();if(!s)return false;player.digAnim=DIG_ANIM;player.digStop=DIG_ANIM+8;player.mvx=0;player.vx=0;if(!s.bury){player.digHoldDir=player.facing===-1?-1:1;player.digHoldT=90;}   // 掘ったら 一瞬 止まる（歩きながら 掘って 自分の 穴に 落ちないように）
+
   if(s.bury){buryHole(s.bury);holes=holes.filter(h=>h!==s.bury);digCooldown=15;sound('dig');return true}
   let h=s.hole;if(!h){h={x:s.x,y:ground,w:s.w,h:s.h,t:HOLE_T,stage:0};holes.push(h);}h.stage=3;h.t=HOLE_T;digCooldown=DIG_ANIM;sound('dig');revealTreasure(h);checkSecret(h);return true}
 // ボタン/キーを押したとき：連打や着地直前の入力も取りこぼさず、掘れない場所なら×を表示
@@ -4401,10 +4402,10 @@ if(desertOut()&&state==='play')updateDesert(p);   // 砂漠：砂嵐・ラクダ
   if(!atLadder)p.ladderHint=false;}
 const oldX=p.x,oldY=p.y;if(p.inv>0)p.inv--;
 if(p.kickT>0){p.kickT--;p.vx=p.kickVx;if(p.on&&p.kickT<20)p.kickT=0;}   // 弾き飛ばされ中は操作より優先
-else{const sp=4.4;const tv=(keys.right?sp:0)-(keys.left?sp:0);if(mode==='game'){const turn=tv&&p.mvx&&Math.sign(tv)!==Math.sign(p.mvx)&&Math.abs(p.mvx)>2.2,kk=!p.on?.3:turn?.22:tv?.45:.38;p.mvx=(p.mvx||0)+(tv-(p.mvx||0))*kk;if(Math.abs(p.mvx)<.12&&!tv)p.mvx=0;if(turn&&p.on&&(p.skidT||0)<=0){p.skidT=10;for(let q=0;q<5;q++)parts.push({x:p.x+p.w/2+Math.sign(p.mvx)*10,y:p.y+p.h-2,vx:Math.sign(p.mvx)*(1+Math.random()*1.5),vy:-.5-Math.random(),life:14+Math.random()*8,max:22,col:typeof dustCols==='function'?dustCols()[q%3]:'#ddd',s:5+Math.random()*3,g:-.01,steam:true});}if(p.skidT>0)p.skidT--;p.vx=p.mvx;}else{p.vx=tv;p.mvx=tv;}if(tv)p.facing=Math.sign(tv);}
+else{const sp=4.4;let tv=p.digStop>0&&p.on?0:(keys.right?sp:0)-(keys.left?sp:0);if(p.digHoldDir){if(!(p.digHoldDir>0?keys.right:keys.left)||--p.digHoldT<=0||!p.on)p.digHoldDir=0;else if(Math.sign(tv)===p.digHoldDir)tv=0;}/* 掘った 向きの キーを 押しっぱなしなら、はなすまで（最大1.5秒）その場で 待つ */if(mode==='game'){const turn=tv&&p.mvx&&Math.sign(tv)!==Math.sign(p.mvx)&&Math.abs(p.mvx)>2.2,kk=!p.on?.3:turn?.22:tv?.45:.38;p.mvx=(p.mvx||0)+(tv-(p.mvx||0))*kk;if(Math.abs(p.mvx)<.12&&!tv)p.mvx=0;if(turn&&p.on&&(p.skidT||0)<=0){p.skidT=10;for(let q=0;q<5;q++)parts.push({x:p.x+p.w/2+Math.sign(p.mvx)*10,y:p.y+p.h-2,vx:Math.sign(p.mvx)*(1+Math.random()*1.5),vy:-.5-Math.random(),life:14+Math.random()*8,max:22,col:typeof dustCols==='function'?dustCols()[q%3]:'#ddd',s:5+Math.random()*3,g:-.01,steam:true});}if(p.skidT>0)p.skidT--;p.vx=p.mvx;}else{p.vx=tv;p.mvx=tv;}if(tv)p.facing=Math.sign(tv);}
 // 地下室・ボーナスから戻った直後は、押しっぱなしの移動を少しだけ無視（指を離せばすぐ動ける）
 p.crouching=!!keys.crouch&&p.on&&!p.hole&&!p.kickT&&!p.climb&&!p.seated&&!p.bathing&&!keys.jump&&!padJump&&(!inBasement||roomKind==='village')&&state==='play';if(p.crouching)p.vx=0;
-if(p.digAnim>0)p.digAnim--;if(p.flipT>0){p.flipT--;if(p.on||p.climb)p.flipT=0;}
+if(p.digAnim>0)p.digAnim--;if(p.digStop>0)p.digStop--;if(p.flipT>0){p.flipT--;if(p.on||p.climb)p.flipT=0;}
 for(const r of jumpRings)r.t++;jumpRings=jumpRings.filter(r=>r.t<RING_LIFE);
 if(p.moveLock>0){if(!keys.left&&!keys.right)p.moveLock=0;else{p.moveLock--;p.vx=0;}}
 if(kidHold()&&p.on&&!p.kickT){p.vx=0;p.facing=1;}   // 2面で 子どもが むかえに来たら、話が おわるまで 止まって 聞く
