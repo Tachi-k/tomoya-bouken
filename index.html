@@ -1875,7 +1875,7 @@ const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xm
 let talkLast='';
 function gameRect(){const r=c.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),w=W*k,h=H*k;return {left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h,right:r.left+(r.width+w)/2,bottom:r.top+(r.height+h)/2}}   // キャンバスの 中で じっさいに ゲームが 映っている ところ
 function talkWinUsable(){try{const r=gameRect();return window.innerHeight>window.innerWidth?window.innerHeight-r.bottom>110:r.top>=34}catch(_){return false}}   // たて画面：下の すきま／横画面：上の すきま（BGMの ボタンが なくなった ところ）   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
-setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc');b.classList.toggle('credits',!!demoCredits||state==='tbc');b.classList.toggle('credfull',!!demoCredits);}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
+setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc'||(state==='ending'&&festOn()&&festT0!==null));b.classList.toggle('credits',!!demoCredits||state==='tbc');b.classList.toggle('credfull',!!demoCredits);}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
 function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)return;
   let who=null,text=null;
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
