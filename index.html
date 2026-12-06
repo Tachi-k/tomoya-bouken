@@ -7262,7 +7262,7 @@ function cafePreviewOpen(){
  if(cafePreviewPanel)return;
  cafe.asked=true;talk=null;cafe.songAt=0;cafe.songT=0;
  const labels={field1:'ステージ1',field:'ステージ1',field2:'ステージ2',boss:'ボス戦',temple:'地下神殿',bonus:'ボーナスステージ',village:'ひだまり村',ending:'一人エンディング',wedding:'ステージ1エンディング',rare:'ステージ2エンディング',homecoming:'ステージ1エンディング',princess1:'姫のワルツ',princess2:'姫の冒険',princessBoss:'姫のボス戦',desert:'ゴビの砂漠',basement:'地下通路'};
- const tracks=[['雪原の気球','audio/ending-song.mp3'],['雪原の気球（スカ）','audio/雪原の気球スカ.mp3'],['オープニング','audio/bgm-opening-v2.mp3'],['デモ','audio/bgm-demo-v2.mp3'],...Object.entries(MP3_BGM).filter(([k])=>k!=='ending').map(([k,v])=>[labels[k]||k,v.src]),...Object.keys(SONGS).filter(k=>k!=='ending').map(k=>[(labels[k]||k)+'（ゲーム音源）',null,k])];
+ const tracks=[['雪原の気球','audio/ending-song.mp3'],['雪原の気球（スカ）','audio/雪原の気球スカ.mp3'],['オープニング','audio/bgm-opening-v2.mp3'],['デモ','audio/bgm-demo-v2.mp3'],...Object.entries(MP3_BGM).filter(([k])=>k!=='ending').map(([k,v])=>[labels[k]||k,v.src])];
  const panel=document.createElement('section');cafePreviewPanel=panel;panel.dataset.cafePreview='';document.documentElement.style.touchAction='pan-y';document.body.style.touchAction='pan-y';panel.setAttribute('aria-label','BGM試聴');
  panel.style.cssText='position:fixed;z-index:9999;top:8%;left:50%;transform:translateX(-50%);width:min(76vw,420px);max-height:65vh;display:flex;flex-direction:column;gap:6px;padding:12px;background:#38251b;color:#fff4dc;border:2px solid #d9b77b;border-radius:14px;box-shadow:0 4px 20px #0009;font: bold 15px system-ui;box-sizing:border-box;';
  const heading=document.createElement('div');heading.textContent='喫茶 雪あかり — BGM試聴';panel.append(heading);
