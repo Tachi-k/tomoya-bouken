@@ -2098,7 +2098,7 @@ function bossHelpHeart(b,p){if(mode!=='game'||b.st==='dead'||b.hp>2||lives>1)ret
   if(!hx)return;
   items.push({type:'heart',x:hx,y:ground-60,vx:0,vy:-5,t:BOSS_HEART_LIFE});b.heartCd=BOSS_HEART_GAP;
   sparkleFx(hx);popup(hx,ground-90,'ハートが出た！','#ff8ab0',22,70);sound('treasure');}
-const QUEEN_SCALE=1.24,QUEEN_WARP_WARN=42,QUEEN_WARP_TAIL=18;
+const QUEEN_SCALE=1.44,QUEEN_WARP_WARN=42,QUEEN_WARP_TAIL=18;
 function queenArtY(b,localY){return b.y+b.h+(localY-b.h)*QUEEN_SCALE;}
 function queenFight(p,oldY){const b=boss;b.t++;if(b.inv>0)b.inv--;if(b.flash>0)b.flash--;b.y=ground-b.h;b.landed=true;
  if(b.st==='intro'){b.hp=b.maxHp=3;if(b.t===1){rocks=[];waves=[];}if(b.t>75){bgo('walk');banner('闇の女王ノクス','二段ジャンプで 魔法をかわし 頭を3回ふめ！',240);if(canPause()){setPause(true);howto=true;howtoAt=performance.now();}}return;}
@@ -2128,14 +2128,24 @@ function queenFight(p,oldY){const b=boss;b.t++;if(b.inv>0)b.inv--;if(b.flash>0)b
 }
 const QUEEN_SPRITE=new Image();
 QUEEN_SPRITE.src='img/queen-nox.png';
+const QUEEN_WALK_SPRITE=new Image();
+QUEEN_WALK_SPRITE.src='img/queen-nox-walk.png';
 function drawQueenSprite(b){
   const cx=b.x+b.w/2,feet=b.y+b.h;
-  const height=(b.h+23)*QUEEN_SCALE,width=height*QUEEN_SPRITE.naturalWidth/QUEEN_SPRITE.naturalHeight;
+  const walking=b.st==='walk'&&heroImgOk(QUEEN_WALK_SPRITE);
+  const sprite=walking?QUEEN_WALK_SPRITE:QUEEN_SPRITE;
+  const height=(b.h+23)*QUEEN_SCALE,width=height*sprite.naturalWidth/sprite.naturalHeight;
   const left=cx-width*.5,top=feet-height*.966;
   x.save();
   if(b.st==='dead')x.globalAlpha=Math.max(0,1-b.t/130);
-  ell(cx,feet+2,50,7,'#0a0715a8');
-  x.drawImage(QUEEN_SPRITE,left,top,width,height);
+  ell(cx,feet+2,55,8,'#0a0715a8');
+  if(walking){
+    const step=b.t*.27,bob=Math.abs(Math.sin(step))*2.8;
+    x.save();x.translate(cx,feet-bob);x.scale(b.dir<0?-1:1,1);x.rotate(Math.sin(step)*.027);
+    x.drawImage(sprite,-width*.58,-height*.98,width,height);x.restore();
+  }else{
+    x.drawImage(sprite,left,top,width,height);
+  }
   if(b.st==='throw'){
     const px=left+width*.72,py=top+height*.232,r=22+Math.sin(b.t*.25)*3;
     const glow=x.createRadialGradient(px,py,0,px,py,r);
