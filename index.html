@@ -2102,30 +2102,48 @@ const QUEEN_SCALE=1.872,QUEEN_WARP_WARN=42,QUEEN_WARP_TAIL=18;
 const QUEEN_INTRO_TIME=110;
 function queenArtY(b,localY){return b.y+b.h+(localY-b.h)*QUEEN_SCALE;}
 function queenAttack(b,p){
-  const dx=p.x+p.w/2-(b.x+b.w/2),distance=Math.abs(dx);
-  const choices=distance<160?['jumpReady','jumpReady','warp','throw']:
-    distance<360?['dashReady','dashReady','jumpReady','throw','warp']:['warp','warp','throw','dashReady'];
+  const pc=p.x+p.w/2,bc=b.x+b.w/2,dx=pc-bc,distance=Math.abs(dx);
+  const running=Math.abs(p.vx)>3,above=!p.on&&p.y+p.h<queenArtY(b,31);
+  const choices=above?['warp','warp','throw','jumpReady']:
+    distance<145?['jumpReady','jumpReady','warp','throw']:
+    distance<365&&running?['dashReady','dashReady','throw','warp']:
+    distance<365?['dashReady','jumpReady','throw','warp']:['warp','warp','throw','dashReady'];
   const next=choices.filter(st=>st!==b.lastAttack);
   const attack=next[Math.floor(Math.random()*next.length)];
   b.lastAttack=attack;b.dir=Math.sign(dx)||b.dir;
   if(attack==='warp'){
-    const points=[105,245,395,575,745].map(x=>AX+x);
-    const clear=points.filter(x=>Math.abs(x-b.x)>150&&Math.abs(x+b.w/2-(p.x+p.w/2))>115);
-    const targets=clear.length?clear:points.filter(x=>Math.abs(x-b.x)>150);
-    b.warpX=targets[Math.floor(Math.random()*targets.length)];
+    const points=[105,245,395,575,745].map(offset=>AX+offset);
+    const away=points.filter(px=>Math.abs(px-b.x)>150);
+    const safe=away.filter(px=>Math.abs(px+b.w/2-pc)>125);
+    const available=safe.length?safe:away;
+    const fresh=available.filter(px=>px!==b.lastWarpX);
+    const flank=pc-Math.sign(p.vx||dx)*220-b.w/2;
+    const best=(fresh.length?fresh:available).sort((u,v)=>Math.abs(u-flank)-Math.abs(v-flank)).slice(0,2);
+    b.warpX=best[Math.floor(Math.random()*best.length)];b.lastWarpX=b.warpX;
     tone(230,.45,'sine',.055,0,510);
   }else if(attack==='dashReady'||attack==='jumpReady'){
+    if(attack==='jumpReady'&&above&&distance<120)b.dir=-b.dir;
     popup(b.x+b.w/2,queenArtY(b,-23)-12,'！','#efd0ff',25,28);
     tone(165,.17,'triangle',.052,0,255);
   }
   bgo(attack);
 }
 function throwQueenSeal(b,p){
-  const bx=b.x+b.w/2,by=queenArtY(b,28);
-  const dx=p.x+p.w/2-bx,dy=p.y+p.h/2-by,len=Math.hypot(dx,dy)||1;
+  const bx=b.x+b.w/2,by=queenArtY(b,28),lead=b.hp===1?15:9;
+  const aimX=Math.max(AX+15,Math.min(AX+945,p.x+p.w/2+p.vx*lead));
+  const aimY=Math.max(60,Math.min(ground-16,p.y+p.h/2+(p.on?0:p.vy*4)));
+  const dx=aimX-bx,dy=aimY-by,len=Math.hypot(dx,dy)||1;
   const speed=b.hp===1?4.3:3.7;
   rocks.push({x:bx,y:by,vx:speed*dx/len,vy:speed*dy/len,r:24,magic:true,age:0});
   tone(430,.18,'sine',.065,0,200);
+}
+function queenTouchesPlayer(b,p){
+  const cx=b.x+b.w/2,ph=hitBox(p);
+  for(const [start,end,halfWidth] of [[5,36,13],[30,66,21],[64,87,28]]){
+    const qy=queenArtY(b,start),w=halfWidth*QUEEN_SCALE;
+    if(rect(ph,{x:cx-w,y:qy,w:w*2,h:queenArtY(b,end)-qy}))return true;
+  }
+  return false;
 }
 function queenFight(p,oldY){
   const b=boss,top=ground-b.h,left=AX+90,right=AX+870-b.w;
@@ -2133,7 +2151,7 @@ function queenFight(p,oldY){
   b.t++;if(b.inv>0)b.inv--;if(b.flash>0)b.flash--;
   if(b.st==='intro'){
     b.y=top;b.landed=true;b.hp=b.maxHp=3;
-    if(b.t===1){rocks=[];waves=[];tone(76,.75,'triangle',.09,0,40);}
+    if(b.t===1){rocks=[];waves=[];playBossIntro();tone(76,.75,'triangle',.09,0,40);}
     if(b.t===43){shake=14;tone(190,.48,'sine',.08,0,650);boom(b.x+b.w/2,ground-65,20,['#eac4ff','#fff'],5);}
     if(b.t>=QUEEN_INTRO_TIME){
       bgo('walk');banner('闇の女王ノクス',bossTip(),210);
@@ -2148,7 +2166,7 @@ function queenFight(p,oldY){
     }
     if(b.t>102)queenAttack(b,p);
   }else if(b.st==='throw'){
-    if(b.t===38)throwQueenSeal(b,p);
+    if((b.t===38||b.hp===1&&b.t===62)&&rocks.length<3)throwQueenSeal(b,p);
     if(b.t>83)bgo('walk');
   }else if(b.st==='warp'&&b.t>=QUEEN_WARP_WARN){
     b.warpEcho={from:b.x+b.w/2,to:b.warpX+b.w/2};
@@ -2176,9 +2194,8 @@ function queenFight(p,oldY){
     boom(b.x+b.w/2,headY,18,['#eac4ff','#fff']);
     if(b.st!=='queenJump')bgo('recover');
     banner('','あと '+b.hp+'回！',90);
-  }else if(b.st==='queenDash'&&p.inv<=0&&!doubleJumpActive(p)&&
-           rect(hitBox(p),{x:b.x+13,y:b.y+20,w:b.w-26,h:b.h-20})){
-    die('女王の突進に 当たった！');return;
+  }else if(p.inv<=0&&queenTouchesPlayer(b,p)){
+    die(b.st==='queenDash'?'女王の突進に 当たった！':'女王に ぶつかった！');return;
   }
   for(const r of rocks){
     r.age++;r.x+=r.vx;r.y+=r.vy;
@@ -6649,7 +6666,25 @@ function draw(){
   x.restore();
   // ボス登場の演出：暗くなる空と赤い警告 → 地面のひびから光 → 白い閃光で大王が飛び出す → 雄たけびの衝撃波 → 名前のカットイン
   if(bossIntroLong()&&princessRound){
-    if(boss.t>69){x.save();x.textAlign='center';fancyText('闇の女王ノクス',W/2,105,40,'white');x.restore();}
+    const t=boss.t;
+    x.save();
+    if(t<70){
+      x.globalAlpha=Math.min(.9,t/12,(70-t)/12);
+      for(const [y,dir] of [[118,1],[H-138,-1]]){
+        x.fillStyle='#4c206e';x.fillRect(0,y,W,30);
+        x.fillStyle='#d9a8ff';x.fillRect(0,y,W,3);x.fillRect(0,y+27,W,3);
+        x.font='900 20px system-ui';x.fillStyle='#fff';x.textAlign='left';
+        const offset=((t*3*dir)%220+220)%220;
+        for(let i=-1;i<6;i++)x.fillText('⚠ WARNING ⚠',i*220+offset-110,y+22);
+      }
+    }else{
+      const show=Math.min(1,(t-70)/13,(QUEEN_INTRO_TIME-t)/12);
+      x.globalAlpha=show;x.translate(W/2,146);x.rotate(-.045);
+      x.fillStyle='#170a2bdd';x.fillRect(-W/2,-33,W,66);
+      x.fillStyle='#b46cff';x.fillRect(-W/2,-33,W,3);x.fillRect(-W/2,30,W,3);
+      x.textAlign='center';fancyText('闇の女王ノクス',0,14,42,'white');
+    }
+    x.restore();
   }else if(bossIntroLong()){const T=boss.t,ph=boss.phase,P=boss.pt||0,bar=Math.min(1,T/25)*52,cx=boss.x+boss.w/2-camera,now=Date.now();
     // 空がだんだん暗く、赤くなる
     const dark=ph==='rumble'?Math.min(.55,P/80*.55):ph==='roar'?.5:.4;x.fillStyle=`rgba(20,0,10,${dark})`;x.fillRect(0,0,W,H);
