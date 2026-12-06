@@ -7112,12 +7112,13 @@ let titleTapArmed=false;
 // エンディング：ゲームの 絵の 外（上下・左右の 黒い ところ）は タップしても 次へ 進まず、左右に スライドすると 主人公が 歩く
 function outsideImg(e){const r=c.getBoundingClientRect(),k=Math.min(r.width/c.width,r.height/c.height),w=c.width*k,h=c.height*k,l=r.left+(r.width-w)/2,t=r.top+(r.height-h)/2;return e.clientX<l||e.clientX>l+w||e.clientY<t||e.clientY>t+h;}
 let endSw=null;
-function endSwEnd(e){if(!endSw||(e&&e.pointerId!==endSw.id))return;endSw=null;keys.left=keys.right=false;}
+function endSwEnd(e){if(!endSw||(e&&e.pointerId!==endSw.id))return;const tap=e&&e.type==='pointerup'&&!endSw.moved&&performance.now()-endSw.t0<400;endSw=null;keys.left=keys.right=false;
+  if(tap&&state==='ending'&&endP&&endP.on&&festPan()<120&&!(typeof pairHug==='function'&&pairHug())){endP.vy=-14;endP.on=false;sound('jump');}}   // 外の 黒い ところを タップすると ジャンプ
 document.addEventListener('pointermove',e=>{if(!endSw||e.pointerId!==endSw.id)return;if(state!=='ending'){endSwEnd();return;}const dx=e.clientX-endSw.x;
-  if(Math.abs(dx)>18){keys.right=dx>0;keys.left=dx<0;if(Math.abs(dx)>70)endSw.x=e.clientX-Math.sign(dx)*70;}   // 指を はなすまで その向きに 歩く（もどすと 止まる）
+  if(Math.abs(dx)>18){endSw.moved=true;keys.right=dx>0;keys.left=dx<0;if(Math.abs(dx)>70)endSw.x=e.clientX-Math.sign(dx)*70;}   // 指を はなすまで その向きに 歩く（もどすと 止まる）
   else{keys.left=keys.right=false;}},{passive:true});
 for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,endSwEnd,{passive:true});
-c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
+c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX,t0:performance.now()};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
 
 // スクロール・ズーム・長押しメニューを防止
 document.addEventListener('touchmove',e=>{if(!arcade.open)e.preventDefault();},{passive:false});
