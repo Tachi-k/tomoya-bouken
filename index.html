@@ -1205,7 +1205,7 @@ for(const id of['videoBtn','videoClose','videoBox'])document.getElementById(id).
 document.getElementById('videoBtn').addEventListener('click',e=>{e.stopPropagation();openVideo();});
 document.getElementById('videoClose').addEventListener('click',e=>{e.stopPropagation();closeVideo();});
 document.getElementById('videoBox').addEventListener('click',e=>{if(e.target.id==='videoBox')closeVideo();});
-function currentSong(){if(endSong.on||mode==='cover')return null;   // エンディングの曲が流れている間は、ほかのBGMを止める
+function currentSong(){if(endSong.on||mode==='cover'||(state==='endingCut'&&shortPrincessEnding()))return null;   // エンディングの曲が流れている間は、ほかのBGMを止める
   if(mode==='opening'&&opening&&opening.rescue&&!xmasIntro)return 'princessOpening';   // ソラ姫の周の オープニング
   if(mode==='opening'||xmasIntro)return null;
   if(mode==='title')return null;   // デモと エンドロールは demoAudio の 曲（黒い画面の 秒針の ときだけ 止める）   // デモの曲は demoAudio で、場面が変わっても流し続ける
@@ -4579,8 +4579,22 @@ const VICTORY_FLIGHT_FRAMES=54;
 // ===== エンディングのアニメーション（約9秒・タップで飛ばせる）=====
 // 夕焼けの谷：主人公がよろこぶ → 光につつまれて姫（3周目はTomoya）が空から降りてくる → ハート → ふたりで空の国へのぼっていく → 白くなってエンディング画面へ
 const END_CUT_LEN=540;let endCutT=0;
-function finishEndingCut(){state='ending';endT=0;parts=[];endP=null;endRockets=[];}
-function updateEndingCut(){endCutT++;updateParts();if(shake>0)shake--;
+const PRINCESS_END_HOLD=150;
+function shortPrincessEnding(){return mode==='game'&&princessRound&&!practice;}
+function finishEndingCut(){
+  if(shortPrincessEnding()){
+    noteHiScore();
+    carry={score,lives,goldLives,coinProgress,diamonds,cafeHearts};
+    stopEndSong();beginGame();return;
+  }
+  state='ending';endT=0;parts=[];endP=null;endRockets=[];
+}
+function updateEndingCut(){endCutT++;
+  if(shortPrincessEnding()){
+    if(endCutT>=PRINCESS_END_HOLD)finishEndingCut();
+    return;
+  }
+  updateParts();if(shake>0)shake--;
   if(endCutT===200||endCutT===215||endCutT===230)for(let k=0;k<8;k++)parts.push({x:W/2+(Math.random()-.5)*40,y:ground-90,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2,g:-.01,s:6+Math.random()*4,life:70,max:70,col:['#ff4d78','#ff85b2','#ffc2db'][k%3],heart:true});
   if(endCutT===200)sound('coin');if(endCutT===300)sound('oneup');
   if(endCutT>=END_CUT_LEN)finishEndingCut();}
@@ -4613,7 +4627,14 @@ function endSkyCastle(){if(endCastleCache)return endCastleCache;const cv=documen
     const cg=g.createRadialGradient(px-r*.2,py-r*.35,r*.1,px,py,r);if(pass){cg.addColorStop(0,'rgba(255,248,250,.95)');cg.addColorStop(.6,'rgba(255,215,225,.75)');cg.addColorStop(1,'rgba(240,170,200,0)');}else{cg.addColorStop(0,'rgba(200,120,170,.6)');cg.addColorStop(1,'rgba(180,100,160,0)');}
     g.fillStyle=cg;g.beginPath();g.arc(px,pass?py-r*.15:py+r*.3,r,0,7);g.fill();}
   endCastleCache=cv;return cv;}
-function drawEndingCut(){const t=endCutT;
+function drawEndingCut(){
+  if(shortPrincessEnding()){
+    x.save();x.fillStyle='#171325';x.fillRect(0,0,W,H);x.textAlign='center';
+    fancyText('トモヤを たすけだした！',W/2,H/2-16,46,'gold');
+    fancyText('つぎの冒険へ',W/2,H/2+52,25,'white');
+    x.restore();return;
+  }
+  const t=endCutT;
   x.drawImage(endSunsetBg(),0,0);   // 夕焼けの 空・太陽・雲・山・地面（1回だけ 描いた 絵）
   {const sx=W/2,sy=ground-30;x.save();x.globalCompositeOperation='lighter';for(let k=0;k<14;k++){const a=-Math.PI/2+(k-6.5)*.16+Math.sin(t*.01+k)*.02,len=420;x.fillStyle=`rgba(255,200,120,${.05+.03*Math.sin(t*.03+k*2)})`;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+Math.cos(a-.035)*len,sy+Math.sin(a-.035)*len);x.lineTo(sx+Math.cos(a+.035)*len,sy+Math.sin(a+.035)*len);x.closePath();x.fill();}x.restore();}   // 光の すじ
   // 空の国の お城（雲の 上・夕日に てらされる）
@@ -4641,6 +4662,7 @@ function drawEndingCut(){const t=endCutT;
 }
 let victoryFlight=null;
 function startVictoryFlight(p){
+  if(shortPrincessEnding()){finishVictoryFlight();return;}
   state='victoryFlight';
   victoryFlight={x:p.x,y:p.y,t:0,dir:p.x+17>camera+W/2?-1:1};
   boom(p.x+17,p.y+42,12,['#ffe57a','#fff','#9fe6ff'],3);
@@ -4653,6 +4675,9 @@ function updateVictoryFlight(){
   p.y=f.y-(f.y+100)*progress;
   if(f.t%3===0)boom(p.x+17,p.y+42,3,['#ffe57a','#fff','#9fe6ff'],2);
   if(f.t<VICTORY_FLIGHT_FRAMES)return;
+  finishVictoryFlight();
+}
+function finishVictoryFlight(){
   victoryFlight=null;
   if(mode==='game'){clearCount++;if(!practice){bossDefeats=0;bossLostLast=false;}}
   if(mode==='game'&&!practice&&desertRound){clearedAdventure=true;addTimeBonus();score+=lives*1000;noteHiScore();startTbc();return;}   // 砂漠の周は エンディングの かわりに「TO BE CONTINUED」
