@@ -704,7 +704,7 @@ function showRanking(msg){const ol=document.getElementById('rankList');ol.textCo
     for(const [c,t] of [['rk-no',(i+1)+'位'],['rk-name',v.name],['rk-score',String(v.score)]]){const sp=document.createElement('span');sp.className=c;sp.textContent=t;li.appendChild(sp);}ol.appendChild(li);});
   document.getElementById('rankMsg').textContent=msg||(ranking?(ranking.length?'':'まだだれも登録していません。1位をねらおう！'):'ランキングを読みこめませんでした');
   document.getElementById('rankBox').hidden=false;}
-function maybeAskName(){if(!rankOn()||mode!=='game'||practice||nameOpen||rankAsked===score)return;const n=rankPlace(score);if(!n)return;
+function maybeAskName(){if(!rankOn()||mode!=='game'||state!=='lose'||practice||nameOpen||rankAsked===score)return;const n=rankPlace(score);if(!n)return;
   rankAsked=score;keys={};
   if(rankRun.name){rankSend(rankRun.name,score,true);return;}   // 2回目からは 名前を 聞かずに 同じ名前で こうしん
   nameOpen=true;
@@ -712,7 +712,7 @@ function maybeAskName(){if(!rankOn()||mode!=='game'||practice||nameOpen||rankAsk
   document.getElementById('nameMsg').textContent='スコア '+score+'　なまえを入れて登録しよう';
   const inp=document.getElementById('nameInput');let saved='';try{saved=localStorage.getItem('tomoya-name')||''}catch(_){}inp.value=saved||randomName();
   document.getElementById('nameBox').hidden=false;}
-async function submitName(){const name=cleanName(document.getElementById('nameInput').value);if(!name){document.getElementById('nameInput').focus();return;}
+async function submitName(){if(!nameOpen||mode!=='game'||state!=='lose')return;const name=cleanName(document.getElementById('nameInput').value);if(!name){document.getElementById('nameInput').focus();return;}
   const sc=rankAsked;try{localStorage.setItem('tomoya-name',name)}catch(_){}
   document.getElementById('nameOk').disabled=true;await rankSend(name,sc,false);document.getElementById('nameOk').disabled=false;}
 async function rankSend(name,sc,auto){sc=Math.floor(sc);let ok=false;const H={'Content-Type':'application/json'};
@@ -4545,7 +4545,7 @@ function clockTick(hi){try{if(!audioCtx)return;const ac=audioCtx,t0=ac.currentTi
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.004));   // カチッと 短い 音
   const src=ac.createBufferSource();src.buffer=buf;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=hi?3200:2300;bp.Q.value=6;const g=ac.createGain();g.gain.value=.55;
   src.connect(bp);bp.connect(g);g.connect(ac.destination);src.start(t0);}catch(_){}}
-function updateTbc(){tbc.t++;if(tbc.t>=60)maybeAskName();if(tbc.t>=160&&!nameOpen)startDemoCredits();}
+function updateTbc(){if(++tbc.t>=160)startDemoCredits();}
 function drawTbc(){const t=tbc.t;
   x.save();x.setTransform(1,0,0,1,0,0);if(tbc.snap)x.drawImage(tbc.snap,0,0,c.width,c.height);x.restore();
   x.save();x.globalCompositeOperation='color';x.fillStyle='#7a4a1c';x.fillRect(0,0,W,H);x.restore();   // セピア色の 止め絵
@@ -4728,13 +4728,18 @@ if(mode==='title'){
 }
 if(bannerT>0)bannerT--;if(bonusResult&&--bonusResult.t<=0)bonusResult=null;if(shake>0)shake--;updateParts();
 noteHiScore();   // エンディング中も記録する（エンディングの処理より先に）
-if(mode==='game'&&((state==='lose'&&loseT>=40)||(state==='ending'&&endingDone())))maybeAskName();   // ランキング入りなら名前入力（すぐ再挑戦のタップをしても、先にこちらが出る）
 if(state==='ending'){endT++;updateEndPlayer();if(mode==='game'&&endingDone()&&endT-endDoneAt()>=60&&!(clearCount%3===1&&!practice))startEndSong();/* 1周目と 2周目の あいだは「雪原の気球」を 流さない *//* スタッフロールが終わって「THE END」が出たら、すぐ（約1秒後） */updateEndRockets();if(endingRare&&endT%3===0)parts.push({x:realRandom()*W,y:-10,vx:(realRandom()-.5)*2,vy:1.5+realRandom()*1.5,life:360,max:360,col:`hsl(${Math.floor(realRandom()*360)},90%,62%)`,s:6,g:.01,petal:true});if(endingPair&&endT%6===0)parts.push({x:realRandom()*W,y:-10,vx:(realRandom()-.5)*.8,vy:.8+realRandom()*.8,life:400,max:400,col:['#ffc0d6','#ffd6e6','#fff0f5','#ffb3c8'][Math.floor(realRandom()*4)],s:5,g:.004,petal:true});return}
 if(state==='victoryFlight'){updateVictoryFlight();return}
 if(state==='clear'){clearT++;const bSong=endSong.on&&endSong.where==='balloon',clearLen=bSong?420:240;   // 「雪原の気球」が流れているときは 少し長めに聞かせて、最後はフェードアウト
   if(bSong&&clearT>clearLen-90){const v=endSongVolume()*Math.max(0,(clearLen-clearT)/90);try{if(endSong.gain)endSong.gain.gain.value=v;if(endSong.el)END_SONG.volume=v;}catch(_){}}
   if(clearT>clearLen){if(bSong)stopEndSong();if(mode==='title')startDemo();else loadStage(2);}return}
-if(state==='lose'&&mode==='game'){if(nameOpen)return;if(++loseT>LOSE_TO_TITLE){toTitle();}return;}   // ゲームオーバー後のデモは、ふつうのデモと同じ（1面の曲）。「雪原の気球」はエンディングだけ
+if(state==='lose'&&mode==='game'){
+  if(nameOpen)return;
+  loseT++;
+  if(loseT>=40)maybeAskName();
+  if(!nameOpen&&loseT>LOSE_TO_TITLE)toTitle();
+  return;
+}   // ゲームオーバー後のデモは、ふつうのデモと同じ（1面の曲）。「雪原の気球」はエンディングだけ
 if(state==='dying'){deathTick++;player.vy+=.52;player.y+=player.vy;if(deathTick>105||player.y>H+110){if(!practice){lives--;if(goldLives>0)goldLives--;}if(lives>0){respawnHere();}else{state='lose';loseT=0;startKeepAlive();if(!ranking)loadRanking();if(arenaOn&&boss&&mode==='game'&&!practice)bossDefeats++;bossLostLast=bossLostLast||(arenaOn&&!!boss&&mode==='game');goKind=arenaOn&&boss?'boss':stage===2?'s2':'s1';gameOverMusic();}}return;}
 if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_RIDER_FOOT_OFFSET-p.h;
   if(goalTick<=28){const k=goalTick/28;p.x=goalSX+(bx-p.w/2-goalSX)*k;p.y=goalSY+(riderY-goalSY)*k-Math.sin(k*Math.PI)*70;}   // ゴンドラに飛び乗る
