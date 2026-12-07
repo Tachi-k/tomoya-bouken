@@ -7385,7 +7385,8 @@ const FEST_LAUNCH_EXTRA=[{x:380,s:1.15}];   // 錦鯉の 形の 気球
 const FEST_LAUNCH=[{x:170,s:1.12},{x:760,s:1.08},{x:40,s:.72},{x:300,s:1.1},{x:640,s:1.0},{x:150,s:.8},{x:820,s:.95},{x:470,s:.75},{x:90,s:.62},{x:720,s:.7},{x:560,s:1.15},{x:900,s:.6},{x:250,s:.66},...FEST_LAUNCH_EXTRA];
 const FEST_A=1000,FEST_B=1220,FEST_H=2160,FEST_G=2160+600,FEST_END=3480+600;   // FEST_H から：かぼちゃの 気球が 飛ぶ カット（Tomoya版だけ）、FEST_G から：夜の バルーングロー と 花火   // FEST_G から：夜の バルーングロー と 花火
 function festCt(){return festT0===null?0:(endT-festT0)%FEST_END;}
-function festPan(){if(!festOn()||festT0===null)return 0;const ct=festCt();if(ct<FEST_A-120||ct>=FEST_G)return 0;if(ct>=FEST_B)return 900;const k=(ct-(FEST_A-120))/(FEST_B-(FEST_A-120));return 900*(k*k*(3-2*k));}   // 空へ ゆっくり パン
+function festPan(){return !festOn()||festT0===null?0:festPanAt(festCt());}
+function festPanAt(ct){if(ct<FEST_A-120||ct>=FEST_G)return 0;if(ct>=FEST_B)return 900;const k=(ct-(FEST_A-120))/(FEST_B-(FEST_A-120));return 900*(k*k*(3-2*k));}   // 空へ ゆっくり パン
 // ドローン映像の 地上（雪の 田んぼ・信濃川・道・家・林）
 const DRONE_TILE=1600;
 const DRONE_HOUSES=Array.from({length:70},(_,k)=>{const yy=(k*233)%DRONE_TILE,near=k%3;return{x:(k*397+(near?0:200))%900+20,y:yy,w:26+(k*7)%22,h:20+(k*11)%14,roof:['#f6f8fc','#eef2f8','#e8eef6'][k%3],wall:['#8a6a52','#6a7488','#9a8a7a'][k%3]};});
@@ -7577,7 +7578,20 @@ function festLand(){if(festLandCache)return festLandCache;const cv=document.crea
   festLandCache=cv;return cv;}
 function drawFestOverlay(){
   if(festOn()){if(festT0===null)festT0=endT;}else{festT0=null;return;}
-  const t=endT-festT0,a=Math.min(1,t/120),ct=t%FEST_END,pan=festPan();if(a<=0)return;
+  const t=endT-festT0;
+  drawFestScene(t,Math.min(1,t/120));
+}
+function drawCafeFest(){
+  if(!cafeFestTrack||cafePreview!==cafeFestTrack)return;
+  const frame=cafeFestTrack.currentTime*60;
+  const halloweenLength=FEST_G-FEST_H;
+  if(frame>=FEST_END-halloweenLength){cafePreviewStop(false);return;}
+  drawFestScene(frame<FEST_H?frame:frame+halloweenLength);
+  x.save();x.textAlign='right';fancyText('タップで 曲リストへ',W-24,H-21,20,'white');x.restore();
+}
+function drawFestScene(t,a=1){
+  if(a<=0)return;
+  const ct=t%FEST_END,pan=festPanAt(ct);
   x.save();x.globalAlpha=a;
   if(ct>=FEST_H&&ct<FEST_G){drawHalloweenCut(ct-FEST_H);x.restore();return;}
   if(ct>=FEST_G){drawGlow(ct-FEST_G);
@@ -7710,12 +7724,12 @@ const RUN_JUMP_SPEED=1.35;     // 走りジャンプの横の速さ（ふつう�
 // 1コマの時間は毎回わずかにぶれる。そのままだと「更新0回のコマ」と「2回のコマ」が混ざってカクつくので、
 // 60Hz・120Hz・30Hz の画面に近い時間はちょうどの値にそろえる
 function snapFrameTime(dt){for(const n of[.5,1,2])if(Math.abs(dt-STEP*n)<1.2)return STEP*n;return dt}
-function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();drawDesertJoinTalk();drawDrimogPortrait();requestAnimationFrame(loop)}
+function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();drawDesertJoinTalk();drawDrimogPortrait();drawCafeFest();requestAnimationFrame(loop)}
 mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
 requestAnimationFrame(loop);
 
 // キーボード
-document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(desertIntro&&mode==='game'){if(!e.repeat&&(k==='enter'||k===' ')){e.preventDefault();advanceDesertIntro();}return;}if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&START_QUEEN&&princessRound&&arenaOn)startQueenTest();else if(practice&&inObservatory())startObservatoryTest();else reset()}});
+document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(cafeFestTrack&&(k==='escape'||k==='enter'||k===' ')){if(!e.repeat)cafePreviewStop(false);e.preventDefault();return;}if(desertIntro&&mode==='game'){if(!e.repeat&&(k==='enter'||k===' ')){e.preventDefault();advanceDesertIntro();}return;}if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&START_QUEEN&&princessRound&&arenaOn)startQueenTest();else if(practice&&inObservatory())startObservatoryTest();else reset()}});
 document.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')keys.crouch=false;if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false;if([' ','arrowup','w'].includes(k))keys.jump=false});
 
 // 方向パッド：大きな ◀ ▶ の2つ。指を離さずスライドで左右を切り替え（ジャンプは右のジャンプボタンで）
@@ -7742,7 +7756,7 @@ document.addEventListener('pointermove',e=>{if(!endSw||e.pointerId!==endSw.id)re
   if(Math.abs(dx)>18){endSw.moved=true;keys.right=dx>0;keys.left=dx<0;if(Math.abs(dx)>70)endSw.x=e.clientX-Math.sign(dx)*70;}   // 指を はなすまで その向きに 歩く（もどすと 止まる）
   else{keys.left=keys.right=false;}},{passive:true});
 for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,endSwEnd,{passive:true});
-c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(desertIntro&&mode==='game'){advanceDesertIntro();return;}if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX,t0:performance.now()};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
+c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(cafeFestTrack){cafePreviewStop(false);return;}if(desertIntro&&mode==='game'){advanceDesertIntro();return;}if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX,t0:performance.now()};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
 
 // スクロール・ズーム・長押しメニューを防止
 document.addEventListener('touchmove',e=>{if(!arcade.open&&!(e.target instanceof Element&&e.target.closest('[data-cafe-preview]')))e.preventDefault();},{passive:false});
@@ -7858,8 +7872,11 @@ updateBgmButton();
 const fs=document.getElementById('fs'),root=document.documentElement;
 if(root.requestFullscreen&&document.fullscreenEnabled){fs.style.display='block';fs.addEventListener('click',async()=>{try{await root.requestFullscreen();await screen.orientation?.lock?.('landscape')}catch(_){}});document.addEventListener('fullscreenchange',()=>fs.style.display=document.fullscreenElement?'none':'block')}
 
+let cafeFestTrack=null;
 let cafePreview=null,cafePreviewPanel=null,cafePreviewChip=null,cafePreviewNext=0,cafePreviewStep=0;
 function cafePreviewStop(close=true){
+ if(cafeFestTrack&&cafePreviewPanel)cafePreviewPanel.style.display='flex';
+ cafeFestTrack=null;
  if(cafePreviewPanel)for(const b of cafePreviewPanel.querySelectorAll('[data-playing]')){b.removeAttribute('data-playing');b.setAttribute('aria-pressed','false');b.style.background='linear-gradient(110deg,#292c32,#202228)';b.style.color='#f4e8d3';b.style.boxShadow='none';b.style.borderColor='#ffffff20';b.textContent=b.dataset.trackLabel;}
  if(cafePreview){cafePreview.pause();cafePreview.removeAttribute('src');cafePreview.load();cafePreview=null;}
  cafePreviewChip=null;cafePreviewNext=0;bgmNext=0;curSong=null;
@@ -7882,18 +7899,19 @@ function cafePreviewOpen(){
  if(cafePreviewPanel)return;
  cafe.asked=true;talk=null;cafe.songAt=0;cafe.songT=0;
  const labels={field1:'ステージ1',field:'ステージ1',field2:'ステージ2',boss:'ボス戦',temple:'地下神殿',bonus:'ボーナスステージ',village:'ひだまり村',ending:'一人エンディング',wedding:'ステージ1エンディング',rare:'ステージ2エンディング',homecoming:'ステージ1エンディング',princess1:'姫のワルツ',princess2:'姫の冒険',princessBoss:'姫のボス戦',desert:'ゴビの砂漠',basement:'地下通路'};
- const tracks=[['雪原の気球','audio/ending-song.mp3'],['雪原の気球（スカ）','audio/雪原の気球スカ.mp3'],['ハロウィン気球の夢','audio/%E3%83%8F%E3%83%AD%E3%82%A6%E3%82%A3%E3%83%B3%20%E6%B0%97%E7%90%83%E3%81%AE%E5%A4%A2%20(1).mp3'],['オープニング','audio/bgm-opening-v2.mp3'],['デモ','audio/bgm-demo-v2.mp3'],...Object.entries(MP3_BGM).filter(([k])=>k!=='ending').map(([k,v])=>[labels[k]||k,v.src])];
+ const tracks=[['オススメ　雪原の気球（映像つき）','audio/ending-song.mp3',null,true],['雪原の気球','audio/ending-song.mp3'],['雪原の気球（スカ）','audio/雪原の気球スカ.mp3'],['ハロウィン気球の夢','audio/%E3%83%8F%E3%83%AD%E3%82%A6%E3%82%A3%E3%83%B3%20%E6%B0%97%E7%90%83%E3%81%AE%E5%A4%A2%20(1).mp3'],['オープニング','audio/bgm-opening-v2.mp3'],['デモ','audio/bgm-demo-v2.mp3'],...Object.entries(MP3_BGM).filter(([k])=>k!=='ending').map(([k,v])=>[labels[k]||k,v.src])];
  const panel=document.createElement('section');cafePreviewPanel=panel;panel.dataset.cafePreview='';document.documentElement.style.touchAction='pan-y';document.body.style.touchAction='pan-y';panel.setAttribute('aria-label','BGM試聴');
  panel.style.cssText='position:fixed;z-index:9999;top:8%;left:50%;transform:translateX(-50%);width:min(76vw,420px);max-height:65vh;display:flex;flex-direction:column;gap:6px;padding:12px;background:linear-gradient(155deg,#29231f,#15171c 55%);color:#f4e8d3;border:1px solid #b99860;border-radius:20px;box-shadow:0 16px 50px #000b,inset 0 1px 0 #ffffff20;font: bold 15px system-ui;box-sizing:border-box;';
  const heading=document.createElement('div');heading.textContent='喫茶 雪あかり';heading.style.cssText='font-size:20px;letter-spacing:.08em;color:#f5dfb0;padding:4px 2px';const sub=document.createElement('div');sub.textContent='YUKIAKARI  /  MUSIC LOUNGE';sub.style.cssText='font:600 10px system-ui;letter-spacing:.22em;color:#b99860;margin-bottom:4px';heading.append(sub);panel.append(heading);
  const status=document.createElement('div');status.dataset.status='';status.style.cssText='padding:10px 12px;border-radius:10px;background:#ffffff09;border-left:3px solid #d6b36e;color:#f5dfb0;font-size:13px;';status.textContent='曲を選んでください（無料）';panel.append(status);
  const list=document.createElement('div');list.style.cssText='overflow-y:auto;min-height:0;flex:1 1 auto;display:grid;gap:5px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;';panel.append(list);
  function button(label,fn,parent){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:36px;padding:8px 12px;color:#f4e8d3;background:linear-gradient(110deg,#292c32,#202228);border:1px solid #ffffff20;border-radius:9px;font:600 14px system-ui;touch-action:manipulation;';b.addEventListener('click',()=>fn(b));parent.append(b);}
- for(const [label,src,chip] of tracks)button(label,(b)=>{
+ for(const [label,src,chip,withFest] of tracks)button(label,(b)=>{
  cafePreviewStop(false);unlockAudio();status.textContent='再生中：'+label;b.dataset.trackLabel=label;b.dataset.playing='';b.setAttribute('aria-pressed','true');b.style.background='linear-gradient(110deg,#f4d797,#b98a43)';b.style.color='#20170e';b.style.borderColor='#ffe5a6';b.style.boxShadow='0 0 14px #d6b36e45';b.textContent='▶ '+label;
  if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}stopDemoBgm();
  if(chip){cafePreviewChip=chip;cafePreviewStep=0;return;}
  const a=new Audio(src);cafePreview=a;a.muted=!musicOn;a.volume=0.8;
+ if(withFest){cafeFestTrack=a;panel.style.display='none';}
  a.addEventListener('ended',()=>{if(cafePreview===a)cafePreviewStop(false);});
  const fail=()=>{if(cafePreview===a){cafePreviewStop(false);status.textContent='再生できません：'+label;}};
  a.addEventListener('error',fail);const pr=a.play();if(pr&&pr.catch)pr.catch(fail);
