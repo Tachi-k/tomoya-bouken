@@ -2413,8 +2413,8 @@ function drawDrimogPortrait(){
   const overscan=18,width=W+overscan*2;
   const height=width*drimogPortrait.naturalHeight/drimogPortrait.naturalWidth;
   x.save();
-  x.globalAlpha*=.24*opacity;
-  x.filter=`blur(${2+4*(1-opacity)}px) saturate(.7)`;
+  x.globalAlpha*=.19*opacity;
+  x.filter=`blur(${7+5*(1-opacity)}px) saturate(.48) contrast(.72)`;
   x.drawImage(drimogPortrait,-overscan,(H-height)*.14,width,height);
   x.restore();
 }
