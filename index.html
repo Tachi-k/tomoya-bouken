@@ -1654,8 +1654,8 @@ function updateCompanion(p){
 function drawCompanion(){if(!comp)return;const cx=comp.x+17,foot=comp.y+42,pose=comp.dead>0?'jump':comp.duck>0&&comp.on?'crouch':!comp.on?'jump':comp.walking?'walk':'front';
   if(comp.dead>0){x.save();x.globalAlpha=Math.min(1,comp.dead/40);x.translate(cx,foot-20);x.rotate((80-comp.dead)*.15);x.translate(-cx,-foot+20);drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,'jump',0),true);x.restore();if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable()))drawSayBubble(cx,comp.say,foot-175);return;}
   if(comp.hover){const t=Date.now()*.01;x.globalAlpha=.8;for(let k=0;k<4;k++){const sx=cx+Math.sin(t+k*1.7)*16,sy=foot+4+Math.abs(Math.sin(t*.7+k))*8;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(sx-1,sy-4,2,8);x.fillRect(sx-4,sy-1,8,2);}x.globalAlpha=1;}   // 浮いている ときの キラキラ
-  if(comp.spin>0){x.save();const cy=foot-40;x.translate(cx,cy);x.rotate(comp.facing*(26-comp.spin)/26*Math.PI*2);x.translate(-cx,-cy);}   // 二段ジャンプの くるっと 回転
-  drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,pose,comp.walking?comp.stride:0),true);
+  if(comp.spin>0){x.save();const cy=foot-26;x.translate(cx,cy);x.rotate(comp.facing*(26-comp.spin)/26*Math.PI*2);x.translate(-cx,-cy);}   // 二段ジャンプの くるっと 回転
+  drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,comp.spin>0?'crouch':pose,comp.spin>0?0:comp.walking?comp.stride:0),true);   // 二段ジャンプで 回る ときは しゃがみの 絵（プレイヤーの 姫と 同じ）
   if(comp.spin>0){x.restore();x.globalAlpha=.7;for(let k=0;k<3;k++){const a=Date.now()*.02+k*2.1;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(cx+Math.cos(a)*30-2,foot-40+Math.sin(a)*30-2,4,4);}x.globalAlpha=1;}
   if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable()))drawSayBubble(cx,comp.say,foot-175);}
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
