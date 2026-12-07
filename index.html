@@ -1442,7 +1442,7 @@ function setupDesert(){
   const camel=(cx,min,max)=>{const b={x:cx,y:ground-84,w:64,h:14,camel:{dir:1,min,max,t:0,rest:0},noEnemies:true};platforms.push(b);desert.camels.push(b);return b;};
   camel(2980,2950,3440);camel(5600,5500,6150);const cp=camel(10550,10500,10950);
   setupDesertGimmicks();
-  comp=null;desert.compPlan=Math.random()<COMP_CHANCE?120+Math.floor(Math.random()*60):0;   // 始まって 2〜3秒で（必ず）ソラ姫が ついてくる
+  comp=null;
   for(const gx of DESERT_GERS){if(gx===1000||gx>=DESERT_WORLD-400)continue;items.push({type:heartType(),x:gx,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});}   // ゲルの 屋根の 上の ハート（1000の ゲルは 機密文書）
   {const c2=desert.camels[1];if(c2)items.push({type:'heart',x:c2.x+c2.w/2,y:c2.y-34,baseY:c2.y-34,vx:0,vy:0,t:Infinity,float:true,camel:c2});}   // 2頭目の ラクダは ハートを 運んでいる
   items.push({type:'doc',docId:'sand',x:1000,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});   // 1まい目：ゲルの 屋根の 上（ジャンプで とる）
@@ -1506,15 +1506,65 @@ function drawDesertGimmick(b){
   if(b.dy){x.strokeStyle='#ffffff55';x.setLineDash([4,6]);x.lineWidth=2;x.beginPath();x.moveTo(b.ox+b.w/2,b.oy+b.h);x.lineTo(b.ox+b.w/2,b.oy+b.dy);x.stroke();x.setLineDash([]);}}
 // ---- 3周目の はじまり：「新たな冒険 始まる」 ----
 let desertIntro=null;
-function drawDesertIntroCard(){const t=desertIntro.t,a=Math.min(1,t/40)*Math.min(1,(240-t)/30);
+const DESERT_JOIN_LINES=[
+  ['ソラ姫','トモヤ、待って！ 私も いっしょに行く！'],
+  ['トモヤ','砂漠にある 機密文書を 3枚集めるんだ。'],
+  ['ソラ姫','二人で見つけて、空の国へ 届けよう！'],
+];
+function advanceDesertIntro(){
+  const intro=desertIntro;
+  if(intro.phase==='brief'){
+    intro.phase='walk';intro.t=0;intro.stopX=player.x+140;
+    player.y=ground-player.h;player.on=true;player.facing=1;
+    clearInput();unlockAudio();
+    document.body.classList.remove('attract');
+  }else if(intro.phase==='talk'&&intro.t>=16){
+    intro.t=0;
+    if(++intro.line>=DESERT_JOIN_LINES.length){
+      player.facing=1;lastSafeX=player.x;
+      clearInput();desertIntro=null;
+    }
+  }
+}
+function updateDesertIntro(){
+  const intro=desertIntro,p=player;
+  intro.t++;
+  if(intro.phase==='walk'){
+    p.x=Math.min(intro.stopX,p.x+4);
+    p.stride=(p.stride||0)+4;
+    p.walking=p.x<intro.stopX;camera=followCamera(p.x);
+    if(!p.walking){
+      intro.phase='join';intro.t=0;p.facing=-1;
+      comp={x:camera-58,y:ground-42,vy:0,on:true,facing:1,stride:0,walking:true,say:null,sayT:0,rel:-1,cool:0,jumpCd:0,commit:0,wait:0,spin:0,atkCd:180};
+    }
+  }else if(intro.phase==='join'){
+    comp.x=Math.min(p.x-58,comp.x+5);
+    comp.stride+=5;
+    if(comp.x>=p.x-58){
+      comp.walking=false;intro.phase='talk';intro.t=0;intro.line=0;
+    }
+  }else if(intro.phase==='talk'&&intro.t>=120)advanceDesertIntro();
+}
+function drawDesertJoinTalk(){
+  if(desertIntro?.phase!=='talk')return;
+  const [speaker,line]=DESERT_JOIN_LINES[desertIntro.line];
+  x.save();x.fillStyle='#171329ee';x.fillRect(40,112,W-80,119);
+  x.textAlign='left';x.font='bold 23px system-ui';x.fillStyle='#ffd980';x.fillText(speaker,65,149);
+  x.font='bold 28px system-ui';x.fillStyle='#fff';x.fillText(line,65,193);
+  x.textAlign='right';x.font='bold 15px system-ui';x.fillStyle='#ddd1e6';x.fillText('タップで 次へ',W-62,220);
+  x.restore();
+}
+function drawDesertIntroCard(){const t=desertIntro.t,a=Math.min(1,(t+1)/28);
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141236');g.addColorStop(.6,'#5a2f5a');g.addColorStop(1,'#e08a4a');x.fillStyle=g;x.fillRect(0,0,W,H);
   for(let k=0;k<60;k++){const sx=(k*173)%W,sy=(k*97)%300;x.globalAlpha=.4+.4*Math.sin(t*.05+k);x.fillStyle='#fff';x.fillRect(sx,sy,2,2);}x.globalAlpha=1;
   x.fillStyle='#2a1a2a';x.beginPath();x.moveTo(0,H);x.lineTo(0,430);x.quadraticCurveTo(240,370,480,420);x.quadraticCurveTo(720,465,960,400);x.lineTo(W,H);x.closePath();x.fill();
-  {const cx=-120+t*2.2;x.save();x.globalAlpha=.9;x.translate(0,-2);x.fillStyle='#2a1a2a';drawCamelSil(cx,428);drawCamelSil(cx-110,432);x.restore();}   // 夜明けの 砂漠を 進む キャラバン
+  {const cx=-120+(t*2.2)%(W+280);x.save();x.globalAlpha=.9;x.translate(0,-2);x.fillStyle='#2a1a2a';drawCamelSil(cx,428);drawCamelSil(cx-110,432);x.restore();}   // 夜明けの 砂漠を 進む キャラバン
   x.globalAlpha=Math.max(0,a);x.textAlign='center';
-  fancyText('新たな冒険 始まる',W/2,H/2-10,64,'gold');
-  fancyText('〜 ゴビの砂漠 〜',W/2,H/2+50,26,'white');
-  fancyText('ソラ姫たちが 帰った空の国に、砂漠から 知らせが とどく。',W/2,H/2+96,22,'white');
+  fancyText('新たな冒険が始まる',W/2,145,55,'gold');
+  fancyText('〜 ゴビの砂漠 〜',W/2,199,24,'white');
+  fancyText('指令',W/2,262,29,'gold');
+  fancyText('機密文書を 3枚集め、空の国に 届けよ。',W/2,310,29,'white');
+  fancyText('タップで スタート',W/2,470,26,'white');
   x.globalAlpha=1;x.textAlign='left';}
 function drawCamelSil(cx,gy){x.beginPath();x.ellipse(cx,gy-30,32,13,0,0,7);x.fill();x.beginPath();x.ellipse(cx-12,gy-44,10,10,0,0,7);x.ellipse(cx+12,gy-44,10,10,0,0,7);x.fill();
   x.fillRect(cx-22,gy-30,4,30);x.fillRect(cx-12,gy-30,4,30);x.fillRect(cx+12,gy-30,4,30);x.fillRect(cx+20,gy-30,4,30);
@@ -1581,7 +1631,7 @@ function desertEnemyClear(){const d=desert;if(!d||!desertOut())return;   // 謎�
       if(e.x+e.w<camera-20||e.x>camera+W+20){e.alive=false;}else{const sg=dd<0?-1:1;e.dir=sg;e.x+=sg*2.5;}break;}}}
 function desertSafe(p){if(!desert||!desertOut())return false;const g=desert.strangers.find(s=>s.kind==='gate');return !!g&&p.x+p.w/2>g.x-420;}   // 気球の 手前（謎の人物の まわり）では 敵に やられない
 // ---- 砂漠の 周：ときどき ソラ姫が「いっしょに 行く！」と ついてくる（コイン・ハートは とらない／穴は 掘らない／敵には 当たらない／落ちても 自動で 復活）----
-const COMP_CALL='トモヤ',COMP_CHANCE=1;   // 姫は 必ず ついてくる
+const COMP_CALL='トモヤ';
 const COMP_CROSS=['トモヤ、どこ行くの？','あれ？ わすれもの？','こっちじゃないの？','まって、トモヤ！','ふふっ、すれちがい！','トモヤ、まいごに ならないでね！'];
 let comp=null;
 function compSay(text,t=150){if(comp){comp.say=text;comp.sayT=t;comp.sayWin=text.length>7;}}   // 長い セリフは セリフ窓、短い ひとことは ふきだし
@@ -1617,7 +1667,7 @@ function compBalls(){const fc=comp.x+17,foot=comp.y+42;   // 大砲の 弾：で
   return false;}
 function updateCompanion(p){
   if(comp&&comp.dead>0){comp.dead--;comp.vy=Math.min(14,comp.vy+.6);comp.y+=comp.vy;if(comp.dead<=0)compRevive('もう だいじょうぶ！');return;}   // 弾に 当たったら 少し 消えて、主人公の そばで 復活
-  if(!comp){if(desert.compPlan&&desert.t>=desert.compPlan){desert.compPlan=0;comp={x:Math.max(10,p.x-260),y:ground-42,vy:0,on:true,facing:1,stride:0,walking:false,say:null,sayT:0,rel:-1,cool:0,jumpCd:0,commit:0,wait:0,spin:0,atkCd:180};compSay('まって〜！ いっしょに 行く！',170);sound('boing');}return;}
+  if(!comp)return;
   if(comp.sayT>0)comp.sayT--;if(comp.cool>0)comp.cool--;if(comp.jumpCd>0)comp.jumpCd--;
   const pc=p.x+p.w/2,fc=comp.x+17,far=Math.abs(fc-pc)>W*.8||Math.abs(comp.y-p.y)>360;
   if(far&&p.on){compRevive('おいついた！');return;}
@@ -1905,7 +1955,7 @@ const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xm
 let talkLast='';
 function gameRect(){const r=c.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),w=W*k,h=H*k;return {left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h,right:r.left+(r.width+w)/2,bottom:r.top+(r.height+h)/2}}   // キャンバスの 中で じっさいに ゲームが 映っている ところ
 function talkWinUsable(){try{const r=gameRect();return window.innerHeight>window.innerWidth?window.innerHeight-r.bottom>110:r.top>=34}catch(_){return false}}   // たて画面：下の すきま／横画面：上の すきま（BGMの ボタンが なくなった ところ）   // たて画面で 下に 場所が ある ときだけ 窓を つかう（横画面は ふきだし）
-setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc'||(state==='ending'&&festOn()&&festT0!==null));b.classList.toggle('credits',!!demoCredits||state==='tbc');b.classList.toggle('credfull',!!demoCredits);}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
+setInterval(()=>{try{const b=document.body;b.classList.toggle('attract',mode!=='game'||state==='tbc'||desertIntro?.phase==='brief'||(state==='ending'&&festOn()&&festT0!==null));b.classList.toggle('credits',!!demoCredits||state==='tbc');b.classList.toggle('credfull',!!demoCredits);}catch(_){}},100);   // ゲーム中だけ 操作ボタンを 出す
 function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)return;
   let who=null,text=null;
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
@@ -4250,7 +4300,7 @@ function beginGame(){desertIntro=null;practice=false;document.body.classList.rem
   Math.random=realRandom;
   const b=document.getElementById('startBtn');if(b)b.style.display='none';
   keys={};digHold=false;padJump=false;digBuf=0;
-  reset();if(desertRound)desertIntro={t:0};   // 3周目は「新たな冒険 始まる」から
+  reset();if(desertRound){desertIntro={phase:'brief',t:0};bannerT=0;document.body.classList.add('attract');}
   if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}
   mp3Restart('field1');
   curSong=null;bgmNext=0;bgmStep=0;
@@ -4708,7 +4758,7 @@ if(loadGate&&mode!=='game')loadGate=null;
 if(loadGate&&mode==='game'){updateLoadGate();return;}
 if(state==='tbc'&&mode==='game'&&tbc){updateTbc();return;}
 if(demoCredits)updateDemoCredits();
-if(desertIntro&&mode==='game'){desertIntro.t++;if(desertIntro.t>=240)desertIntro=null;return;}
+if(desertIntro&&mode==='game'){updateDesertIntro();return;}
 if(state==='endingCut'){updateEndingCut();return;}
 if(state==='arcade')return;
 if(mode==='title'){
@@ -6728,7 +6778,7 @@ function draw(){
   if(mode==='cover'){drawCover();return;}
   if(mode==='opening'){drawOpening();return;}
   if(state==='tbc'&&mode==='game'&&tbc){drawTbc();return;}
-  if(desertIntro&&mode==='game'){drawDesertIntroCard();return;}
+  if(desertIntro?.phase==='brief'&&mode==='game'){drawDesertIntroCard();return;}
   if(state==='endingCut'){drawEndingCut();return;}
   if(state==='ending'){drawEnding();return}
   x.save();if(shake>0&&!bossFinisherFrozen())x.translate((realRandom()-.5)*shake*.8,(realRandom()-.5)*shake*.8);
@@ -7538,7 +7588,7 @@ function drawEnding(){
 // 固定60fps：120Hz画面のスマホでも速くならない
 // ===== 一時停止（ゲーム中に画面をタップ） =====
 let paused=false;
-function canPause(){return mode==='game'&&state==='play'}
+function canPause(){return mode==='game'&&state==='play'&&!desertIntro}
 function clearInput(){keys.left=keys.right=keys.jump=keys.crouch=false;padJump=false;digHold=false;digBuf=0;document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'))}
 function setPause(on){if(on&&!canPause())return;if(paused===on)return;if(!on&&howto&&performance.now()-howtoAt<700)return;if(!on&&howto&&howtoFromHelp){howto=false;howtoFromHelp=false;howtoClosedAt=performance.now();reopenHelp();return;}   // あそびかたから 見た絵は、とじると あそびかたに もどる（ゲームは 止めたまま）
 paused=on;clearInput();if(!on)howto=false;
@@ -7602,24 +7652,24 @@ const RUN_JUMP_SPEED=1.35;     // 走りジャンプの横の速さ（ふつう�
 // 1コマの時間は毎回わずかにぶれる。そのままだと「更新0回のコマ」と「2回のコマ」が混ざってカクつくので、
 // 60Hz・120Hz・30Hz の画面に近い時間はちょうどの値にそろえる
 function snapFrameTime(dt){for(const n of[.5,1,2])if(Math.abs(dt-STEP*n)<1.2)return STEP*n;return dt}
-function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();drawDrimogPortrait();requestAnimationFrame(loop)}
+function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();drawDesertJoinTalk();drawDrimogPortrait();requestAnimationFrame(loop)}
 mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
 requestAnimationFrame(loop);
 
 // キーボード
-document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&START_QUEEN&&princessRound&&arenaOn)startQueenTest();else if(practice&&inObservatory())startObservatoryTest();else reset()}});
+document.addEventListener('keydown',e=>{if(nameOpen||!document.getElementById('rankBox').hidden){if(e.key==='Escape'){if(nameOpen)closeName();else document.getElementById('rankBox').hidden=true;}if(nameOpen&&e.key==='Enter'&&e.target.id==='nameInput'){e.preventDefault();submitName();}return;}let k=e.key.toLowerCase();if(desertIntro&&mode==='game'){if(!e.repeat&&(k==='enter'||k===' ')){e.preventDefault();advanceDesertIntro();}return;}if(state==='endingCut'&&mode==='game'){finishEndingCut();return;}if(mode==='cover'){if(!e.repeat){e.preventDefault();startFromCover();}return;}if(mode==='opening'){if(!e.repeat){e.preventDefault();if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();}return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(mode==='title'||mode==='opening'){if(k==='enter'||k===' '){e.preventDefault();if(!e.repeat)startGame();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}return}if(howto){if(!e.repeat&&(k==='enter'||k===' '||k==='arrowup'||k==='z'||k==='x'||k==='p'||k==='escape')){e.preventDefault();setPause(false);}return}if(k==='p'||k==='escape'){if(!e.repeat)setPause(!paused);return}if(paused)return;if(['arrowleft','a','arrowright','d',' ','arrowup','w'].includes(k))unlockAudio();if(['arrowleft','a'].includes(k))keys.left=true;if(['arrowright','d'].includes(k))keys.right=true;if([' ','arrowup','w'].includes(k)){keys.jump=true;e.preventDefault()}if(k==='arrowdown'||k==='s'){keys.crouch=true;e.preventDefault();}if(k==='x'){unlockAudio();if(!e.repeat)dig();}if(k==='m'&&!e.repeat){unlockAudio();setMusic(!musicOn);}if(k==='r'){if(state==='lose'){if(loseT>40)loseTap();}else if(practice&&START_QUEEN&&princessRound&&arenaOn)startQueenTest();else if(practice&&inObservatory())startObservatoryTest();else reset()}});
 document.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')keys.crouch=false;if(['arrowleft','a'].includes(k))keys.left=false;if(['arrowright','d'].includes(k))keys.right=false;if([' ','arrowup','w'].includes(k))keys.jump=false});
 
 // 方向パッド：大きな ◀ ▶ の2つ。指を離さずスライドで左右を切り替え（ジャンプは右のジャンプボタンで）
 const dpad=document.getElementById('dpad'),[dl,dr]=dpad.children;let dpadId=null;
 function dpadSet(e){const r=dpad.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;keys.left=!right;keys.right=right;padJump=false;dl.classList.toggle('on',!right);dr.classList.toggle('on',right);}
 function dpadEnd(e){if(e.pointerId!==dpadId)return;dpadId=null;keys.left=keys.right=false;padJump=false;for(const s of dpad.children)s.classList.remove('on')}
-dpad.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='cover'){startFromCover();return;}if(mode==='title')return;unlockAudio();dpadId=e.pointerId;try{dpad.setPointerCapture(e.pointerId)}catch(_){}dpadSet(e)});
+dpad.addEventListener('pointerdown',e=>{e.preventDefault();if(desertIntro)return;if(mode==='cover'){startFromCover();return;}if(mode==='title')return;unlockAudio();dpadId=e.pointerId;try{dpad.setPointerCapture(e.pointerId)}catch(_){}dpadSet(e)});
 dpad.addEventListener('pointermove',e=>{if(e.pointerId===dpadId)dpadSet(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>dpad.addEventListener(ev,dpadEnd));
 
 // ボタン（マルチタッチ対応）
-function holdButton(el,down,up){let id=null;el.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='cover'){startFromCover();return;}if(mode==='title')return;unlockAudio();if(howto){setPause(false);return}id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}el.classList.add('on');down()});const end=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove('on');up()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,end))}
+function holdButton(el,down,up){let id=null;el.addEventListener('pointerdown',e=>{e.preventDefault();if(desertIntro)return;if(mode==='cover'){startFromCover();return;}if(mode==='title')return;unlockAudio();if(howto){setPause(false);return}id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}el.classList.add('on');down()});const end=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove('on');up()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,end))}
 holdButton(document.getElementById('crouch'),()=>{keys.crouch=true},()=>{keys.crouch=false});
 holdButton(document.getElementById('jump'),()=>keys.jump=true,()=>keys.jump=false);
 holdButton(document.getElementById('dig'),()=>{dig();},()=>{}); // 1タップにつき1回だけ掘る。デモAIの自動掘削は維持
@@ -7634,7 +7684,7 @@ document.addEventListener('pointermove',e=>{if(!endSw||e.pointerId!==endSw.id)re
   if(Math.abs(dx)>18){endSw.moved=true;keys.right=dx>0;keys.left=dx<0;if(Math.abs(dx)>70)endSw.x=e.clientX-Math.sign(dx)*70;}   // 指を はなすまで その向きに 歩く（もどすと 止まる）
   else{keys.left=keys.right=false;}},{passive:true});
 for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,endSwEnd,{passive:true});
-c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX,t0:performance.now()};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
+c.addEventListener('pointerdown',e=>{titleTapArmed=mode==='title';if(desertIntro&&mode==='game'){advanceDesertIntro();return;}if(mode==='game'&&state==='ending'&&!paused&&outsideImg(e)){unlockAudio();endSw={id:e.pointerId,x:e.clientX,t0:performance.now()};return;}if(mode==='cover'){startFromCover();return;}if(mode==='opening'){if(!(opening&&opening.rescue)&&!openingBgmOn&&musicOn&&!openingAudio.ended){playOpeningBgm();return;}endOpening();return;}/* 音が まだなら 1回目は 音楽を 鳴らすだけ（2回目で スキップ） */if(state==='endingCut'){finishEndingCut();return;}if(state==='tbc'&&tbc){if(tbc.t>120&&!nameOpen)startDemoCredits();return;}if(mode==='title')return;unlockAudio();if(paused){setPause(false);return}if(state==='lose'){if(loseT>40)loseTap();}else if(state==='ending'&&endingDone()&&!endP?.doorFrame)toTitle();else if(canPause())setPause(true);});
 
 // スクロール・ズーム・長押しメニューを防止
 document.addEventListener('touchmove',e=>{if(!arcade.open&&!(e.target instanceof Element&&e.target.closest('[data-cafe-preview]')))e.preventDefault();},{passive:false});
