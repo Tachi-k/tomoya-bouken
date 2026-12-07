@@ -2751,8 +2751,8 @@ function exitBasement(){cafePreviewStop();const p=player,sf=surface,h=sf.hole,wa
 // ===== 2面の 喫茶店（敵のいない 休けい所）=====
 // マスター「いい曲 入ったんだけど 聞かない？」→ 聞いても 聞かなくても「雪原の気球」が流れる（Spotify などの リンクつき）
 const CAFE_X=STAGE2_OFFSET+1300+STAGE2_CAFE_PAD,CAFE_SAFE=190,CAFE_DOOR_X=90,CAFE_MASTER_X=640;
-const CAFE_MENU=[{name:'コーヒー',price:3,kind:'coffee'},{name:'ココア',price:3,kind:'cocoa'},{name:'エスプレッソゼリー',price:4,kind:'jelly'},{name:'あんみつコーヒー',price:5,kind:'anmitsu'},{name:'ショートケーキ',price:4,kind:'short'},{name:'チーズケーキ',price:4,kind:'cheese'},{name:'山本山高原ビール',price:5,kind:'beer'}];
-const CAFE_MENU_X=[{name:'甘酒',price:3,kind:'amazake'},{name:'しょうが甘酒',price:3,kind:'amazakeG'},{name:'ショートケーキ',price:4,kind:'short'},{name:'チーズケーキ',price:4,kind:'cheese'},{name:'山本山高原ビール',price:5,kind:'beer'}];   // 冬バージョン：のみものは 甘酒
+const CAFE_MENU=[{name:'コーヒー',price:3,kind:'coffee'},{name:'ココア',price:3,kind:'cocoa'},{name:'エスプレッソゼリー',price:4,kind:'jelly'},{name:'あんみつコーヒー',price:5,kind:'anmitsu'},{name:'ショートケーキ',price:4,kind:'short'},{name:'チーズケーキ',price:4,kind:'cheese'},{name:'山本山高原ビール',price:15,kind:'beer'}];
+const CAFE_MENU_X=[{name:'甘酒',price:3,kind:'amazake'},{name:'しょうが甘酒',price:3,kind:'amazakeG'},{name:'ショートケーキ',price:4,kind:'short'},{name:'チーズケーキ',price:4,kind:'cheese'},{name:'山本山高原ビール',price:15,kind:'beer'}];   // 冬バージョン：のみものは 甘酒
 function cafeMenu(){return WINTER?CAFE_MENU_X:CAFE_MENU}
 const CAFE_NAME={beer:'山本山高原ビール',amazake:'甘酒',amazakeG:'しょうが甘酒',coffee:'コーヒー',cocoa:'ココア',jelly:'エスプレッソゼリー',anmitsu:'あんみつコーヒー',short:'ショートケーキ',cheese:'チーズケーキ'};
 function cafeSweet(k){return k==='jelly'||k==='anmitsu'||k==='short'||k==='cheese'}   // スプーンで 食べる もの
@@ -2791,7 +2791,15 @@ function updateCafe(p){const c=cafe;c.t++;if(c.msgT>0)c.msgT--;const pc=p.x+p.w/
     if(c.order.t>=999&&p.on){c.drink={kind:c.order.kind,t:0};c.order=null;}}
   if(c.drink){const d=c.drink,m=d.t++;p.vx=0;p.vy=0;p.walking=false;p.facing=1;p.jumpLock=true;p.standT=999;
     if(m>=40&&m<=130&&(m-40)%30===0){popup(pc+30,ground-190-((m-40)/30%2)*14,cafeSweet(d.kind)?'ぱくっ':d.kind==='beer'?'ごくっ':'ずずっ','#fff',20,30);if(cafeSweet(d.kind))tone(520,.08,'sine',.05);else if(m===40)playVillageSound('drink');}
-    if(m===150){popup(pc,ground-215,{beer:'ぷはーっ！ 山本山の めぐみ！',amazake:'ほっ… やさしい あまさ',amazakeG:'ぽかぽか あったまる〜',coffee:'ほっ… いい かおり',cocoa:'ほっ… あまくて あったかい',jelly:'ほろにがくて おいしい！',anmitsu:'あまくて しあわせ〜',short:'ふわふわで おいしい！',cheese:'しっとり なめらか〜'}[d.kind],'#ffe0b0',24,110);sparkleFx(pc);if(normLives()<MAX_LIVES){cafeHearts++;const sp=normLives()>=MAX_LIVES;lives++;popup(pc,ground-250,sp?'とくべつ 1UP！':'1UP！',sp?'#ffd24a':'#ff6b8a',sp?32:30,100);sound('oneup');}   /* 飲むと ハート（どこの 喫茶店でも 何回でも）。ライフ5でも とくべつに ふえる（最大7） */tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
+    if(m===150){popup(pc,ground-215,{beer:'ぷはーっ！ 山本山の めぐみ！',amazake:'ほっ… やさしい あまさ',amazakeG:'ぽかぽか あったまる〜',coffee:'ほっ… いい かおり',cocoa:'ほっ… あまくて あったかい',jelly:'ほろにがくて おいしい！',anmitsu:'あまくて しあわせ〜',short:'ふわふわで おいしい！',cheese:'しっとり なめらか〜'}[d.kind],'#ffe0b0',24,110);sparkleFx(pc);
+      const missing=Math.max(0,MAX_LIVES-normLives());
+      if(missing>0){
+        const gained=d.kind==='beer'?missing:1;
+        cafeHearts+=gained;lives+=gained;
+        popup(pc,ground-250,d.kind==='beer'?'ハート 全回復！':'1UP！',d.kind==='beer'?'#ffd24a':'#ff6b8a',30,100);
+        sound('oneup');
+      }
+      tone(784,.1,'triangle',.05);tone(988,.14,'triangle',.05,.12);}
     if(m>=220){if(!cafeSweet(d.kind))stopJingle(villageSounds.drink);c.drink=null;}
     return true;}
   if(up&&!p.jumpLock){
