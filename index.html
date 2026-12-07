@@ -5218,8 +5218,7 @@ function drawHero(px,py,facing,pose,stride=0,context=x){
   if(!princessRound)return drawPlayerAt(px,py,facing,pose,stride,context);
   if(pose==='doubleJump')pose='jump';   // ソラ姫には 二段ジャンプの 絵が ないので ふつうの ジャンプ
   if(pose==='crouch'){drawPartner(px,py-4,facing,context,'crouch',0);return;}
-  const bob=pose==='walk'?Math.abs(Math.sin(stride*.19))*2.5:pose==='jump'?-2:0;
-  drawPartner(px,py-4-(pose==='walk'?0:bob),facing,context,pose,stride);
+  drawPartner(px,py-4,facing,context,pose,stride);
 }
 // Tomoya の うしろ姿（はしご・カウンター）と 温泉（頭だけ 出して つかる。IKEMEN版の 入浴と 同じ 描き方）
 const HERO_BACK_HAIR_RATIO=.40;   // うしろ姿の 絵の うち 頭（かみ）の 部分
@@ -6804,7 +6803,7 @@ function draw(){
   drawJumpRings();
   const sideStand=state==='play'&&p.on&&!p.walking&&p.standT<45;   // 止まってすぐは横向きのまま（約0.75秒たつと前を向く）
   const airSide=state==='play'&&p.jumping&&!p.on&&(p.jumpSide||keys.left||keys.right);   // 横向きで跳んだときは、横向きのままジャンプ
-  const pose=state==='goal'||state==='clear'?'front':p.crouching&&p.on?'crouch':p.climb?'jump':state==='play'&&doubleJumpActive(p)?'doubleJump':airSide?'sideJump':state==='victoryFlight'||(state==='play'&&p.jumping&&!p.on)?'jump':state==='play'&&(p.walking||sideStand)?'walk':'front';
+  const pose=state==='goal'||state==='clear'?'front':p.crouching&&p.on?'crouch':p.climb?'jump':!princessRound&&state==='play'&&doubleJumpActive(p)?'doubleJump':airSide?'sideJump':state==='victoryFlight'||(state==='play'&&p.jumping&&!p.on)?'jump':state==='play'&&(p.walking||sideStand)?'walk':'front';
   const strideNow=airSide?8.3:p.walking?p.stride:0;   // 空中では 足を前後にひらいた形   // 立ち止まり中は 足をそろえた形
   x.globalAlpha=state==='play'&&mode==='game'&&p.inv>0&&Math.floor(p.inv/7)%2===0?.35:1;
   if(state==='goal'||state==='clear')drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHero(p.x,p.y,1,'front',0),true);
