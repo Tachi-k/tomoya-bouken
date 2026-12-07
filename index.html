@@ -2071,7 +2071,7 @@ function bossLevel(){if(mode==='title')return 'demo';if(practice)return 'practic
   let lv;for(let k=0;k<10;k++){const r=Math.random();lv=r<.6?'normal':'smart';   // いまは ふつう60%・かしこい40%（さいきょう・でんせつは 一旦 おやすみ。もどすときは 前の行：r<.1?'legend':r<.55?'normal':r<.8?'smart':'super'）
     if(!((lv==='super'||lv==='legend')&&(lastBossLv==='super'||lastBossLv==='legend')))break;}   // 強いボス（さいきょう・でんせつ）は2回続けて出ない
   lastBossLv=lv;return lv}
-function bossTip(){if(princessRound)return '突進と 飛ぶ魔法陣をよけて 女王の頭を3回ふめ！';return practice?'れんしゅう！ 大王は こうげき してこないよ':'穴を掘って 大王を落とし、頭をふめ！'}
+function bossTip(){if(princessRound)return '突進と 飛ぶ魔法陣をよけて 女王の頭を1回ふめ！';return practice?'れんしゅう！ 大王は こうげき してこないよ':'穴を掘って 大王を落とし、頭をふめ！'}
 function bgo(st){boss.st=st;boss.t=0}
 function throwRock(p){if(boss.noProjectiles)return;const b=boss,sx=b.x+b.w/2,sy=b.y+10,T=48+Math.random()*16,K=bossK(),tx=p.x+p.w/2+(p.vx||0)*T*K.lead*.8+(Math.random()-.5)*K.spread,ty=ground-14,g=.35;rocks.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-.5*g*T*T)/T,r:13});sound('throw')}
 function bossEscape(){const b=boss;holes=holes.filter(h=>h!==b.hole);b.hole=null;b.y=ground-b.h;b.vy=-15;b.vx=b.x+b.w/2<AX+480?4.5:-4.5;bgo('escape')}
@@ -2162,11 +2162,11 @@ function queenAttack(b,p){
   bgo(attack);
 }
 function throwQueenSeal(b,p){
-  const bx=b.x+b.w/2,by=queenArtY(b,28),lead=b.hp===1?15:9;
+  const bx=b.x+b.w/2,by=queenArtY(b,28),lead=6;
   const aimX=Math.max(AX+15,Math.min(AX+945,p.x+p.w/2+p.vx*lead));
   const aimY=Math.max(60,Math.min(ground-16,p.y+p.h/2+(p.on?0:p.vy*4)));
   const dx=aimX-bx,dy=aimY-by,len=Math.hypot(dx,dy)||1;
-  const speed=b.hp===1?6.4:5.5;
+  const speed=4.3;
   rocks.push({x:bx,y:by,vx:speed*dx/len,vy:speed*dy/len,r:48,magic:true,age:0});
   tone(430,.18,'sine',.065,0,200);
 }
@@ -2193,7 +2193,7 @@ function queenFight(p,oldY){
   }
   b.t++;if(b.inv>0)b.inv--;if(b.flash>0)b.flash--;
   if(b.st==='intro'){
-    b.y=top;b.landed=true;b.hp=b.maxHp=3;
+    b.y=top;b.landed=true;b.hp=b.maxHp=1;
     if(b.t===1){rocks=[];waves=[];playBossIntro();tone(76,.75,'triangle',.09,0,40);}
     if(b.t===QUEEN_APPEAR_AT){shake=14;tone(190,.48,'sine',.08,0,650);boom(b.x+b.w/2,ground-65,20,['#eac4ff','#fff'],5);}
     if(b.t>=QUEEN_INTRO_TIME){
@@ -2216,7 +2216,7 @@ function queenFight(p,oldY){
     }
     if(b.t>86)queenAttack(b,p);
   }else if(b.st==='throw'){
-    if((b.t===38||b.hp===1&&b.t===62)&&rocks.length<3)throwQueenSeal(b,p);
+    if(b.t===38&&rocks.length<2)throwQueenSeal(b,p);
     if(b.t>83){
       if(b.warpPerch){
         b.warpPerch=null;b.vy=-5;b.landed=false;
@@ -3382,7 +3382,7 @@ function villageLines0(kind){if(kind==='guest')return GUEST.lines;const hero=pri
   if(princessRound)return {man:['これは これは、ソラ姫さま！ どうして こんな 谷に…？','なんと、Tomoyaが 闇の女王ノクスに さらわれたと！？','Tomoyaは この村の 恩人だ。姫さま、どうか たすけてやってくだされ！'],
     woman:['まあ、ソラ姫さま！ Tomoyaを さがしに いらしたのね。','Tomoyaは いつも 姫さまの おはなしを していましたよ。','きっと 姫さまが 来てくれるのを まっているわ。'],
     child:['お姫さまだ！ ほんものの お姫さまだ！','Tomoyaにいちゃんを たすけに いくの？','にいちゃんを つれて かえってきてね！ やくそくだよ！'],
-    elder:['ほっほっほ。姫さまみずから Tomoyaを さがしに 来なさるとは。','闇の女王ノクスが Tomoyaを とじこめておるらしい。','女王は 二段ジャンプで 魔法をかわし 頭を3回ふむのじゃ。'],
+    elder:['ほっほっほ。姫さまみずから Tomoyaを さがしに 来なさるとは。','闇の女王ノクスが Tomoyaを とじこめておるらしい。','女王は 二段ジャンプで 魔法をかわし 頭を1回ふむのじゃ。'],
     farmer:['ひ、姫さま！ Tomoyaのやつ、女王に つかまったんだってな…','あいつが 帰ってきたら、うちの野菜を 山ほど ごちそうしてやるんだ。','姫さま、Tomoyaを たのんますよ！ これ、とれたての にんじん もってきな！'],
     dog:['ワン！','クゥーン… （Tomoyaの においを さがしている）','ワンワン！ （谷の おくの ほうを 見て ほえている）']}[kind];
   return {man:['ここは 大王の谷の はずれにある、ひだまり村 だよ。','モグラ大王が ソラ姫さまを さらって いったんだ…','どうか 姫を とりもどしてくれ！ '+hero+'！'],
@@ -4407,7 +4407,7 @@ function startQueenTest(){
   document.body.classList.add('practice');
   const button=document.getElementById('startBtn');if(button)button.style.display='none';
   reset();loadStage(2);
-  arenaOn=true;boss=newBoss(3);boss.lv='weak';
+  arenaOn=true;boss=newBoss(1);boss.lv='weak';
   timeLeft=BOSS_TIME*60;bannerT=0;enemies=[];coins=[];items=[];spots=[];balls=[];
   player.x=AX+94;player.y=ground-player.h;player.on=true;
   lastSafeX=player.x;camera=followCamera(player.x);
@@ -7504,7 +7504,7 @@ function drawPause(){if(howto)return drawBossHowto();x.fillStyle='#0009';x.fillR
 const HOWTO_KEY='tomoya-boss-howto';let howto=false,howtoAt=0;
 function bossKnown(){try{return localStorage.getItem(HOWTO_KEY)==='1'}catch(_){return false}}
 function showBossHowto(){if(mode!=='game'||(bossKnown()&&!practice)||!canPause())return;setPause(true);howto=true;howtoAt=performance.now();}
-function drawBossHowto(){if(princessRound){x.save();x.fillStyle='#170d2aee';x.fillRect(0,0,W,H);x.textAlign='center';fancyText('闇の女王ノクスの たおしかた',W/2,90,36,'gold');fancyText('① 二段ジャンプで 飛ぶ魔法陣や突進をかわす',W/2,180,28,'white');fancyText('② 女王の頭を 上からふむ',W/2,250,28,'white');fancyText('③ 3回ふめば 勝利！',W/2,320,32,'gold');fancyText('穴を掘る必要はありません',W/2,385,23,'white');fancyText('タップして 戦闘開始',W/2,470,24,'white');x.restore();return;}
+function drawBossHowto(){if(princessRound){x.save();x.fillStyle='#170d2aee';x.fillRect(0,0,W,H);x.textAlign='center';fancyText('闇の女王ノクスの たおしかた',W/2,90,36,'gold');fancyText('① 二段ジャンプで 飛ぶ魔法陣や突進をかわす',W/2,180,28,'white');fancyText('② 女王の頭を 上からふむ',W/2,250,28,'white');fancyText('③ 1回ふめば 勝利！',W/2,320,32,'gold');fancyText('穴を掘る必要はありません',W/2,385,23,'white');fancyText('タップして 戦闘開始',W/2,470,24,'white');x.restore();return;}
   const now=performance.now(),hp=(boss&&boss.maxHp)||BOSS_HP,t=Math.floor(now/16);
   x.save();x.fillStyle='#000b';x.fillRect(0,0,W,H);
   const rr=(X,Y,w,h,r,f,s)=>{x.beginPath();x.roundRect(X,Y,w,h,r);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=3;x.stroke()}};
