@@ -4095,7 +4095,10 @@ function pickOpeningChase(){
 }
 let opening=null;
 // rescue：2周目（ソラ姫が 主人公）の オープニング。Tomoyaが さらわれ、ソラ姫が 追いかける。終わったら そのまま ゲーム開始
-function startOpening(rescue=false){mode='opening';if(!rescue)playOpeningBgm();const chase=rescue?(realRandom()<.5?'run':'jump'):pickOpeningChase();opening={t:0,chase,rescue,end:rescue?820:OP_LEN+(chase==='trip'?OP_TRIP_HOLD-14:0)};stage=1;camera=0;parts=[];shake=0;state='play';
+function startOpening(rescue=false){
+  // Switch to the centered cutscene layout before the first frame is drawn.
+  document.body.classList.add('attract');
+  mode='opening';if(!rescue)playOpeningBgm();const chase=rescue?(realRandom()<.5?'run':'jump'):pickOpeningChase();opening={t:0,chase,rescue,end:rescue?820:OP_LEN+(chase==='trip'?OP_TRIP_HOLD-14:0)};stage=1;camera=0;parts=[];shake=0;state='play';
   const b=document.getElementById('startBtn');if(b)b.style.display='none';}   // オープニング中はSTARTをかくす（絵がかくれないように）
 function endOpening(){try{if(openingBgmOn&&openingAudio.currentTime<11)stopOpeningBgm()}catch(_){}const rescue=opening&&opening.rescue;opening=null;parts=[];shake=0;if(rescue){unlockAudio();beginGame();}else toTitle();}
 function updateOpening(){const o=opening,t=++o.t;if(o.rescue){if(t===150)tone(110,.9,'sawtooth',.06,0,70);if(t===225)tone(520,.6,'sine',.05,0,1040);if(t===300)tone(300,.5,'triangle',.06,0,900);if(t===430)tone(1200,.5,'sine',.05,0,200);if(t>=o.end)endOpening();return;}   // 女王・魔法陣・さらう 音updateParts();if(shake>0)shake--;
