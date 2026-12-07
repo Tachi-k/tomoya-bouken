@@ -586,7 +586,7 @@ function followCamera(px){
   if(westSide&&stage===1&&!inBasement)return Math.max(0,Math.min(world-W,px-(W-280)));
   if(inBasement&&roomKind==='village')return Math.max(0,Math.min(world-W,px-(W-280)));   // 左へ進むので、前（左）が広く見えるように
   if(stage===2&&skyRope&&!inBasement)return Math.max(0,Math.min(world-W,px-420));   // 空のロープが見えるように
-  const anchor=stage===2&&!inBasement?120:240;
+  const anchor=stage===2&&!inBasement?190:240;
   return Math.max(0,Math.min(world-W,px-anchor));
 }
 const VAULT_DIAMONDS=3,VAULT_X=STAGE2_OFFSET+2300+STAGE2_GAP+STAGE2_CAFE_PAD;
@@ -656,7 +656,6 @@ function loadStage(n){
     coins=coins.filter(c=>Math.abs(c.x-KEY_DOOR_X)>70&&Math.abs(c.x-TEMPLE_DOOR_X)>70);   // とびらの案内に コインが 重ならないように
     banner('STAGE 2',princessRound?'女王の城への道':'大王の谷');
   }
-  guideKid=null;if(n!==2){kidInvited=false;kidLedVillage=false;}if(n===2&&mode==='game'&&realRandom()<1/3)startGuideKid();   // 3回に 1回くらい 村の 子どもが むかえに来る
   if(mode==='game')spreadStageEnemies();
   if(desert&&mode==='game')enemies=enemies.filter(e=>e.x>DESERT_CALM_X);   // 砂漠の 周：始まって しばらく（最初の ゲル・謎の人物の あたり）は 敵を 出さない
   player=newPlayer(120);player.x=stageStartX();camera=followCamera(player.x);state='play';resetTimer();timeBonus=0;   // スタート直後は2秒無敵
@@ -2021,7 +2020,7 @@ function advanceTalk(){const L=villageLines(talk.v.kind),txt=L[talk.line%L.lengt
   if(talk.chars<txt.length){talk.chars=txt.length;return;}
   if(talk.v.kind==='girl'&&!signState&&talk.line===0){askSign();return;}
   talk.line=(talk.line+1)%L.length;talk.chars=0;tone(880,.04,'square',.03);}
-function dig(){if(kidHold())return;if(state==='play'&&!paused&&inBasement&&(roomKind==='village'||roomKind==='cafe')){interactDig=true;return;}if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
+function dig(){if(state==='play'&&!paused&&inBasement&&(roomKind==='village'||roomKind==='cafe')){interactDig=true;return;}if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
   if(state!=='play'||inBasement||paused)return;
   if(mode==='game'&&stage===2&&!arenaOn&&player.on&&!player.hole&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<40){enterTemple();return;}
   if(mode==='game'&&stage===2&&!inBasement&&!arenaOn&&!keyDoorUsed&&player.on&&Math.abs(player.x+17-KEY_DOOR_X)<40){   // 鍵つきドア
@@ -3337,22 +3336,6 @@ const SHRINE_X=VILLAGE_W-4650,OMIKUJI_PRICE=1;
 const OMIKUJI=[{k:'大吉',w:12,pts:1000,msg:'ねがいごと すべて かなう！',col:'#ff3a4a'},{k:'中吉',w:18,pts:500,msg:'まなびごと よし。がんばれば むくわれる',col:'#ff8a2a'},{k:'小吉',w:20,pts:300,msg:'まちびと おそいが きっと 来る',col:'#e8b020'},{k:'吉',w:22,pts:200,msg:'あせらず すすめば みち ひらける',col:'#3aa84a'},{k:'末吉',w:16,pts:100,msg:'のちに よし。いまは じっくり',col:'#3a7ad8'},{k:'凶',w:12,pts:0,msg:'足もとに 気をつけよ…（おみくじを むすんで かえろう）',col:'#7a6a8a'}];
 let omikuji=null,omikujiLife=false,talkHold=0;
 // 2面の スタート：3回に 1回くらい 村の 子どもが かけてきて「たまには うちに 来てよ」→「ついてきて！」と 西（左）の 村へ 案内する
-let guideKid=null,kidInvited=false,kidLedVillage=false;   // kidLedVillage：村の 入口からの 案内は 1回だけ
-const KID_LINES=['ねえねえ！ たまには うちに 来てよ！','ついてきて！ こっちだよ〜！'];
-function startGuideKid(){guideKid={x:null,f:-1,t:0,phase:'come',say:'',sayT:0,walk:false};}   // 右から すぐに かけてくる
-function kidHold(){return mode==='game'&&!!guideKid&&(guideKid.phase==='come'||guideKid.phase==='talk')&&stage===2&&!inBasement&&!arenaOn}   // 子どもが 話し終わるまでは 動けない
-function kidSay(k,txt,t=150){k.say=txt;k.sayT=t;tone(820,.04,'square',.03);tone(980,.05,'square',.03,.07);}
-function updateGuideKid(){const k=guideKid,p=player,pc=p.x+p.w/2;k.t++;if(k.sayT>0)k.sayT--;k.walk=false;
-  if(k.phase==='come'){if(k.x==null)k.x=camera+W+30;const tx=pc+80;if(k.x>tx){k.x-=6;k.walk=true;k.run=true;k.f=-1;}else{k.run=false;k.phase='talk';k.pt=0;kidSay(k,KID_LINES[0],140);}return;}   // 右から かけてきて Tomoyaの 前で 止まる
-  if(k.phase==='talk'){k.f=pc<k.x?-1:1;if(++k.pt===150){kidSay(k,KID_LINES[1],170);}if(k.pt>=200){k.phase='lead';}return;}
-  if(k.phase==='lead'){
-    if(pc-k.x>700){guideKid=null;return;}   // ついてこないで 右へ 行ってしまったら あきらめて 帰る
-    if(pc-k.x>230){k.f=1;if(k.sayT<=0&&k.t%160===0)kidSay(k,'こっちだよ〜！',90);return;}   // はなれたら ふりむいて まつ
-    k.x-=1.9;k.walk=true;k.f=-1;
-    if(k.x<-20){guideKid=null;kidInvited=true;}}}   // 左はし（村への道）へ 消える
-function drawGuideKid(){const k=guideKid;if(k.x<camera-80||k.x>camera+W+80)return;const sc=CHAR_SCALE*HERO_GROW/VILLAGE_HERO_SCALE*1.25;
-  x.save();x.translate(k.x,ground);x.scale(sc,sc);x.translate(-k.x,-ground);drawVillager({kind:'child',x:k.x,f:k.f,t:k.t,walk:k.walk&&!k.run,run:k.run});x.restore();
-  if(k.sayT>0&&k.say)drawSayBubble(k.x,k.say,ground-150);}
 function drawSayBubble(kx,say,by){const k={x:kx,say};{x.save();x.font='bold 15px system-ui';const tw=x.measureText(k.say).width,bx=Math.max(camera+8,Math.min(camera+W-tw-28,k.x-tw/2-10));
     x.fillStyle='#fffdf4';x.strokeStyle='#5a3a22';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(bx,by,tw+20,30,12);else x.rect(bx,by,tw+20,30);x.fill();x.stroke();
     x.beginPath();x.moveTo(k.x-6,by+29);x.lineTo(k.x,by+40);x.lineTo(k.x+6,by+29);x.closePath();x.fill();x.stroke();x.fillStyle='#fffdf4';x.fillRect(k.x-5,by+26,10,4);
@@ -3396,9 +3379,7 @@ function newYearLines(kind,hero){
     elder:['ほっほっほ。あけまして おめでとう。よき 年の はじめじゃ。','伊米神社は むかしから この谷を 見まもってきた おやしろ。初詣は すませたかの？','一年の 計は 元旦に あり。今年こそ 大王を こらしめるのじゃぞ。'],
     farmer:['おう、あけまして おめでとう！ 今年も 豊作に なるよう 神社で おねがいしてきたぞ！','雪の 下で ねかせた 野菜で、雑煮を つくったんだ！','年明けそばの ねぎは うちの 畑のだ！ しっかり 食べてけよ！'],
     dog:['ワン！','ワンワン！ （しめかざりを つけてもらって うれしそう）','クゥーン… （おもちを ほしそうに 見ている）']}[kind];}
-function villageLines(kind){if(kind==='child'&&kidInvited&&!villageLines.inner&&!insideHouse){villageLines.inner=true;const L=villageLines(kind);villageLines.inner=false;return ['あっ、ほんとに 来てくれたんだ！ うれしいな〜！',...L];}   // 2面で むかえに来た 子ども
-  return villageLines0(kind);}
-function villageLines0(kind){if(kind==='guest')return GUEST.lines;const hero=princessRound?'ソラ姫さま':'Tomoya';
+function villageLines(kind){if(kind==='guest')return GUEST.lines;const hero=princessRound?'ソラ姫さま':'Tomoya';
   if(!princessRound&&NEWYEAR){const nl=newYearLines(kind,hero);if(nl)return nl;}
   if(!princessRound&&XMAS){const wl=winterLines(kind,hero);if(wl)return wl;}
   if(kind==='master')return princessRound?['これは ソラ姫さま。ようこそ、喫茶 ゆきあかりへ。',...cafeHeartLines(),'Tomoyaも よく ここで ココアを のんでいったんですよ。','この曲を 聞きながら、いつも 姫さまの はなしを していました…','姫さま、きっと Tomoyaを つれもどしてくださいね。','ご注文は ウエイトレスに どうぞ。']
@@ -3427,20 +3408,15 @@ function villageLines0(kind){if(kind==='guest')return GUEST.lines;const hero=pri
     farmer:['おう、旅のもんか！ うちの野菜は 谷いちばんの うまさだぞ！','大王のやつ、畑まで 穴だらけに しおって…',''+hero+'、姫さまを たのんだぞ！ 帰ったら 野菜を ごちそうするからな！'],
     dog:['ワン！','ワンワン！ （しっぽを ぶんぶん ふっている）','クゥーン… （なでてほしそうに 見ている）']}[kind];}
 const VILLAGER_NAME={guest:'よし太くん',master:'喫茶店の マスター',grandma:'村の おばあさん',girl:'村の 女の子',baker:'パン屋の おにいさん',scholar:'村の おまわりさん',man:'むらびとの おじさん',woman:'むらびとの おばさん',child:'村の 子ども',elder:'村の 長老',farmer:'畑の おやじさん',dog:'村の いぬ コロ'};
-function enterVillage(){const p=player;insideHouse=null;if(guideKid&&mode==='game'){guideKid=null;kidInvited=true;}
+function enterVillage(){const p=player;insideHouse=null;
   surface={platforms,coins,enemies,holes,items,spots,world,camera,hole:null,returnX:8};inBasement=true;roomKind='village';skyRope=null;
   world=VILLAGE_W;holes=[];spots=[];enemies=[];parts=[];rocks=[];waves=[];balls=[];cannonWarn=null;cannonShot=null;items=[];coins=[];
   platforms=[{x:0,y:ground,w:world,h:75}];
   villagers=[{kind:'farmer',x:world-1480},{kind:'dog',x:world-1600},{kind:'man',x:world-2050},{kind:'woman',x:world-2650},{kind:'child',x:world-3250},{kind:'elder',x:world-3950},{kind:'guest',x:world-2350}].map((v,i)=>({...v,home:v.x,f:-1,t:i*37}));
   talk=null;p.x=world-p.w-8;p.y=ground-p.h;p.vy=0;p.on=true;p.hole=null;p.facing=-1;lastSafeX=p.x;camera=followCamera(p.x);
-  if(kidInvited&&!kidLedVillage&&mode==='game'){kidLedVillage=true;const ch=villagers.find(v=>v.kind==='child');if(ch){ch.x=p.x-110;ch.f=-1;ch.guide=true;ch.say='こっちだよ！ ぼくの うちは この先なんだ！';ch.sayT=170;}}   // 子どもが 村の 入口から うちまで 先導する
   if(!villageSeen){villageSeen=true;banner('ひだまり村への道',princessRound?'谷を はなれて、左へ 進んでみよう':'大王の谷を はなれて、左へ 進んでみよう',150);}}
 function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
   for(const v of villagers){v.t++;if(v.sayT>0)v.sayT--;
-    if(v.guide){v.walk=false;v.run=false;const gap=pc-v.x;
-      if(gap>260){v.f=1;if(v.sayT<=0&&v.t%150===0){v.say='こっちだよ〜！';v.sayT=90;tone(820,.04,'square',.03);}continue;}   // はなれたら ふりむいて まつ
-      if(v.x>v.home){const fast=gap<150;v.x=Math.max(v.home,v.x-(fast?5.2:2.6));v.walk=true;v.run=fast;v.f=-1;continue;}   // Tomoyaが 追いついてきたら 走って 前を 行く
-      v.guide=false;v.f=1;v.idle=200;v.say='ついた！ ここが ぼくの うちの まえだよ！';v.sayT=170;tone(880,.05,'square',.03);tone(1175,.08,'square',.03,.08);continue;}   // うちに ついた
     if(v.kind==='dog'){const dd=pc-v.x;v.run=false;
       if(Math.abs(dd)<260&&Math.abs(dd)>46){v.x+=Math.sign(dd)*3.2;v.run=true;v.f=Math.sign(dd);}   // かけよってくる
       else if(Math.abs(dd)>=260){const hd=v.home-v.x;if(Math.abs(hd)>4){v.x+=Math.sign(hd)*1.2;v.run=true;v.f=Math.sign(hd);}else v.f=Math.floor(v.t/200)%2?1:-1;}
@@ -3450,7 +3426,7 @@ function updateVillage(p){const pc=p.x+p.w/2;let near=null,best=80;
       if(d0<(insideHouse?90:120)){v.f=pc<v.x?-1:1;v.tx=null;}   // 話すときは立ち止まって こちらを向く
       else{if(v.tx==null||(v.idle||0)>0){if(v.idle>0)v.idle--;else v.tx=insideHouse?240+Math.random()*(W-420):v.home+(Math.random()*2-1)*(v.kind==='guest'?650:v.kind==='child'?140:90);}   // 家の中では 部屋じゅうを歩きまわる
         if(v.tx!=null&&!(v.idle>0)){const dx=v.tx-v.x;if(Math.abs(dx)>2){v.x+=Math.sign(dx)*spd;v.f=Math.sign(dx);v.walk=true;}else{v.tx=null;v.idle=insideHouse?30+Math.floor(Math.random()*70):60+Math.floor(Math.random()*150);}}}}   // うろうろ歩いて、ときどき立ち止まる
-    const d=Math.abs(v.x-pc);if(v.kind!=='dog'&&!v.guide&&d<best){best=d;near=v;}}   // 犬は ほえるだけ（セリフ窓は出さない）
+    const d=Math.abs(v.x-pc);if(v.kind!=='dog'&&d<best){best=d;near=v;}}   // 犬は ほえるだけ（セリフ窓は出さない）
   if(talkHold>0){talkHold--;near=null;talk=null;}   // お店を 出た 直後は、あいさつが 見えるように 村人は 話しかけない
   if(near&&p.on){if(!talk||talk.v!==near){talk={v:near,line:0,chars:0,wait:0};tone(880,.05,'square',.03);}
     const L=villageLines(near.kind),txt=L[talk.line%L.length];
@@ -4765,11 +4741,10 @@ if(state==='goal'){goalTick++;const p=player,bx=goalBX(),riderY=ground-BALLOON_R
   if(goalTick>230&&desertRound&&mode==='game'&&!practice){addTimeBonus();clearCount++;clearedAdventure=true;score+=lives*1000;noteHiScore();stopEndSong();startTbc();return;}   // 砂漠の周は 大王と 戦わずに、気球で 飛びたったところで「TO BE CONTINUED」
   if(goalTick>230){state='clear';clearT=0;addTimeBonus();if(!(endSong.on&&endSong.where==='balloon'))victoryMusic();}return;}
 if(state!=='play')return;
-if(guideKid&&stage===2&&!inBasement&&!arenaOn)updateGuideKid();
 if(keyCelebrate){if(++keyCelebrate.t>KEY_CELEBRATE_LEN)keyCelebrate=null;updateParts();return;}   // カギの演出の間は、ゲームを止める
 const p=player;
 if(mode==='game'&&!bossIntroLong()&&timeLeft>0&&arenaOn&&!inBonus())timeLeft--;   // ボス戦：減るだけでミスにはならない
-else if(mode==='game'&&!bossIntroLong()&&!kidHold()&&timeLeft>0&&!inBonus()){timeLeft--;
+else if(mode==='game'&&!bossIntroLong()&&timeLeft>0&&!inBonus()){timeLeft--;
   if(timeLeft===30*60&&!hurryShown){hurryShown=true;banner('','あと30秒！ いそげ！',100);sound('hurry');}
   if(timeLeft<=30*60&&timeLeft>0&&timeLeft%60===0){if(timeLeft<=10*60){tone(1175,.09,'square',.07);tone(880,.09,'square',.05,.12);}else tone(880,.06,'square',.035);}   // 残り30秒から1秒ごとにピッ（10秒からはピピッ）
   if(timeLeft===0){die('時間切れ！');return;}}
@@ -4896,7 +4871,6 @@ p.crouching=!!keys.crouch&&p.on&&!p.hole&&!p.kickT&&!p.climb&&!p.seated&&!p.bath
 if(p.digAnim>0)p.digAnim--;if(p.digStop>0)p.digStop--;if(p.flipT>0){p.flipT--;if(p.on||p.climb)p.flipT=0;}
 for(const r of jumpRings)r.t++;jumpRings=jumpRings.filter(r=>r.t<RING_LIFE);
 if(p.moveLock>0){if(!keys.left&&!keys.right)p.moveLock=0;else{p.moveLock--;p.vx=0;}}
-if(kidHold()&&p.on&&!p.kickT){p.vx=0;p.facing=1;}   // 2面で 子どもが むかえに来たら、話が おわるまで 止まって 聞く
 // ジャンプの猶予（ゲーム中のみ）：着地の少し前に押しても着地した瞬間に跳ぶ（先行入力）／
 // 足場から落ち始めて少しの間はまだ跳べる（崖のぎりぎりで押し遅れても落ちにくい）
 if(insideHouse&&inBasement&&roomKind==='village'&&(keys.jump||padJump)){p.jumpLock=true;p.jumpBuf=0;}   // お店や 家の中では ジャンプしない（⬆は 注文・話す・出入りだけ）
@@ -4905,7 +4879,7 @@ const jumpIn=(keys.jump||padJump)&&!p.jumpLock,assist=mode==='game';
 const jumpPressed=jumpIn&&!p.prevJump;
 if(jumpPressed)p.jumpBuf=JUMP_BUFFER_FRAMES;else if(p.jumpBuf>0)p.jumpBuf--;
 p.prevJump=jumpIn;
-if(bossIntroLong()||(kidHold()&&p.on)){p.vx=0;p.jumpBuf=0;}else if((jumpIn||(assist&&p.jumpBuf>0))&&(p.on||(assist&&p.coyote>0&&!p.hole))){p.vy=-16.5;p.on=false;p.jumping=true;p.jumpBuf=0;p.coyote=0;p.jumpSide=p.walking||(p.standT||0)<45;
+if(bossIntroLong()){p.vx=0;p.jumpBuf=0;}else if((jumpIn||(assist&&p.jumpBuf>0))&&(p.on||(assist&&p.coyote>0&&!p.hole))){p.vy=-16.5;p.on=false;p.jumping=true;p.jumpBuf=0;p.coyote=0;p.jumpSide=p.walking||(p.standT||0)<45;
   // 走りながら跳ぶと遠くまで（runJump）。その場でも、走りながら（横ジャンプ）でも、空中で もう一回跳べる（二段ジャンプ）
   const moving=keys.left||keys.right;p.runJump=assist&&moving;p.standJump=assist&&!moving;p.doubleUsed=false;
   p.fromPad=platforms.some(b=>b.cloudPad&&Math.abs(p.y+p.h-b.y)<3&&p.x+p.w>b.x&&p.x<b.x+b.w);   // 雲の台の上から跳んだか
@@ -4970,7 +4944,6 @@ for(const e of enemies){if(!e.alive)continue;
     else if(!perched&&Math.abs(e.x-e.home)>e.range&&Math.sign(e.x-e.home)===e.dir)e.dir*=-1;}
   else e.chasing=false;
   if(!inBasement&&stage===2&&e.grounded&&Math.abs(e.x+e.w/2-CAFE_X)<CAFE_SAFE){e.dir=e.x+e.w/2<CAFE_X?-1:1;e.chasing=false;e.home=CAFE_X+e.dir*(CAFE_SAFE+120);e.windup=0;e.charge=0;e.chargeDir=e.dir;}   // 喫茶店のまわりには 敵が 来ない
-  if(guideKid&&!inBasement&&stage===2&&e.grounded){const ec=e.x+e.w/2,pc0=p.x+p.w/2,KS=520;if(Math.abs(ec-pc0)<KS){e.dir=ec<pc0?-1:1;e.chasing=false;e.home=pc0+e.dir*(KS+80);e.windup=0;e.charge=0;e.chargeDir=e.dir;}}   // 子どもが 来ている間は、敵は Tomoyaに 近づかない
   if(e.type==='hop'&&e.grounded&&!(perched&&e.perchT>0)&&--e.hopT<=0){e.vy=-10.5;e.grounded=false;e.hopT=55+Math.floor(Math.random()*50);}
   if(e.safe>0)e.safe--;
   const speed=e.type==='boar'?boarSpeed(e,p):e.speed*(e.chasing?1.45:1);
@@ -6811,7 +6784,6 @@ function draw(){
   for(const w of waves)drawShockwave(w);
   for(const it of items){if(it.t<120&&Math.floor(it.t/6)%2)continue;drawItem(it)}
   if(inBasement&&roomKind==='village')drawVillagers();
-  if(guideKid&&stage===2&&!inBasement)drawGuideKid();
   const p=player;
   if(p.climb)p.facing=Math.floor(p.climb.t/14)%2?1:-1;   // 手足を交互に動かして登る
   if(p.walking)p.standT=0;else p.standT=(p.standT||0)+1;   // 止まってからの時間
