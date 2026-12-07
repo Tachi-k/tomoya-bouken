@@ -4678,10 +4678,17 @@ function updateVictoryFlight(){
   if(mode==='game'){clearCount++;if(!practice){bossDefeats=0;bossLostLast=false;}}
   if(mode==='game'&&!practice&&desertRound){clearedAdventure=true;addTimeBonus();score+=lives*1000;noteHiScore();startTbc();return;}   // 砂漠の周は エンディングの かわりに「TO BE CONTINUED」
   clearedAdventure=true;
-  state='endingCut';endCutT=0;bonusUsed={};roomT=0;endT=0;parts=[];   // エンディング画面の前に、ソラ姫を助けだすアニメーション
   addTimeBonus();score+=lives*1000;
   endingRare=!princessRound&&boss.endingSong==='rare';endingPair=princessRound||boss.endingSong==='wedding';endP=null;
   if(endingRare)score+=5000;
+  if(mode==='game'&&!practice&&!princessRound&&!desertRound&&clearCount%3===1){
+    noteHiScore();
+    carry={score,lives,goldLives,coinProgress,diamonds,cafeHearts};
+    stopEndSong();
+    startOpening(true);
+    return;
+  }
+  state='endingCut';endCutT=0;bonusUsed={};roomT=0;endT=0;parts=[];   // エンディング画面の前に、ソラ姫を助けだすアニメーション
 }
 
 // ===== 更新 =====
