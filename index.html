@@ -1440,14 +1440,23 @@ function setupDesert(){
   [[4800,'gem'],[5760,'coins'],[6960,'heart'],[7440,'chest'],[8520,'gem'],[8880,'coins'],[9600,'heart'],[10920,'gem'],[11880,'chest'],[12120,'heart']].forEach(([sx,t])=>spots.push({x:sx,type:t,found:false}));
   for(const l of DESERT_LEDGES)platforms.push({x:l.x,y:l.y,w:l.w,h:18,rockLedge:true,noEnemies:true});
   const camel=(cx,min,max)=>{const b={x:cx,y:ground-84,w:64,h:14,camel:{dir:1,min,max,t:0,rest:0},noEnemies:true};platforms.push(b);desert.camels.push(b);return b;};
-  camel(2980,2950,3440);camel(5600,5500,6150);const cp=camel(10550,10500,10950);
+  camel(2980,2950,3440);camel(5600,5500,6150);camel(10550,10500,10950);
   setupDesertGimmicks();
   comp=null;
-  for(const gx of DESERT_GERS){if(gx===1000||gx>=DESERT_WORLD-400)continue;items.push({type:heartType(),x:gx,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});}   // ゲルの 屋根の 上の ハート（1000の ゲルは 機密文書）
-  {const c2=desert.camels[1];if(c2)items.push({type:'heart',x:c2.x+c2.w/2,y:c2.y-34,baseY:c2.y-34,vx:0,vy:0,t:Infinity,float:true,camel:c2});}   // 2頭目の ラクダは ハートを 運んでいる
-  items.push({type:'doc',docId:'sand',x:1000,y:ground-128,baseY:ground-128,vx:0,vy:0,t:Infinity,float:true});   // 1まい目：ゲルの 屋根の 上（ジャンプで とる）
-  items.push({type:'doc',docId:'rock',x:2518+DESERT_ROCK_DX,y:108,baseY:108,vx:0,vy:0,t:Infinity,float:true});   // 2まい目：岩山の てっぺん
-  items.push({type:'doc',docId:'camel',x:cp.x+cp.w/2,y:cp.y-34,baseY:cp.y-34,vx:0,vy:0,t:Infinity,float:true,camel:cp});   // 3まい目：遠くの ラクダの 背中
+  const pickSpot=list=>list[Math.floor(realRandom()*list.length)];
+  const roof=pickSpot(DESERT_GERS.filter(gx=>gx>=1000&&gx<DESERT_WORLD-400&&platforms.some(p=>p.y===ground&&!p.dz&&gx>=p.x&&gx<=p.x+p.w)))??1000;
+  for(const gx of DESERT_GERS){
+    if(gx>=DESERT_WORLD-400)continue;
+    const y=ground-128;
+    items.push({type:gx===roof?'doc':heartType(),docId:gx===roof?'sand':undefined,x:gx,y,baseY:y,vx:0,vy:0,t:Infinity,float:true});
+  }
+  const ledge=pickSpot(DESERT_LEDGES),rockY=ledge.y-34;
+  items.push({type:'doc',docId:'rock',x:ledge.x+ledge.w/2,y:rockY,baseY:rockY,vx:0,vy:0,t:Infinity,float:true});
+  const carrier=pickSpot(desert.camels);
+  const addCamelItem=(camel,type,docId)=>items.push({type,docId,x:camel.x+camel.w/2,y:camel.y-34,baseY:camel.y-34,vx:0,vy:0,t:Infinity,float:true,camel});
+  addCamelItem(carrier,'doc','camel');
+  const heartCamel=desert.camels[1]===carrier?desert.camels[2]:desert.camels[1];
+  addCamelItem(heartCamel,'heart');
   spots=spots.filter(s=>!skip(s.x,6380,6700)&&Math.abs(s.x-DESERT_WORLD+290)>200);   // 岩山の 下と 謎の人物の 足もとには お宝を 置かない
 }
 // ---- 砂漠の しかけ：削れる 土台・崩れる 吊り橋・動く 土台（左右・上下） ----
@@ -1578,8 +1587,8 @@ function strangerLines(s){const pick=A=>A[Math.floor(Math.random()*A.length)];  
   if(s.kind==='hint'){const g=desert.got;
     const miss=DESERT_DOC_IDS.filter(id=>!g.includes(id)&&items.some(it=>it.type==='doc'&&it.docId===id&&it.x<s.x));   // ここまでに 取れるはずの 文書
     const H={sand:['ゲルの 屋根の 上を 見てこい。','大きな ゲルの てっぺんが あやしいぞ。','白い テントの 屋根に 何か あったはずだ。'],
-             rock:['岩山の てっぺんを 見たか？','高い 岩の 上まで のぼってみろ。','岩山の いちばん 上…… 光って いなかったか？'],
-             camel:['ラクダの 背中を よく 見ろ。','ずっと 先の ラクダが 何かを 背負っていたな…','ゆっくり 歩く ラクダに 注意しろ。']};
+             rock:['岩山の 足場を 見たか？','岩山を のぼりながら、足場を さがせ。','岩山の どこかの 足場が 光って いなかったか？'],
+             camel:['ラクダの 背中を よく 見ろ。','歩いている ラクダの どれかが 何かを 背負っていたな…','ゆっくり 歩く ラクダに 注意しろ。']};
     if(miss.length)return [pick(['待て！ 機密文書を 取り忘れているぞ。','おい、急ぎすぎだ。 文書を 忘れているぞ。','…足りないな。 取り忘れが ある。','止まれ！ そのまま 進んでは ならん。']),
       pick(['ここまでに あと '+miss.length+'まい あったはずだ。 引き返せ！','あと '+miss.length+'まい、うしろに 残っている。 もどれ！','引き返して、あと '+miss.length+'まい さがしてこい。']),...miss.map(id=>pick(H[id]))];
     const L=[pick(['また 会ったな。 …わたしの 顔を 見ようと するな。','…ここまで 来たか。 なかなか やるな。','ふっ、まだ 生きていたか。','風が 変わった。 …気を ぬくな。','わたしを 追うな。 文書を 追え。'])];
@@ -2033,7 +2042,7 @@ function drawDesertWorld(){drawDesertPits();   // 地面より うしろ（ゲ�
 function drawDesertActors(){if(!desert)return;desert.strangerSay=null;drawCompanion();   // 謎の人物と ふきだし
   for(const s of desert.strangers){if(s.st==='gone'||s.x<camera-80||s.x>camera+W+80)continue;drawStranger(s);
     let say=null;if(s.st==='talk'&&s.lt>=0)say=s.lines[s.line];else if(s.st==='block'){const g=desert.got,n=3-g.length,v=s.v||0,B=[['待て！ 機密文書を 取り忘れているぞ。','おい、まだ 通すわけには いかん。','…文書が 足りないな。'][v],['あと '+n+'まい だ。 引き返して さがせ！','あと '+n+'まい 持ってこい。 引き返せ！','引き返せ。 あと '+n+'まい だ。'][v]];   // 取り忘れが あると、引き返せと 言う
-      if(!g.includes('sand'))B.push('ゲルの 屋根の 上を 見てこい。');if(!g.includes('rock'))B.push('岩山の てっぺんを 見たか？');if(!g.includes('camel'))B.push('ラクダの 背中を よく 見ろ。');
+      if(!g.includes('sand'))B.push('ゲルの 屋根の 上を 見てこい。');if(!g.includes('rock'))B.push('岩山の 足場を 見たか？');if(!g.includes('camel'))B.push('ラクダの 背中を よく 見ろ。');
       say=B[Math.floor(s.lt/150)%B.length];}
     if(say){desert.strangerSay=say;if(!talkWinUsable())drawStrangerBubble(s.x,say,ground-312);}}}   // 謎の人物の セリフは セリフ窓へ（横画面は ふきだし）
 function drawStrangerFlash(){if(!desert||!desert.flash)return;desert.flash--;const a=desert.flash/50;const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);g.addColorStop(0,'rgba(60,20,120,0)');g.addColorStop(1,`rgba(40,10,90,${.55*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);}
