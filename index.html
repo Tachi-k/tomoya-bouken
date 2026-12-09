@@ -1160,10 +1160,10 @@ function startEndSong(where='ending'){if(endSong.on)return;endSong.on=true;const
   if(endSong.quiet){endSong.quiet=false;return;}
   try{unlockAudio();}catch(_){}
   loadJingle(END_SONG).then(buffer=>{if(generation!==endSong.generation)return;
-    if(buffer&&audioCtx){try{const src=audioCtx.createBufferSource(),g=audioCtx.createGain();src.buffer=buffer;src.loop=loop;src.onended=()=>{if(endSong.src===src)endSong.done=true;};   // エンディングでは くり返す（ほかは 1回だけ）
+    if(buffer&&audioCtx){try{const src=audioCtx.createBufferSource(),g=audioCtx.createGain();src.buffer=buffer;src.loop=false;src.onended=()=>{if(endSong.src===src)endSong.done=true;};   // エンディングも 1回だけ
         g.gain.setValueAtTime(0,audioCtx.currentTime);g.gain.linearRampToValueAtTime(endSongVolume(),audioCtx.currentTime+1.5);   // ふわっと始まる
         src.connect(g);g.connect(audioOutput());src.start();endSong.src=src;endSong.gain=g;endSong.t0=audioCtx.currentTime;return;}catch(_){}}
-    try{endSong.el=true;END_SONG.loop=loop;END_SONG.volume=loop?0:endSongVolume();END_SONG.currentTime=0;if(loop)END_SONG.addEventListener('timeupdate',fadeEndElement);const pr=END_SONG.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}});}
+    try{endSong.el=true;END_SONG.loop=false;END_SONG.volume=loop?0:endSongVolume();END_SONG.currentTime=0;if(loop)END_SONG.addEventListener('timeupdate',fadeEndElement);const pr=END_SONG.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}});}
 function fadeEndElement(){const k=Math.min(1,END_SONG.currentTime/1.5);END_SONG.volume=document.getElementById('videoBox').hidden?endSongVolume()*k:0;if(k>=1)END_SONG.removeEventListener('timeupdate',fadeEndElement);}
 function stopEndSong(){
   if(!endSong.on)return;
@@ -1223,9 +1223,9 @@ const MP3_BGM={
   temple:{src:'audio/bgm-underground-temple.mp3'},
   bonus:{src:'audio/bgm-bonus.mp3'}, // ボーナスステージ
   village:{src:'audio/bgm-village.mp3'}, // 2面の左の先の ひだまり村
-  ending:{src:'audio/bgm-ending-solo.mp3'}, // 一人エンディング
-  wedding:{src:'audio/bgm-ending-pair.mp3'}, // ソラ姫との2人エンディング
-  rare:{src:'audio/bgm-ending-rare.mp3'}, // レアエンディング
+  ending:{src:'audio/bgm-ending-solo.mp3',once:true}, // 一人エンディング
+  wedding:{src:'audio/bgm-ending-pair.mp3',once:true}, // ソラ姫との2人エンディング
+  rare:{src:'audio/bgm-ending-rare.mp3',once:true}, // レアエンディング
   princess1:{src:'audio/bgm-princess-waltz.mp3'}, // ソラ姫の周の オープニングと 1面（BGMの設定に かかわらず いつも この曲）
   princess2:{src:'audio/bgm-princess-brave.mp3'}, // ソラ姫の周の 2面
   princessBoss:{src:'audio/bgm-princess-boss.mp3'}, // ソラ姫の周の ボス戦（Princess of Light）
@@ -1249,7 +1249,7 @@ function mp3Get(key){if(key in mp3)return mp3[key];const cfg=MP3_BGM[key];if(!cf
   // iPhoneでは音声要素を作らず、全ステージ共通のWeb Audioだけを使う。
   if(mp3UseWebAudio)return m;
   try{const a=new Audio(cfg.src);a.preload='auto';a.loop=false;a.volume=MP3_VOLUME;a.muted=!musicOn;a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;
-    a.addEventListener('error',()=>{m.elBad=true});a.addEventListener('ended',()=>{if(mp3Cur===key){a.currentTime=cfg.loopStart||0;a.play().catch(()=>{})}});m.el=a;}catch(_){m.elBad=true}
+    a.addEventListener('error',()=>{m.elBad=true});a.addEventListener('ended',()=>{if(cfg.once){m.finished=true;return;}if(mp3Cur===key){a.currentTime=cfg.loopStart||0;a.play().catch(()=>{})}});m.el=a;}catch(_){m.elBad=true}
   return m}
 function mp3Load(m){if(!m||m.buf||m.bufBad||m.loading||!audioCtx)return;m.loading=true;
   fetch(m.cfg.src).then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer()})
@@ -1257,17 +1257,17 @@ function mp3Load(m){if(!m||m.buf||m.bufBad||m.loading||!audioCtx)return;m.loadin
    .then(b=>{m.buf=b}).catch(()=>{m.bufBad=true}).finally(()=>{m.loading=false})}
 function mp3Wrap(m,t){const c=m.cfg;if(c.loopEnd&&t>=c.loopEnd)t=c.loopStart+((t-c.loopStart)%(c.loopEnd-c.loopStart));return Math.max(0,t)}
 function mp3StopBuf(m){if(m&&m.src){try{m.src.stop()}catch(_){}m.src=null}}
-function mp3StartBuf(m,rate){mp3StopBuf(m);const c=m.cfg,src=audioCtx.createBufferSource();src.buffer=m.buf;src.loop=true;src.loopStart=c.loopStart||0;src.loopEnd=c.loopEnd||m.buf.duration;src.playbackRate.value=rate;
+function mp3StartBuf(m,rate){mp3StopBuf(m);const c=m.cfg,src=audioCtx.createBufferSource();src.buffer=m.buf;src.loop=!c.once;if(c.once)src.onended=()=>{if(m.src===src)m.finished=true;};src.loopStart=c.loopStart||0;src.loopEnd=c.loopEnd||m.buf.duration;src.playbackRate.value=rate;
   if(!m.gain){m.gain=audioCtx.createGain();m.gain.gain.value=MP3_VOLUME;m.gain.connect(audioOutput());}src.connect(m.gain);src.start(0,mp3Wrap(m,m.pos));m.src=src;m.lastCtxT=audioCtx.currentTime;}
 function mp3Halt(key){const m=mp3[key];if(!m)return;if(m.src&&audioCtx)m.pos=mp3Wrap(m,m.pos+(audioCtx.currentTime-m.lastCtxT)*m.src.playbackRate.value);if(m.el&&!m.el.paused){try{m.el.pause()}catch(_){}}if(m.engine==='el'&&m.el)m.pos=m.el.currentTime;mp3StopBuf(m);}
-function mp3Restart(key){const m=mp3[key];if(!m)return;m.pos=0;try{if(m.el)m.el.currentTime=0}catch(_){}if(m.src&&audioCtx){mp3StopBuf(m);}}
+function mp3Restart(key){const m=mp3[key];if(!m)return;m.finished=false;m.pos=0;try{if(m.el)m.el.currentTime=0}catch(_){}if(m.src&&audioCtx){mp3StopBuf(m);}}
 function mp3PlayEl(m){if(!m.el||m.elBad)return;try{m.el.currentTime=mp3Wrap(m,m.pos)}catch(_){}m.reqT=Date.now();m.elT0=m.el.currentTime;m.elOK=false;const pr=m.el.play();if(pr&&pr.catch)pr.catch(()=>{m.elBad=true});}
 const BASE_DUR={field:60/140/2,field2:60/118/2};
 function mp3LoopCheck(){const m=mp3Cur&&mp3[mp3Cur];if(!m||m.engine!=='el'||!m.el||m.el.paused)return;const c=m.cfg;if(c.loopEnd&&m.el.currentTime>=c.loopEnd){try{m.el.currentTime-= (c.loopEnd-c.loopStart)}catch(_){}}}
 function mp3Tick(){   // MP3の再生開始を確認してから通常BGMを止める。読み込み中は通常BGMを継続。
   const s=currentSong(),want=(!paused&&musicOn&&!document.hidden&&(mode==='game'||mode==='title'||mode==='opening')&&audioCtx)?mp3Key(s):null;
   if(want!==mp3Cur){if(mp3Cur)mp3Halt(mp3Cur);if(want){if(mp3Last&&mp3Last!==want)mp3Prev=mp3Last;mp3Last=want;mp3Release(want,mp3Prev);}mp3Cur=want;if(want){const m=mp3Get(want);if(m){m.started=false;}}}
-  if(!want)return false;const m=mp3Get(want);if(!m)return false;
+  if(!want)return false;const m=mp3Get(want);if(!m)return false;if(m.cfg.once&&m.finished)return true;
   mp3Load(m);
   const rate=Math.max(.5,Math.min(3,BASE_DUR[s]?BASE_DUR[s]/SONGS[s].dur():1));
   if(m.engine==='el'){
