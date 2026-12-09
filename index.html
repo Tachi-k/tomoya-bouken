@@ -866,7 +866,7 @@ demoAudio.addEventListener('ended',()=>{if(demoCredits)desertCreditsMusicDone=tr
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
 function demoBgmCheck(){const want=!cafePreview&&!cafePreviewChip&&mode==='title'&&!window.legendQuiet&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
   demoAudio.loop=!demoCredits;
-  if(demoCredits&&(desertCreditsMusicDone||demoAudio.ended))return;
+  if(demoCredits){const play=musicOn&&!document.hidden&&!demoCredits.end&&!desertCreditsMusicDone;if(!play){if(!demoAudio.paused)demoAudio.pause();return;}if(demoAudio.paused&&Date.now()-demoTryAt>1000){demoTryAt=Date.now();demoAudio.muted=false;try{const p=demoAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}}return;}
   if(want&&demoAudio.paused){const now=Date.now();if(now-demoTryAt>1500){demoTryAt=now;demoAudio.muted=false;try{const pr=demoAudio.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
   else if(!want&&!demoAudio.paused)demoAudio.pause();}
 function stopDemoBgm(){try{demoAudio.pause();demoAudio.currentTime=0}catch(_){}}
@@ -4682,7 +4682,7 @@ function drawLegendCard(t){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=Ma
   x.save();x.globalAlpha=a;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='500 30px Georgia,"Times New Roman",serif';
   const chars=[...LEGEND_TEXT],sp=4,widths=chars.map(ch=>x.measureText(ch).width),tot=widths.reduce((u,v)=>u+v,0)+sp*(chars.length-1);   // 字の あいだを 少し あけて
   let cx=W/2-tot/2;x.textAlign='left';chars.forEach((ch,i)=>{x.fillText(ch,cx,H/2);cx+=widths[i]+sp;});x.restore();}
-function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};desertCreditsMusicDone=false;try{demoAudio.loop=false;demoAudio.currentTime=0}catch(_){}const b=document.getElementById('startBtn');if(b)b.style.display='none';}
+function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};desertCreditsMusicDone=false;window.legendQuiet=false;demoTryAt=0;try{demoAudio.pause();demoAudio.loop=false;demoAudio.currentTime=0;demoAudio.muted=!musicOn;}catch(_){}demoBgmCheck();const b=document.getElementById('startBtn');if(b)b.style.display='none';}
 function endDemoCredits(){demoCredits=null;try{window.legendQuiet=false;stopDemoBgm();if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}carry=null;mode='cover';stage=1;state='play';coverT=0;const b=document.getElementById('startBtn');if(b)b.style.display='none';}catch(_){}return;   // エンドロールの あとは 最初の 表紙（タップで スタート）へ
   if(window.legendQuiet){window.legendQuiet=false;try{demoAudio.currentTime=0}catch(_){}}   // タイトルに もどったら 曲を 最初から
   const b=document.getElementById('startBtn');if(b)b.style.display='block';}
@@ -4694,8 +4694,8 @@ function drawDemoCredits(){const L=creditsDesert(),sy=H+40-demoCredits.t*.9;
   bf.getContext('2d').drawImage(c,0,0);const m=x.getTransform();
   const tw=W*.42,th=H*.42,tx=W*.54,ty=(H-th)/2;
   x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
-  x.drawImage(bf,0,0,c.width,c.height,m.a*tx+m.e,m.d*ty+m.f,m.a*tw,m.d*th);x.restore();
-  x.strokeStyle='#ffffff55';x.lineWidth=2;x.strokeRect(tx,ty,tw,th);
+  if(demoCredits.t>=100)x.drawImage(bf,0,0,c.width,c.height,m.a*tx+m.e,m.d*ty+m.f,m.a*tw,m.d*th);x.restore();
+  if(demoCredits.t>=100){x.strokeStyle='#ffffff55';x.lineWidth=2;x.strokeRect(tx,ty,tw,th);}
   const cx0=W*.27;x.textAlign='center';
   L.forEach((l,i)=>{const y=sy+i*46;if(!l||y<-40||y>H+40)return;const head=i===0||l.startsWith('—');x.globalAlpha=Math.max(0,Math.min(1,(y+30)/90,(H+20-y)/90));
     x.fillStyle=head?'#f3d27a':/^(HERO|PRINCESS|MYSTERY|MUSIC|STAGE|FRIEND|BOSS|GUEST)/.test(l)?'#a9c8ff':'#f2f2f2';x.font=(head?'700 26px ':'500 20px ')+'Georgia,"Hiragino Mincho ProN","Yu Mincho",serif';x.fillText(l,cx0,y);x.globalAlpha=1;});
@@ -4710,7 +4710,7 @@ function drawCredFull(bf,m,L,end){const cv=document.getElementById('credCv');if(
   const port=vh>vw*1.1;let tx,ty,tw,th,cx0,top,bot,sc;
   if(port){tw=vw*.5;th=tw*H/W;tx=(vw-tw)/2;ty=vh*.5+(vh*.5-th)/2;cx0=vw/2;top=0;bot=vh*.5;sc=Math.min(vw/520,1.25);}   // 縦向き：上半分に 文字、下半分の 中に 小さく デモ
   else{tw=Math.min(vw*.36,vh*.56*W/H);th=tw*H/W;tx=vw*.97-tw;ty=(vh-th)/2;cx0=tx/2;top=0;bot=vh;sc=Math.min(vh/H*1.15,(tx*.92)/380,1.4);}
-  g.drawImage(bf,m.e,m.f,m.a*W,m.d*H,tx,ty,tw,th);g.strokeStyle='#ffffff55';g.lineWidth=1.5;g.strokeRect(tx,ty,tw,th);
+  if(demoCredits.t>=100){g.drawImage(bf,m.e,m.f,m.a*W,m.d*H,tx,ty,tw,th);g.strokeStyle='#ffffff55';g.lineWidth=1.5;g.strokeRect(tx,ty,tw,th);}
   const gap=46*sc,sy=bot+40*sc-demoCredits.t*.9*sc;g.textAlign='center';g.textBaseline='alphabetic';
   L.forEach((l,i)=>{const y=sy+i*gap;if(!l||y<top-40||y>bot+40)return;const head=i===0||l.startsWith('—');g.globalAlpha=Math.max(0,Math.min(1,(y-top+20*sc)/(80*sc),(bot+10-y)/(80*sc)));
     g.fillStyle=head?'#f3d27a':/^(HERO|PRINCESS|MYSTERY|MUSIC|STAGE|FRIEND|BOSS|GUEST)/.test(l)?'#a9c8ff':'#f2f2f2';let fs=(head?26:20)*sc;const fam='Georgia,"Hiragino Mincho ProN","Yu Mincho",serif',wt=head?'700 ':'500 ';g.font=wt+fs+'px '+fam;
