@@ -861,8 +861,12 @@ openingAudio.addEventListener('ended',()=>{openingBgmOn=false});
 // デモ画面（タイトル）の BGM（本格サウンドの 2面の曲を くりかえし）。オープニングの 曲が 終わってから 流す。ゲームが はじまったら 止めて 頭に もどす
 const demoAudio=new Audio('audio/bgm-demo-v2.mp3');demoAudio.preload='auto';demoAudio.loop=true;demoAudio.volume=MP3_VOLUME;
 let demoTryAt=0;
+let desertCreditsMusicDone=false;
+demoAudio.addEventListener('ended',()=>{if(demoCredits)desertCreditsMusicDone=true;});
 function primeDemoBgm(){try{demoAudio.muted=true;const pr=demoAudio.play();if(pr&&pr.then)pr.then(()=>{demoAudio.pause();demoAudio.currentTime=0;demoAudio.muted=!musicOn}).catch(()=>{demoAudio.muted=!musicOn});}catch(_){}}   // iPhone：表紙の タップで 再生を ゆるしてもらう
 function demoBgmCheck(){const want=!cafePreview&&!cafePreviewChip&&mode==='title'&&!window.legendQuiet&&document.getElementById('rankBox').hidden&&!xmasIntro&&musicOn&&!document.hidden&&!openingBgmOn&&!(typeof endSong!=='undefined'&&endSong.on);
+  demoAudio.loop=!demoCredits;
+  if(demoCredits&&(desertCreditsMusicDone||demoAudio.ended))return;
   if(want&&demoAudio.paused){const now=Date.now();if(now-demoTryAt>1500){demoTryAt=now;demoAudio.muted=false;try{const pr=demoAudio.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}}
   else if(!want&&!demoAudio.paused)demoAudio.pause();}
 function stopDemoBgm(){try{demoAudio.pause();demoAudio.currentTime=0}catch(_){}}
@@ -4678,7 +4682,7 @@ function drawLegendCard(t){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=Ma
   x.save();x.globalAlpha=a;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='500 30px Georgia,"Times New Roman",serif';
   const chars=[...LEGEND_TEXT],sp=4,widths=chars.map(ch=>x.measureText(ch).width),tot=widths.reduce((u,v)=>u+v,0)+sp*(chars.length-1);   // 字の あいだを 少し あけて
   let cx=W/2-tot/2;x.textAlign='left';chars.forEach((ch,i)=>{x.fillText(ch,cx,H/2);cx+=widths[i]+sp;});x.restore();}
-function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};try{demoAudio.currentTime=0}catch(_){}const b=document.getElementById('startBtn');if(b)b.style.display='none';}
+function startDemoCredits(){tbc=null;carry=null;stopEndSong();startDemo();demoCredits={t:0};desertCreditsMusicDone=false;try{demoAudio.loop=false;demoAudio.currentTime=0}catch(_){}const b=document.getElementById('startBtn');if(b)b.style.display='none';}
 function endDemoCredits(){demoCredits=null;try{window.legendQuiet=false;stopDemoBgm();if(mp3Cur){mp3Halt(mp3Cur);mp3Cur=null;}carry=null;mode='cover';stage=1;state='play';coverT=0;const b=document.getElementById('startBtn');if(b)b.style.display='none';}catch(_){}return;   // エンドロールの あとは 最初の 表紙（タップで スタート）へ
   if(window.legendQuiet){window.legendQuiet=false;try{demoAudio.currentTime=0}catch(_){}}   // タイトルに もどったら 曲を 最初から
   const b=document.getElementById('startBtn');if(b)b.style.display='block';}
