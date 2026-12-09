@@ -1614,6 +1614,20 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
     if(c.rest>0)c.rest--;else{b.x+=c.dir*.85;c.t++;if(b.x<c.min||b.x>c.max){c.dir*=-1;c.rest=90;}else if(c.t%900===450)c.rest=120;}
     const riding=p.on&&Math.abs(p.y+p.h-b.y)<1&&p.x+p.w>prev&&p.x<prev+b.w;if(riding)p.x+=b.x-prev;
     for(const it of items)if(it.camel===b){it.x=b.x+b.w/2;it.baseY=b.y-34;}}
+  // ソラ姫が、通り過ぎた未取得の機密文書を知らせる。
+  const docPc=p.x+p.w/2;
+  if(mode==='game'&&state==='play'){
+    const seen=d.docSeen||(d.docSeen={}),hinted=d.docHinted||(d.docHinted={});
+    for(const it of items){
+      if(it.type!=='doc'||d.got.includes(it.docId))continue;
+      const id=it.docId||'sand';
+      if(Math.abs(docPc-it.x)<130)seen[id]=true;
+      if(comp&&!comp.dead&&seen[id]&&docPc-it.x>180&&!hinted[id]&&comp.sayT<=0){
+        compSay('トモヤ、機密文書 さっき あったよ！',190);
+        hinted[id]=true;break;
+      }
+    }
+  }
   // 謎の人物
   const pc=p.x+p.w/2;
   for(const s of d.strangers){
