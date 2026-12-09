@@ -1627,7 +1627,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
       const id=it.docId||'sand';
       if(Math.abs(docPc-it.x)<130)seen[id]=true;
       if(comp&&!comp.dead&&seen[id]&&docPc-it.x>180&&!hinted[id]&&comp.sayT<=0){
-        compSay('トモヤ、機密文書 さっき あったよ！',190);
+        compSay('トモヤ、機密文書 さっき あったよ！',360);banner('機密文書を 取り忘れているよ！','さっきの 場所へ 引き返そう！',300);sound('treasure');
         hinted[id]=true;break;
       }
     }
@@ -1661,7 +1661,7 @@ function desertSafe(p){if(!desert||!desertOut())return false;const g=desert.stra
 const COMP_CALL='トモヤ';
 const COMP_CROSS=['トモヤ、どこ行くの？','あれ？ わすれもの？','こっちじゃないの？','まって、トモヤ！','ふふっ、すれちがい！','トモヤ、まいごに ならないでね！'];
 let comp=null;
-function compSay(text,t=150){if(comp){comp.say=text;comp.sayT=t;comp.sayWin=text.length>7;}}   // 長い セリフは セリフ窓、短い ひとことは ふきだし
+function compSay(text,t=150){if(comp){if(comp.sayT>0&&comp.say&&comp.say.includes('機密文書 さっき')&&!text.includes('機密文書 さっき'))return;comp.say=text;comp.sayT=t;comp.sayWin=text.length>7;}}   // 長い セリフは セリフ窓、短い ひとことは ふきだし
 function compSupport(cx,foot){return platforms.some(b=>!b.gone&&!b.camel&&cx>=b.x&&cx<=b.x+b.w&&Math.abs(b.y-foot)<4)}
 function compGroundAt(cx){let best=null;for(const b of platforms){if(b.gone||b.camel||b.dz==='mover')continue;if(cx>=b.x+4&&cx<=b.x+b.w-4&&(best===null||b.y>best))best=b.y;}return best;}   // その 場所の いちばん 下の 足場（地面）
 function compRevive(text){const p=player,side=-(p.facing||1),pf=p.y+p.h;   // 主人公の そばの、ちゃんと 足場の ある 場所に 立つ
