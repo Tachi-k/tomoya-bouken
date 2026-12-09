@@ -4842,7 +4842,7 @@ let idleHero=null,idleFrames=0,idleDodge=false;
 function update(){try{
   const p=player;
   if(idleHero!==p){idleHero=p;idleFrames=0;}
-  if(mode!=='game'||state!=='play'||paused||inBasement||arenaOn||p.hole||p.climb||p.seated||p.bathing||keys.left||keys.right||keys.jump||padJump||keys.crouch||digHold||interactDig){idleFrames=0;}
+  if(mode!=='game'||state!=='play'||paused||desertIntro||inBasement||arenaOn||p.hole||p.climb||p.seated||p.bathing||keys.left||keys.right||keys.jump||padJump||keys.crouch||digHold||interactDig){idleFrames=0;}
   else idleFrames=Math.min(300,idleFrames+1);
   idleDodge=idleFrames>=300;
   updateFrame();
