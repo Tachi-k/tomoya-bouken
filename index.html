@@ -4839,8 +4839,9 @@ function finishVictoryFlight(){
 // ===== 更新 =====
 let interactDig=false;
 let idleHero=null,idleFrames=0,idleDodge=false,idleDuckWas=false;
-function idleExclaim(p,line){
-  popup(p.x+p.w/2,p.y-18,line,'#fff',13,42);
+function idleExclaim(p,lines){
+  const line=lines[Math.floor(Math.random()*lines.length)];
+  popup(p.x+p.w/2,p.y-12,line,'#fff',13,48);
 }
 function update(){try{
   const p=player;
@@ -5061,7 +5062,7 @@ if(p.moveLock>0){if(!keys.left&&!keys.right)p.moveLock=0;else{p.moveLock--;p.vx=
 // 足場から落ち始めて少しの間はまだ跳べる（崖のぎりぎりで押し遅れても落ちにくい）
 if(insideHouse&&inBasement&&roomKind==='village'&&(keys.jump||padJump)){p.jumpLock=true;p.jumpBuf=0;}   // お店や 家の中では ジャンプしない（⬆は 注文・話す・出入りだけ）
 if(p.jumpLock&&!(keys.jump||padJump))p.jumpLock=false;   // 家の出入りに使ったジャンプボタンは、はなすまで ジャンプしない
-if(idleDodge&&p.crouching&&!idleDuckWas)idleExclaim(p,'おっと！');
+if(idleDodge&&p.crouching&&!idleDuckWas)idleExclaim(p,['ヤバッ！','おっと！','あぶなっ！']);
 idleDuckWas=idleDodge&&!!p.crouching;
 const idleJump=idleDodge&&p.on&&!p.crouching&&!p.kickT&&!p.hole&&!p.climb&&(
   enemies.some(e=>e.alive&&!e.trapHole&&Math.abs(e.x+e.w/2-(p.x+p.w/2))<85&&e.y+e.h>p.y-15&&e.y<p.y+p.h+8)||
@@ -5074,7 +5075,7 @@ if(bossIntroLong()){p.vx=0;p.jumpBuf=0;}else if((jumpIn||(assist&&p.jumpBuf>0))&
   // 走りながら跳ぶと遠くまで（runJump）。その場でも、走りながら（横ジャンプ）でも、空中で もう一回跳べる（二段ジャンプ）
   const moving=keys.left||keys.right;p.runJump=assist&&moving;p.standJump=assist&&!moving;p.jumpRunRatio=moving?Math.max(0,Math.min(1,(Math.abs(p.vx)/4.4-1)/.40)):0;p.doubleUsed=false;
   p.fromPad=platforms.some(b=>b.cloudPad&&Math.abs(p.y+p.h-b.y)<3&&p.x+p.w>b.x&&p.x<b.x+b.w);   // 雲の台の上から跳んだか
-  p.canCut=assist&&!idleJump;if(idleJump)idleExclaim(p,'よいしょ！');if(assist)jumpDust(p);sound('jump');}
+  p.canCut=assist&&!idleJump;if(idleJump)idleExclaim(p,['エイッ！','ヨイショ！','ヤバッ！']);if(assist)jumpDust(p);sound('jump');}
 else if(assist&&jumpPressed&&!p.on&&!p.hole&&!p.climb&&!p.doubleUsed){   // 二段ジャンプ：落ちている とちゅうでも 1回 跳べる（入力を 確実に）
   p.vy=p.runJump?-12.5:-14;   // 横ジャンプからの二段ジャンプは、少しだけ低め
   p.doubleUsed=true;p.flipT=FLIP_FRAMES;p.flipDir=p.facing<0?-1:1;p.jumpBuf=0;p.jumping=true;tone(720,.12,'square',.06,0,1180);
@@ -6993,7 +6994,7 @@ function draw(){
   else if(cafeDancing()&&p.on&&!p.walking&&!(cafe&&cafe.drink)){const m=danceMove(0),cx=p.x+p.w/2,fy=p.y+p.h;x.save();x.translate(cx+m.dx,fy+m.dy);x.rotate(m.rot);x.translate(-cx,-fy);drawScaled(cx,fy,()=>drawHero(p.x,p.y,m.face||p.facing,m.arms?'jump':'front',0),true);x.restore();}   // 喫茶店：曲に あわせて おどる
   else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on)drawScaled(cx,fy,()=>drawFlipHero(p),true);else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
   x.globalAlpha=1;
-  if(idleDodge&&mode==='game'&&state==='play'&&!paused&&!inBasement&&!arenaOn){x.save();x.font='bold 12px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#333';x.fillStyle='#fff';const iy=p.y+p.h-heroLookH(p.crouching)-22;x.strokeText('早く動かして！',p.x+p.w/2,iy);x.fillText('早く動かして！',p.x+p.w/2,iy);x.restore();}
+  if(idleDodge&&mode==='game'&&state==='play'&&!paused&&!inBasement&&!arenaOn){x.save();x.font='bold 12px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#333';x.fillStyle='#fff';const iy=p.y+p.h-heroLookH(p.crouching)-22;const cx=p.x+p.w/2,bw=x.measureText('早く動かして！').width+16;x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=1.5;x.beginPath();x.roundRect(cx-bw/2,iy-12,bw,20,6);x.fill();x.stroke();x.beginPath();x.moveTo(cx-5,iy+8);x.lineTo(cx,iy+14);x.lineTo(cx+5,iy+8);x.fill();x.stroke();x.fillStyle='#333';x.fillText('早く動かして！',cx,iy+2);x.restore();}
   if(insideHouse&&onsen)drawOnsenFront();
   if(inBasement&&roomKind==='cafe'&&cafe)drawCafeFront();   // お湯と 手前の岩（Tomoyaの体を かくす）
   if((stage===1&&!inBasement)||inTemple())drawBalloon('front');
