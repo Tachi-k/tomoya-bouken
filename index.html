@@ -1627,7 +1627,7 @@ function updateDesert(p){const d=desert;if(!d)return;d.t++;
       const id=it.docId||'sand';
       if(Math.abs(docPc-it.x)<130)seen[id]=true;
       if(comp&&!comp.dead&&seen[id]&&docPc-it.x>180&&!hinted[id]&&comp.sayT<=0){
-        compSay('トモヤ、機密文書 さっき あったよ！',360);banner('機密文書を 取り忘れているよ！','さっきの 場所へ 引き返そう！',300);sound('treasure');
+        compSay('トモヤ、機密文書 さっき あったよ！',360);sound('treasure');
         hinted[id]=true;break;
       }
     }
@@ -1785,12 +1785,12 @@ function updateCompanion(p){
   comp.rel=rel;
 }
 function drawCompanion(){if(!comp)return;const cx=comp.x+17,foot=comp.y+42,pose=comp.dead>0?'jump':comp.duck>0&&comp.on?'crouch':!comp.on?'jump':comp.walking?'walk':'front';
-  if(comp.dead>0){x.save();x.globalAlpha=Math.min(1,comp.dead/40);x.translate(cx,foot-20);x.rotate((80-comp.dead)*.15);x.translate(-cx,-foot+20);drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,'jump',0),true);x.restore();if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable()))drawSayBubble(cx,comp.say,foot-175);return;}
+  if(comp.dead>0){x.save();x.globalAlpha=Math.min(1,comp.dead/40);x.translate(cx,foot-20);x.rotate((80-comp.dead)*.15);x.translate(-cx,-foot+20);drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,'jump',0),true);x.restore();if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable())&&!comp.say.includes('機密文書 さっき'))drawSayBubble(cx,comp.say,foot-175);return;}
   if(comp.hover){const t=Date.now()*.01;x.globalAlpha=.8;for(let k=0;k<4;k++){const sx=cx+Math.sin(t+k*1.7)*16,sy=foot+4+Math.abs(Math.sin(t*.7+k))*8;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(sx-1,sy-4,2,8);x.fillRect(sx-4,sy-1,8,2);}x.globalAlpha=1;}   // 浮いている ときの キラキラ
   if(comp.spin>0){x.save();const cy=foot-26;x.translate(cx,cy);x.rotate(comp.facing*(26-comp.spin)/26*Math.PI*2);x.translate(-cx,-cy);}   // 二段ジャンプの くるっと 回転
   drawScaled(cx,foot,()=>drawPartner(cx-17,foot-46,comp.facing,x,comp.spin>0?'crouch':pose,comp.spin>0?0:comp.walking?comp.stride:0),true);   // 二段ジャンプで 回る ときは しゃがみの 絵（プレイヤーの 姫と 同じ）
   if(comp.spin>0){x.restore();x.globalAlpha=.7;for(let k=0;k<3;k++){const a=Date.now()*.02+k*2.1;x.fillStyle=k%2?'#ff9ad5':'#fff6b0';x.fillRect(cx+Math.cos(a)*30-2,foot-40+Math.sin(a)*30-2,4,4);}x.globalAlpha=1;}
-  if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable()))drawSayBubble(cx,comp.say,foot-175);}
+  if(comp.say&&comp.sayT>0&&(!comp.sayWin||!talkWinUsable())&&!comp.say.includes('機密文書 さっき'))drawSayBubble(cx,comp.say,foot-175);}
 function collectDoc(it){const d=desert;if(!d)return;const id=it.docId||'sand';if(!d.got.includes(id))d.got.push(id);
   score+=1000;sound('treasure');boom(it.x,it.y,30,['#fff3d6','#ffdf50','#d0302a'],6);
   popup(it.x,it.y-40,'機密文書 '+d.got.length+'/3  +1000','#fff3c0',26,120);
@@ -2033,7 +2033,7 @@ function drawDesertPits(){   // 崖（地面の きれめ）を 暗い 谷に �
 const TALK_PRINCESS='ソラ姫';
 (function(){const css=document.createElement('style');css.textContent=`#talkWin{position:fixed;z-index:30;display:none;align-items:center;gap:12px;box-sizing:border-box;padding:10px 14px;border:3px solid #d8b04a;border-radius:14px;background:rgba(22,16,52,.93);color:#f6efff;font:700 17px/1.45 system-ui,-apple-system,'Hiragino Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
 #talkWin.over{background:rgba(22,16,52,.78)}#talkWin.band{padding:2px 8px;gap:6px;font-size:14px;line-height:1.25;border-width:2px;border-radius:10px}#talkWin.band .tw-face{flex-basis:28px;height:28px;border-width:1.5px}#talkWin.band .tw-body{display:flex;align-items:center;gap:6px;min-width:0}#talkWin.band .tw-name{font-size:10px;margin:0;flex:0 0 auto}#talkWin.band .tw-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}#talkWin .tw-face{flex:0 0 54px;height:54px;border-radius:50%;border:2px solid #d8b04a;background:#0b0a1c center top/100% auto no-repeat;overflow:hidden}
-#talkWin .tw-name{display:inline-block;margin-bottom:2px;padding:0 8px;border-radius:6px;background:#d8b04a;color:#1a143a;font-size:13px;font-weight:900}#talkWin .tw-text{min-height:1.4em}`;document.head.appendChild(css);
+#talkWin .tw-name{display:inline-block;margin-bottom:2px;padding:0 8px;border-radius:6px;background:#d8b04a;color:#1a143a;font-size:13px;font-weight:900}#talkWin .tw-text{min-height:1.4em}#talkWin.docHint{border-color:#ffdc55;background:#302040;box-shadow:0 0 12px #ffcf55;font-size:18px}#talkWin.docHint .tw-text{color:#fff0a0;font-weight:900;white-space:normal;overflow:visible}`;document.head.appendChild(css);
   const d=document.createElement('div');d.id='talkWin';d.innerHTML='<div class="tw-face"></div><div class="tw-body"><div class="tw-name"></div><div class="tw-text"></div></div>';document.body.appendChild(d);})();
 const TALK_FACE_STRANGER="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54"><rect width="54" height="54" fill="#140f30"/><path d="M8 54 Q10 22 27 8 Q44 22 46 54Z" fill="#1c2050"/><ellipse cx="27" cy="30" rx="12" ry="12" fill="#06050f"/><path d="M17 29 L25 27 L24 30Z M37 29 L29 27 L30 30Z" fill="#bffcff"/><rect x="16" y="34" width="22" height="8" fill="#262638"/><circle cx="34" cy="7" r="3" fill="#e2b850"/></svg>')+"\")";
 let talkLast='';
@@ -2045,12 +2045,14 @@ function updateTalkWin(){const el=document.getElementById('talkWin');if(!el)retu
   if(mode==='game'&&desert&&desertOut()&&(state==='play'||state==='goal')&&!desertIntro){
     if(desert.strangerSay){who='？？？';text=desert.strangerSay;}
     else if(comp&&comp.say&&comp.sayT>0&&comp.sayWin){who=TALK_PRINCESS;text=comp.say;}}
-  if(!text||!talkWinUsable()){if(el.style.display!=='none')el.style.display='none';talkLast='';return;}
+  const docHint=!!text&&text.includes('機密文書 さっき');el.classList.toggle('docHint',docHint);
+  if(!text||(!docHint&&!talkWinUsable())){if(el.style.display!=='none')el.style.display='none';talkLast='';return;}
   const key=who+'|'+text;if(key!==talkLast){talkLast=key;el.querySelector('.tw-name').textContent=who;el.querySelector('.tw-text').textContent=text;
     el.querySelector('.tw-face').style.backgroundImage=who==='？？？'?TALK_FACE_STRANGER:"url('img/princess/front.png')";}
   const r=gameRect(),vw=window.innerWidth,vh=window.innerHeight,portrait=vh>vw;
   el.style.display='flex';
-  if(portrait&&vh-r.bottom>110){el.classList.remove('over');el.classList.remove('band');el.style.left=(r.left+8)+'px';el.style.width=(r.width-16)+'px';el.style.top=(r.bottom+8)+'px';el.style.bottom='';}
+  if(docHint&&!talkWinUsable()){el.classList.remove('band','over');el.style.left=Math.max(8,r.left+8)+'px';el.style.width=Math.min(vw-16,r.width-16)+'px';el.style.top=Math.max(4,r.top+8)+'px';el.style.bottom='';}
+  else if(portrait&&vh-r.bottom>110){el.classList.remove('over');el.classList.remove('band');el.style.left=(r.left+8)+'px';el.style.width=(r.width-16)+'px';el.style.top=(r.bottom+8)+'px';el.style.bottom='';}
   else{el.classList.add('band');el.classList.remove('over');let right=vw-10;for(const b of document.querySelectorAll('.topbtns > *')){const q=b.getBoundingClientRect();if(q.width>0&&q.top<r.top)right=Math.min(right,q.left-10);}const left=Math.max(8,r.left-60);el.style.left=left+'px';el.style.width=Math.max(200,right-left)+'px';el.style.top=Math.max(4,(r.top-el.offsetHeight)/2)+'px';el.style.bottom='';}}   // 横画面は ゲーム画面の 上の すきま
 setInterval(updateTalkWin,60);
 function drawDesertWorld(){drawDesertPits();   // 地面より うしろ（ゲル・岩山・すわった ラクダ）
