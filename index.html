@@ -876,6 +876,7 @@ function updateItems(p){for(const it of items){it.t--;if(it.float){it.y=it.baseY
 
 // MP3の共通音量。HTML AudioとWeb Audioで同じ値を使う。
 const MP3_VOLUME=.2;
+const CHIP_BGM_LEVEL=.5;
 
 // ===== 効果音 =====
 // ステージクリアのジングルはBGMの種類にかかわらず1回だけ再生する。
@@ -1053,7 +1054,7 @@ function audioOutput(){
 let bgmBus=null,bgmNext=0,noiseBuf=null;
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function bus(){
-  if(!bgmBus&&audioCtx){bgmBus=audioCtx.createGain();bgmBus.gain.value=musicOn?1:0;bgmBus.connect(audioOutput());
+  if(!bgmBus&&audioCtx){bgmBus=audioCtx.createGain();bgmBus.gain.value=musicOn?CHIP_BGM_LEVEL:0;bgmBus.connect(audioOutput());
     // ホールのような残響（壮大さ用）
     try{const conv=audioCtx.createConvolver(),len=Math.floor(audioCtx.sampleRate*2.4),ir=audioCtx.createBuffer(2,len,audioCtx.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}conv.buffer=ir;const rg=audioCtx.createGain();rg.gain.value=.3;bgmBus.connect(conv);conv.connect(rg);rg.connect(audioOutput())}catch(_){}}
   return bgmBus}
@@ -7959,7 +7960,7 @@ function setMusic(on){
   mb.classList.toggle('off',!on);
   mb.setAttribute('aria-label',on?'音をミュート':'音をオン');
   try{localStorage.setItem('skyhop-music',on?'on':'off')}catch(_){}
-  if(bgmBus&&audioCtx)bgmBus.gain.setTargetAtTime(on?1:0,audioCtx.currentTime,.02);
+  if(bgmBus&&audioCtx)bgmBus.gain.setTargetAtTime(on?CHIP_BGM_LEVEL:0,audioCtx.currentTime,.02);
 }
 mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();setMusic(!musicOn)});
 setMusic(musicOn);
