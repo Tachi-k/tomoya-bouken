@@ -314,6 +314,26 @@ html:has(body.attract),body.attract,body.credits,body.attract #stage,body.attrac
   body.attract:not(.credits) #startBtn{top:calc(50dvh + 5.6vw - 26px)!important}}   /* 縦向きの デモは 横幅いっぱい（左右が 切れない 大きさ） */
 #credCv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:4;display:none;pointer-events:none;background:#000}
 body.credfull #credCv{display:block}
+
+/* ポーズメニュー（再開・最初から・音量・タイトルへ） */
+#pauseMenu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,10,.55)}
+#pauseMenu[hidden],#pauseMenu [hidden]{display:none!important}
+#pauseMenu .rk-panel{width:min(360px,92vw);padding:14px 16px}
+#pauseMenu h2{margin:0;font:900 34px system-ui;letter-spacing:.12em;color:#ffd45a;text-shadow:0 2px 0 #0008}
+#pauseMenu .pm-score{font:700 15px system-ui;color:#cfd8ea;margin:2px 0 12px}
+#pauseMenu .pm-list{display:grid;gap:10px}
+#pauseMenu .pm-btn{width:100%;height:52px;border-radius:14px;border:2px solid #fff;font:900 19px system-ui;color:#fff;cursor:pointer;background:linear-gradient(#6a8ae0,#2f4a9a);box-shadow:0 3px 0 #0a1a50;touch-action:manipulation}
+#pauseMenu .pm-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1a50}
+#pauseMenu .pm-go{background:linear-gradient(#fff6b0,#ffd23a 50%,#e0a010);color:#3a2000;box-shadow:0 3px 0 #9a6a10}
+#pauseMenu .pm-red{background:linear-gradient(#ff8a9a,#e23a4a);box-shadow:0 3px 0 #8a1020}
+#pauseMenu .pm-vol{display:grid;grid-template-columns:auto 44px 1fr 44px 2.4em;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;background:#ffffff18;font:800 16px system-ui;text-align:left}
+#pauseMenu .pm-vol button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#ffffff26;color:#fff;font:900 22px system-ui;cursor:pointer;touch-action:manipulation}
+#pauseMenu .pm-vol input{width:100%;min-width:0;margin:0;padding:0;border:0;background:none;height:28px;accent-color:#ffd45a}
+#pauseMenu .pm-vol b{text-align:right}
+#pauseMenu .pm-ask p{font:900 20px/1.5 system-ui;margin:8px 0 14px}
+#pauseMenu .pm-ask .pm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-height:520px){#pauseMenu .rk-panel{width:min(560px,92vw);padding:10px 14px}#pauseMenu h2{font-size:24px}#pauseMenu .pm-score{margin:0 0 6px;font-size:13px}
+  #pauseMenu .pm-list{grid-template-columns:1fr 1fr;gap:8px}#pauseMenu .pm-btn{height:44px;font-size:17px}#pauseMenu .pm-vol,#pmTitle{grid-column:1/-1}#pauseMenu .pm-vol{padding:3px 10px}#pauseMenu .pm-vol button{width:38px;height:38px}}
 </style></head><body>
 <div id="stage">
 <canvas id="game" width="960" height="540"></canvas>
@@ -327,6 +347,7 @@ body.credfull #credCv{display:block}
 <div id="songInfo" hidden><div class="si-note">♪ NOW PLAYING　「雪原の気球」</div><div class="si-text">この曲は <b>Spotify</b>・<b>Apple Music</b>・<b>Amazon Music</b> で配信中！</div><a id="songLink" href="https://open.spotify.com/album/7H9VZET3hQNey5RYqa4HFk" target="_blank" rel="noopener">Spotifyで聴く ▶</a><button id="videoBtn" type="button">🎬 動画を見る</button></div>
 <div id="rankBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="rankX" aria-label="とじる">✕</button><h2>🏆 みんなのランキング TOP10</h2><ol id="rankList"></ol><div class="rk-msg" id="rankMsg"></div><div class="rk-btns rk-sticky"><button type="button" class="rk-ok" id="rankClose">とじる</button></div></div></div>
 <div id="nameBox" hidden><div class="rk-panel"><h2 id="nameTitle">ランキング入り！</h2><div class="rk-msg" id="nameMsg"></div><div class="rk-row"><input id="nameInput" type="text" maxlength="8" placeholder="なまえ（8文字まで）" autocomplete="nickname" enterkeyhint="done"><button type="button" id="nameDice" aria-label="ほかの名前にする" title="ほかの名前にする">🎲</button></div><div class="rk-tip">そのまま登録しても、自由に書きかえてもOK！</div><div class="rk-btns"><button type="button" class="rk-no2" id="nameSkip">登録しない</button><button type="button" class="rk-ok" id="nameOk">登録する</button></div></div></div>
+<div id="pauseMenu" hidden role="dialog" aria-modal="true" aria-labelledby="pmHead"><div class="rk-panel"><h2 id="pmHead">PAUSE</h2><div class="pm-score" id="pmScore"></div><div id="pmMain" class="pm-list"><button type="button" class="pm-btn pm-go" id="pmResume">▶ ゲームを再開</button><button type="button" class="pm-btn" id="pmRestart">↺ 最初からやり直す</button><div class="pm-vol" role="group" aria-label="音量設定"><span>🔊 音量</span><button type="button" id="pmVolDown" aria-label="音量を下げる">−</button><input type="range" id="pmVol" min="0" max="10" step="1" value="10" aria-label="音量"><button type="button" id="pmVolUp" aria-label="音量を上げる">＋</button><b id="pmVolNum">10</b></div><button type="button" class="pm-btn pm-red" id="pmTitle">🏠 タイトル画面に戻る</button></div><div id="pmAsk" class="pm-ask" hidden><p id="pmAskText"></p><div class="pm-row"><button type="button" class="pm-btn pm-red" id="pmYes">はい</button><button type="button" class="pm-btn" id="pmNo">いいえ</button></div></div></div></div>
 <div id="howBox" hidden><div class="rk-panel"><button type="button" class="rk-x" id="howX" aria-label="とじる">✕</button><h2>📖 あそびかた</h2><section class="how-page" data-p="0"><h3>🏃 うごかしかた</h3><ul><li>◀ ▶ で 歩く</li><li>⬆ジャンプ で ジャンプ</li><li>⬇しゃがむ を 押している間 しゃがむ（大砲の弾を よける）</li><li>ジャンプ中に もう一度 おすと 二段ジャンプ（空中なら いつでも OK）</li><li>⛏掘る で 向いている方に 穴を掘る。1回 タップするだけで すぐに 穴が 完成</li></ul></section><section class="how-page" data-p="1" hidden><h3>👾 敵の たおしかた</h3><ul><li>上から ふむ</li><li>穴に 落として、もう一度 ⛏掘る で 埋める</li><li>まとめて 埋めると 得点アップ！</li><li>1つの 穴に 入るのは 4匹まで。いっぱいに なったら 埋めよう</li><li>自分が 穴の中に いるときに 敵が 落ちてくると ミス</li></ul></section><section class="how-page" data-p="2" hidden><h3>💎 お宝と ハート</h3><ul><li>キラキラ光る 地面を 掘ると お宝</li><li>コインは お店で 使える。100枚ごとに ボーナス点</li><li>ハートで ライフ+1（5つまで。喫茶店の のみものは 7つまで）</li><li>大砲は 予告の 高さを 見て よけよう</li></ul></section><section class="how-page" data-p="3" hidden><h3>👑 モグラ大王の たおしかた</h3><ul><li>大王の 通り道で ⛏掘る を 1回 → 穴が できる</li><li>大王が 落ちて 目を回したら ⬆ジャンプで 頭を ふむ！</li><li>1回 ふめば 勝ち！</li><li>岩と 体当たりに 気をつけて</li></ul><button type="button" class="how-boss" id="howBoss">🎨 絵で 見る</button><button type="button" class="how-boss how-prac" id="howPrac">🎮 よわよわ大王で れんしゅう</button></section><section class="how-page" data-p="4" hidden><h3>🎁 ボーナスと ひみつ</h3><ul><li>1面：大きな 崖を いったん こえてから、もどって 崖に 飛びこむと ボーナス画面（コインの雨）</li><li>2面：スタートから 左へ 進むと 空から ロープが おりてくる。ジャンプして つかまると 雲の上の ボーナスステージ</li><li>地下の 隠し部屋も あるよ。いろんな ところを 掘ってみよう！</li></ul></section><section class="how-page" data-p="5" hidden><h3>🔁 クリアしたあと</h3><ul><li>1周目：Tomoyaが ソラ姫を 助けに行く</li><li>2周目：ソラ姫が Tomoyaを 助けに行く（大王は よわめ）</li><li>3周目から ふたりが 交代で ぼうけん</li><li>スコアと ハートは 次の周へ そのまま 持ちこせる</li></ul></section><div class="how-nav"><button type="button" id="howPrev" aria-label="まえのページ">◀ まえ</button><span id="howNo">1 / 6</span><button type="button" id="howNext" aria-label="つぎのページ">つぎ ▶</button></div></div></div>
 <div id="videoBox" hidden><div class="vb-inner"><button id="videoClose" type="button" aria-label="とじる">✕</button><div class="vb-frame"></div></div></div>
 <div class="topbtns"><div id="bgmSwitch" role="group" aria-label="BGMの種類"><span>♫ BGMをえらぶ</span><button type="button" data-bgm="chip" aria-pressed="false" title="ピコピコ音のレトロなBGM">ファミコン風</button><button type="button" data-bgm="mp3" aria-pressed="true" title="楽器の音で作った豪華なBGM">本格サウンド</button></div><button id="how" aria-label="あそびかた">📖</button><button id="pracExit" aria-label="れんしゅうを やめる">✕</button><button id="rank" aria-label="ランキング" hidden>🏆</button><button id="music" aria-label="サウンド">🎵</button><button id="fs" aria-label="全画面">⛶</button></div>
@@ -374,6 +395,15 @@ body.credfull #credCv{display:block}
   </section>
 </dialog>
 <script>
+// ===== 音量（ポーズメニューの 音量設定。0〜10 の 11段階。次回も 保持） =====
+const VOL_KEY='tomoya-volume';let masterVol=1;try{const v=localStorage.getItem(VOL_KEY);if(v!==null&&+v>=0&&+v<=10)masterVol=Math.round(+v)/10}catch(_){}
+// <audio>や<video>の volume は「ゲームが 決めた 大きさ × 音量設定」で 鳴らす（読むと ゲームが 決めた 大きさが かえる）
+const mediaVol=(()=>{const P=HTMLMediaElement.prototype,dv=Object.getOwnPropertyDescriptor(P,'volume'),dm=Object.getOwnPropertyDescriptor(P,'muted'),base=new WeakMap(),mute=new WeakMap(),els=new Set();
+  const apply=el=>{els.add(el);const b=base.has(el)?base.get(el):1;try{dv.set.call(el,Math.max(0,Math.min(1,b*masterVol)))}catch(_){}try{dm.set.call(el,!!mute.get(el)||masterVol===0)}catch(_){}};   // 0のときは ミュート（iPhoneは volume が きかないので）
+  Object.defineProperty(P,'volume',{configurable:true,enumerable:dv.enumerable,get(){return base.has(this)?base.get(this):dv.get.call(this)},set(v){base.set(this,+v);apply(this)}});
+  Object.defineProperty(P,'muted',{configurable:true,enumerable:dm.enumerable,get(){return mute.has(this)?mute.get(this):dm.get.call(this)},set(v){mute.set(this,!!v);apply(this)}});
+  const play=P.play;P.play=function(){if(!els.has(this)){if(!mute.has(this))mute.set(this,dm.get.call(this));apply(this);}return play.apply(this,arguments)};
+  return{applyAll(){for(const el of els)apply(el)}};})();
 // ===== 読みこみ待ち：絵と音楽がそろうまで「ロード中」でゲームを止める =====
 const ALL_IMG=[];
 (function(){const _I=window.Image;function GImage(w,h){const im=arguments.length?new _I(w,h):new _I();ALL_IMG.push(im);
@@ -1015,7 +1045,7 @@ let masterGain=null;
 function audioOutput(){
   if(!masterGain){
     masterGain=audioCtx.createGain();
-    masterGain.gain.value=musicOn?1:0;
+    masterGain.gain.value=musicOn?masterVol:0;
     masterGain.connect(audioCtx.destination);
   }
   return masterGain;
@@ -7735,8 +7765,39 @@ function setPause(on){if(on&&!canPause())return;if(paused===on)return;if(!on&&ho
 paused=on;clearInput();if(!on)howto=false;
   if(on){tone(520,.08,'square',.05);startKeepAlive();}   // ポーズ中も音を眠らせない（iPhone）
   else{unlockAudio();wakeAudio();tone(780,.08,'square',.05);}}   // 再開：タップの中で音を起こし、本格サウンドの曲も再生しなおす
-function drawPause(){if(howto)return drawBossHowto();x.fillStyle='#0009';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#fff';x.font='900 72px system-ui';x.fillText('PAUSE',W/2,250);
-  x.font='bold 24px system-ui';x.fillText('画面をタップで さいかい',W/2,305);x.font='18px system-ui';x.fillStyle='#cfd8ea';x.fillText('SCORE '+score+'　　♥ × '+lives,W/2,350);x.textAlign='left';}
+function drawPause(){if(howto)return drawBossHowto();x.fillStyle='#0009';x.fillRect(0,0,W,H);}   // 文字と ボタンは ポーズメニュー（HTML）で 出す
+// ===== ポーズメニュー：ゲームを再開／最初からやり直す／音量設定／タイトル画面に戻る =====
+// ホーム画面などに 切りかえて 自動で 止まったときも、このメニューの「ゲームを再開」を 押すまで ゲームは 進まない
+const pauseMenu=document.getElementById('pauseMenu');
+function syncPauseMenu(){const want=paused&&!howto&&mode==='game';if(pauseMenu.hidden!==want)return;
+  pauseMenu.hidden=!want;
+  if(want){pmAsk(null);pmVolUI();document.getElementById('pmScore').textContent='SCORE '+score+'　　♥ × '+lives;}
+  else{pmAsk(null);try{if(pauseMenu.contains(document.activeElement))document.activeElement.blur()}catch(_){}}}
+let pmAskKind=null;
+function pmAsk(kind){pmAskKind=kind;document.getElementById('pmMain').hidden=!!kind;document.getElementById('pmAsk').hidden=!kind;
+  if(kind)document.getElementById('pmAskText').innerHTML=kind==='restart'?'最初から やり直しますか？<br><small>いまの すすみぐあいは きえます</small>':'タイトル画面に もどりますか？<br><small>いまの すすみぐあいは きえます</small>';}
+function pmLeave(){paused=false;howto=false;clearInput();pauseMenu.hidden=true;pmAsk(null);}
+function pauseRestart(){pmLeave();unlockAudio();if(practice){startPractice();return;}stopEndSong();carry=roundBase;beginGame();}   // いまの 周の 最初（1面）から
+function pauseToTitle(){pmLeave();if(practice){endPractice();return;}stopEndSong();toTitle();}
+function pmVolUI(){const n=Math.round(masterVol*10),on=musicOn&&n>0;document.getElementById('pmVol').value=n;document.getElementById('pmVolNum').textContent=musicOn?n:'OFF';
+  document.querySelector('#pauseMenu .pm-vol span').textContent=on?'🔊 音量':'🔇 音量';}
+function setMasterVol(n){n=Math.max(0,Math.min(10,Math.round(n)));masterVol=n/10;try{localStorage.setItem(VOL_KEY,String(n))}catch(_){}
+  mediaVol.applyAll();if(n>0&&!musicOn)setMusic(true);
+  try{if(masterGain&&audioCtx)masterGain.gain.setValueAtTime(musicOn?masterVol:0,audioCtx.currentTime)}catch(_){}
+  pmVolUI();}
+{const on=(id,f)=>document.getElementById(id).addEventListener('click',e=>{e.stopPropagation();f();});
+  for(const ev of ['pointerdown','touchstart'])pauseMenu.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+  pauseMenu.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});   // スライダーを 指で 動かせるように
+  on('pmResume',()=>setPause(false));
+  on('pmRestart',()=>pmAsk('restart'));
+  on('pmTitle',()=>pmAsk('title'));
+  on('pmNo',()=>pmAsk(null));
+  on('pmYes',()=>{const k=pmAskKind;if(k==='restart')pauseRestart();else if(k==='title')pauseToTitle();});
+  const ping=()=>{try{unlockAudio();tone(660,.07,'square',.06)}catch(_){}};   // 大きさの 目安に 音を 鳴らす
+  on('pmVolDown',()=>{setMasterVol(masterVol*10-1);ping();});
+  on('pmVolUp',()=>{setMasterVol(masterVol*10+1);ping();});
+  const vr=document.getElementById('pmVol');vr.addEventListener('input',()=>setMasterVol(+vr.value));vr.addEventListener('change',ping);}
+
 // ===== ボスの たおしかた（大王に まだ一度も ふめていない人には、戦いの前に 絵で説明する） =====
 const HOWTO_KEY='tomoya-boss-howto';let howto=false,howtoAt=0;
 function bossKnown(){try{return localStorage.getItem(HOWTO_KEY)==='1'}catch(_){return false}}
@@ -7793,7 +7854,7 @@ const RUN_JUMP_SPEED=1.35;     // 走りジャンプの横の速さ（ふつう�
 // 1コマの時間は毎回わずかにぶれる。そのままだと「更新0回のコマ」と「2回のコマ」が混ざってカクつくので、
 // 60Hz・120Hz・30Hz の画面に近い時間はちょうどの値にそろえる
 function snapFrameTime(dt){for(const n of[.5,1,2])if(Math.abs(dt-STEP*n)<1.2)return STEP*n;return dt}
-function loop(t){try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();drawDesertJoinTalk();drawDrimogPortrait();drawCafeFest();requestAnimationFrame(loop)}
+function loop(t){syncPauseMenu();try{syncBgmLock()}catch(_){}if(!last)last=t;demoBgmCheck();const dt=snapFrameTime(Math.min(100,t-last));if(state==='arcade'&&arcadeGame==='maze'&&!paused)updateMazeMotion(dt/STEP);acc+=dt*(mode==='title'?.85:1);last=t;if(paused)acc=0;while(acc>=STEP){update();updateCameraLift();acc-=STEP;}mp3LoopCheck();draw();drawBossFinisher();if(mode==='title')drawTitle();if(paused)drawPause();else if(howtoView)drawBossHowto();drawDesertJoinTalk();drawDrimogPortrait();drawCafeFest();requestAnimationFrame(loop)}
 mode='cover';stage=1;state='play';   // 最初は 表紙 → タップで オープニング（そのあとタイトルのデモへ）
 requestAnimationFrame(loop);
 
@@ -7887,7 +7948,7 @@ let howtoView=false,howtoClosedAt=0,howtoFromHelp=false,reopenHelp=()=>{};
   loadRanking();}
 function setMusic(on){
   musicOn=on;
-  if(masterGain&&audioCtx)masterGain.gain.setValueAtTime(on?1:0,audioCtx.currentTime);
+  if(masterGain&&audioCtx)masterGain.gain.setValueAtTime(on?masterVol:0,audioCtx.currentTime);
   for(const audio of [stageClearAudio,bossIntroAudio,bossClearAudio,...Object.values(villageSounds),END_SONG,...XMAS_VOICES,openingAudio,demoAudio])audio.muted=!on;
   for(const m of Object.values(mp3)){if(m?.el)m.el.muted=!on;}
   try{
