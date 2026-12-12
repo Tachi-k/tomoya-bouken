@@ -2187,7 +2187,7 @@ function advanceTalk(){const L=villageLines(talk.v.kind),txt=L[talk.line%L.lengt
   if(talk.chars<txt.length){talk.chars=txt.length;return;}
   if(talk.v.kind==='girl'&&!signState&&talk.line===0){askSign();return;}
   talk.line=(talk.line+1)%L.length;talk.chars=0;tone(880,.04,'square',.03);}
-function dig(){if(state==='play'&&!paused&&inBasement&&(roomKind==='village'||roomKind==='cafe')){interactDig=true;return;}if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
+function dig(){tomoyaIdleFrames=0;if(state==='play'&&!paused&&inBasement&&(roomKind==='village'||roomKind==='cafe')){interactDig=true;return;}if(shopMenu&&state==='play'&&!paused){closeMenu(true);return;}if(talk&&inBasement&&(roomKind==='village'||roomKind==='cafe')&&state==='play'&&!paused){advanceTalk();return;}
   if(state!=='play'||inBasement||paused)return;
   if(mode==='game'&&stage===2&&!arenaOn&&player.on&&!player.hole&&Math.abs(player.x+player.w/2-TEMPLE_DOOR_X)<40){enterTemple();return;}
   if(mode==='game'&&stage===2&&!inBasement&&!arenaOn&&!keyDoorUsed&&player.on&&Math.abs(player.x+17-KEY_DOOR_X)<40){   // 鍵つきドア
@@ -4884,6 +4884,14 @@ function idleExclaim(p,lines){
   const line=lines[Math.floor(Math.random()*lines.length)];
   popup(p.x+p.w/2,p.y-12,line,'#fff',13,48);
 }
+const TOMOYA_DANCE_AT=10*60,TOMOYA_SLEEP_AT=20*60;
+let tomoyaIdleFrames=0;
+function canAnimateTomoyaIdle(p){
+  return !!p&&mode==='game'&&state==='play'&&!paused&&!princessRound&&!practice&&!desertIntro&&
+    !arenaOn&&!shopMenu&&!talk&&!omikuji&&!cafeDancing()&&!cafe?.drink&&!onsen?.milkT&&
+    p.on&&!p.walking&&!p.crouching&&!p.hole&&!p.climb&&!p.seated&&!p.bathing&&!p.digAnim&&
+    !keys.left&&!keys.right&&!keys.jump&&!padJump&&!keys.crouch&&!digHold&&!interactDig;
+}
 function update(){try{
   const p=player;
   if(idleHero!==p){idleHero=p;idleFrames=0;}
@@ -4891,6 +4899,7 @@ function update(){try{
   else idleFrames=Math.min(300,idleFrames+1);
   idleDodge=idleFrames>=300;
   updateFrame();
+  tomoyaIdleFrames=p===player&&canAnimateTomoyaIdle(p)?tomoyaIdleFrames+1:0;
 }finally{interactDig=false;}}
 function updateFrame(){if(hitStop>0&&mode==='game'){hitStop--;return;}
 if(endSong.on&&(endSong.where==='ending'?state!=='ending':endSong.where==='cafe'?!(inBasement&&roomKind==='cafe'&&mode==='game'&&state==='play'):endSong.where==='balloon'?!(mode==='game'&&(state==='goal'||state==='clear')):mode!=='title'||xmasIntro))stopEndSong();   // 気球の曲は 2面に入ったら止める   // 喫茶店の曲は 店を出たら止める
@@ -5436,6 +5445,25 @@ function drawDigging(p){
 }
 function drawHeart(cx,cy,r,col){x.fillStyle=col;x.beginPath();x.arc(cx-r/2,cy,r/2,0,7);x.arc(cx+r/2,cy,r/2,0,7);x.fill();x.beginPath();x.moveTo(cx-r,cy+r*.15);x.lineTo(cx,cy+r*1.1);x.lineTo(cx+r,cy+r*.15);x.closePath();x.fill()}
 // 主人公を描く：3周目からはソラ姫（足もとの位置をそろえる。当たり判定はTomoyaと同じ）
+// 添付のポーズ集から切り出したアトラス上の範囲。立ち姿と寝姿で大きさをそろえる。
+const TOMOYA_IDLE_IMG=new Image();TOMOYA_IDLE_IMG.src='img/hero/tomoya-idle-poses.png';
+const TOMOYA_IDLE_SPRITES=[
+  [110,31,182,309],[449,31,210,309],[795,32,218,308],[1175,31,172,309],
+  [77,390,200,321],[469,390,180,324],[814,390,186,323],[1156,391,222,317],
+  [34,816,298,191],[398,816,296,191],[758,816,298,191]
+];
+const TOMOYA_SLEEP_SEQ=[8,9,10,9,8,8];
+function tomoyaIdlePose(frames){
+  if(frames>=TOMOYA_SLEEP_AT)return TOMOYA_SLEEP_SEQ[Math.floor((frames-TOMOYA_SLEEP_AT)/24)%TOMOYA_SLEEP_SEQ.length];
+  if(frames>=TOMOYA_DANCE_AT)return Math.floor((frames-TOMOYA_DANCE_AT)/12)%8;
+  return -1;
+}
+function drawTomoyaIdle(cx,footY,pose){
+  const [sx,sy,sw,sh]=TOMOYA_IDLE_SPRITES[pose];
+  const scale=HERO_DRAW_H/320,w=sw*scale,h=sh*scale;
+  const hop=pose===3||pose===5?2:0;
+  x.drawImage(TOMOYA_IDLE_IMG,sx,sy,sw,sh,cx-w/2,footY-h-hop,w,h);
+}
 function drawHero(px,py,facing,pose,stride=0,context=x){
   if(!princessRound)return drawPlayerAt(px,py,facing,pose,stride,context);
   if(pose==='doubleJump')pose='jump';   // ソラ姫には 二段ジャンプの 絵が ないので ふつうの ジャンプ
@@ -7027,15 +7055,17 @@ function draw(){
   const pose=state==='goal'||state==='clear'?'front':p.crouching&&p.on?'crouch':p.climb?'jump':!princessRound&&state==='play'&&doubleJumpActive(p)?'doubleJump':airSide?'sideJump':state==='victoryFlight'||(state==='play'&&p.jumping&&!p.on)?'jump':state==='play'&&(p.walking||sideStand)?'walk':'front';
   const strideNow=airSide?8.3:p.walking?p.stride:0;   // 空中では 足を前後にひらいた形   // 立ち止まり中は 足をそろえた形
   x.globalAlpha=state==='play'&&mode==='game'&&p.inv>0&&Math.floor(p.inv/7)%2===0?.35:1;
+  const idlePose=heroImgOk(TOMOYA_IDLE_IMG)&&canAnimateTomoyaIdle(p)?tomoyaIdlePose(tomoyaIdleFrames):-1;
   if(state==='goal'||state==='clear')drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHero(p.x,p.y,1,'front',0),true);
   else if(p.digAnim>0&&p.on)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawDigging(p),true);   // スコップで掘る
   else if(p.bathing)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,0,true),true);   // 温泉に つかる（うしろ姿）
   else if(p.seated)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,shop&&shop.phase==='eat'?shop.t*2:0),true);   // カウンターに すわって 食べる（うしろ姿）
   else if(p.climb&&!p.climb.done)drawScaled(p.x+p.w/2,p.y+p.h,()=>drawHeroBack(p.x,p.y,p.climb.t),true);   // はしごを登るときは うしろ姿
   else if(cafeDancing()&&p.on&&!p.walking&&!(cafe&&cafe.drink)){const m=danceMove(0),cx=p.x+p.w/2,fy=p.y+p.h;x.save();x.translate(cx+m.dx,fy+m.dy);x.rotate(m.rot);x.translate(-cx,-fy);drawScaled(cx,fy,()=>drawHero(p.x,p.y,m.face||p.facing,m.arms?'jump':'front',0),true);x.restore();}   // 喫茶店：曲に あわせて おどる
+  else if(idlePose>=0){const cx=p.x+p.w/2,fy=p.y+p.h;drawScaled(cx,fy,()=>drawTomoyaIdle(cx,fy,idlePose),true);}
   else {const cx=p.x+p.w/2,fy=p.y+p.h;if(p.flipT>0&&!p.on)drawScaled(cx,fy,()=>drawFlipHero(p),true);else drawScaled(cx,fy,()=>drawHero(p.x,p.y,p.facing,pose,strideNow),true);}
   x.globalAlpha=1;
-  if(idleDodge&&mode==='game'&&state==='play'&&!paused&&!inBasement&&!arenaOn){x.save();x.font='bold 12px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#333';x.fillStyle='#fff';const iy=p.y+p.h-heroLookH(p.crouching)-22;const cx=p.x+p.w/2,bw=x.measureText('早く動かして！').width+16;x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=1.5;x.beginPath();x.roundRect(cx-bw/2,iy-12,bw,20,6);x.fill();x.stroke();x.beginPath();x.moveTo(cx-5,iy+8);x.lineTo(cx,iy+14);x.lineTo(cx+5,iy+8);x.fill();x.stroke();x.fillStyle='#333';x.fillText('早く動かして！',cx,iy+2);x.restore();}
+  if(idlePose<0&&idleDodge&&mode==='game'&&state==='play'&&!paused&&!inBasement&&!arenaOn){x.save();x.font='bold 12px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#333';x.fillStyle='#fff';const iy=p.y+p.h-heroLookH(p.crouching)-22;const cx=p.x+p.w/2,bw=x.measureText('早く動かして！').width+16;x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=1.5;x.beginPath();x.roundRect(cx-bw/2,iy-12,bw,20,6);x.fill();x.stroke();x.beginPath();x.moveTo(cx-5,iy+8);x.lineTo(cx,iy+14);x.lineTo(cx+5,iy+8);x.fill();x.stroke();x.fillStyle='#333';x.fillText('早く動かして！',cx,iy+2);x.restore();}
   if(insideHouse&&onsen)drawOnsenFront();
   if(inBasement&&roomKind==='cafe'&&cafe)drawCafeFront();   // お湯と 手前の岩（Tomoyaの体を かくす）
   if((stage===1&&!inBasement)||inTemple())drawBalloon('front');
@@ -7765,7 +7795,7 @@ function drawEnding(){
 // ===== 一時停止（ゲーム中に画面をタップ） =====
 let paused=false;
 function canPause(){return mode==='game'&&state==='play'&&!desertIntro}
-function clearInput(){keys.left=keys.right=keys.jump=keys.crouch=false;padJump=false;digHold=false;digBuf=0;document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'))}
+function clearInput(){tomoyaIdleFrames=0;keys.left=keys.right=keys.jump=keys.crouch=false;padJump=false;digHold=false;digBuf=0;document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'))}
 function setPause(on){if(on&&!canPause())return;if(paused===on)return;if(!on&&howto&&performance.now()-howtoAt<700)return;if(!on&&howto&&howtoFromHelp){howto=false;howtoFromHelp=false;howtoClosedAt=performance.now();reopenHelp();return;}   // あそびかたから 見た絵は、とじると あそびかたに もどる（ゲームは 止めたまま）
 paused=on;clearInput();if(!on)howto=false;
   if(on){tone(520,.08,'square',.05);startKeepAlive();}   // ポーズ中も音を眠らせない（iPhone）
