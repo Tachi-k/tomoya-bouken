@@ -3479,7 +3479,11 @@ function askSign(){const tk=talk;
   openMenu('サインを かきますか？',[{name:'かく'},{name:'かかない'}],it=>after(it.name==='かく'?'yes':'no'),()=>after('no'),true);}
 // ドラクエの お店のような メニュー（◀▶で えらぶ・⬆ジャンプで 決定・⛏掘るで やめる）
 let shopMenu=null;
-function openMenu(title,items,onPick,onCancel,noCancel){shopMenu={title,noCancel,items:noCancel?[...items]:[...items,{name:'やめる',cancel:true}],cur:0,onPick,onCancel,msg:'',msgT:0,pl:true,pr:true,pu:true};tone(660,.04,'square',.04);}
+// お店の 値段は、もっている コインの 数に あわせて かわる（たくさん もっていると 高く、少ないと 安く）。
+// 40まい くらいで もとの 値段。少ないときは 半分まで 安く、多いときは 8ばいまで 高くなる
+function priceScale(){return Math.max(.5,Math.min(8,coinProgress/40))}
+function shopPrice(base){const v=base*priceScale();return Math.max(1,v>=20?Math.round(v/5)*5:Math.round(v))}
+function openMenu(title,items,onPick,onCancel,noCancel){items=items.map(it=>it.price?{...it,price:shopPrice(it.price)}:it);shopMenu={title,noCancel,items:noCancel?[...items]:[...items,{name:'やめる',cancel:true}],cur:0,onPick,onCancel,msg:'',msgT:0,pl:true,pr:true,pu:true};tone(660,.04,'square',.04);}
 function closeMenu(cancel){const m=shopMenu;shopMenu=null;if(cancel&&m&&m.onCancel)m.onCancel();tone(440,.04,'square',.04);}
 let breadAnim=null;   // パン屋で買ったパン（上にポンと出る）
 function isShop(i){return i===4||i===5}
@@ -6251,7 +6255,7 @@ function drawCafeBg(){const t=Date.now(),c=cafe,playing=endSong.on&&endSong.wher
   for(const lx of[300,520,740]){x.strokeStyle='#2a1a10';x.lineWidth=2;x.beginPath();x.moveTo(lx,70);x.lineTo(lx,118);x.stroke();const lg=x.createRadialGradient(lx,130,4,lx,130,110);lg.addColorStop(0,'rgba(255,220,140,.5)');lg.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=lg;x.fillRect(lx-110,20,220,220);
     x.fillStyle='#2a4a3a';x.beginPath();x.moveTo(lx-18,132);x.lineTo(lx-8,116);x.lineTo(lx+8,116);x.lineTo(lx+18,132);x.closePath();x.fill();ell(lx,134,7,4,'#ffe9a0');}
   // メニューの 黒板
-  x.fillStyle='#2a3a30';x.fillRect(376,90,158,146);x.strokeStyle='#8a5a34';x.lineWidth=6;x.strokeRect(376,90,158,146);x.fillStyle='#fff';x.font='bold 15px system-ui';x.textAlign='center';x.fillText('MENU',455,112);x.font='bold 11px system-ui';{const cm=cafeMenu(),sp=cm.length>6?15.5:18;cm.map(m=>m.name+' … '+m.price).forEach((m,k)=>x.fillText(m,455,129+k*sp));}x.textAlign='left';
+  x.fillStyle='#2a3a30';x.fillRect(376,90,158,146);x.strokeStyle='#8a5a34';x.lineWidth=6;x.strokeRect(376,90,158,146);x.fillStyle='#fff';x.font='bold 15px system-ui';x.textAlign='center';x.fillText('MENU',455,112);x.font='bold 11px system-ui';{const cm=cafeMenu(),sp=cm.length>6?15.5:18;cm.map(m=>m.name+' … '+shopPrice(m.price)).forEach((m,k)=>x.fillText(m,455,129+k*sp));}x.textAlign='left';
   // うしろの たな（サイフォン・カップ・レコード）
   x.fillStyle='#5a3420';x.fillRect(570,150,360,10);x.fillRect(570,230,360,10);
   for(let k=0;k<5;k++){const cx=590+k*26;x.fillStyle='#fff';x.fillRect(cx,214,16,16);x.fillStyle='#e8e8e8';x.fillRect(cx+16,218,4,8);}
