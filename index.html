@@ -6480,7 +6480,7 @@ function drawHouseInterior(){const i=insideHouse.i,t=Date.now();if(isShop(i)){dr
     x.fillStyle='#2a1a14';x.beginPath();x.arc(215,ground-60,36,Math.PI,0);x.lineTo(251,ground-20);x.lineTo(179,ground-20);x.closePath();x.fill();
     for(let k=0;k<4;k++){const fh=18+Math.sin(t*.012+k)*6;x.fillStyle=['#ff6a2a','#ffb03a','#ffe04a'][k%3];x.beginPath();x.moveTo(190+k*14,ground-20);x.quadraticCurveTo(197+k*14,ground-20-fh,204+k*14,ground-20);x.fill();}   // パンがまの火
     x.fillStyle='#2a3a30';x.fillRect(330,ground-280,150,120);x.strokeStyle='#8a5a34';x.lineWidth=6;x.strokeRect(330,ground-280,150,120);
-    x.fillStyle='#fff';x.font='bold 14px system-ui';x.textAlign='center';x.fillText('きょうの パン',405,ground-254);x.font='bold 12px system-ui';['メロンパン 100G','クロワッサン 80G','バゲット 150G','サラダ揚げ 140G','サンドパン 140G'].forEach((m,k)=>x.fillText(m,405,ground-236+k*16));x.textAlign='left';
+    x.fillStyle='#fff';x.font='bold 14px system-ui';x.textAlign='center';x.fillText('きょうの パン',405,ground-254);x.font='bold 12px system-ui';BREADS.forEach((b,k)=>x.fillText(b.name+' '+shopPrice(b.price)+'コイン',405,ground-236+k*16,140));   // メニューと同じ値段を表示x.textAlign='left';
   }
   if(false){x.fillStyle='#7a4a28';x.fillRect(560,ground-90,220,14);x.fillRect(575,ground-76,12,76);x.fillRect(755,ground-76,12,76);   // テーブル
     for(let k=0;k<4;k++){ell(600+k*45,ground-100,16,10,'#d89a4a');ell(600+k*45,ground-104,10,5,'#f0c070');}   // パン
